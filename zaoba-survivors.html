@@ -308,13 +308,24 @@
   .menu-center{ align-self:stretch; display:flex; flex-direction:column; justify-content:center; min-width:0; }
   .menu-center .btn.big{ width:100%; margin:0; padding:20px 8px; font-size:19px; letter-spacing:3px;
     box-shadow:0 4px 0 #9a6b00,0 8px 18px rgba(0,0,0,.35); animation:pulseGold 2.2s ease-in-out infinite; }
-  .bless-bar{ width:100%; flex-direction:row; align-items:center; gap:11px; padding:12px 15px; text-align:left;
-    border-color:#c99a2e; background:linear-gradient(180deg,rgba(240,180,41,.16),rgba(240,180,41,.06)); }
-  .bless-bar .mi{ font-size:22px; }
-  .bless-bar .hrow-txt{ flex:1; }
-  .bless-bar .mt{ font-size:12.5px; }
-  .bless-bar .ms{ font-size:9px; white-space:normal; text-align:left; line-height:1.35; }
-  .bless-go{ flex:0 0 auto; font-size:11px; font-weight:bold; color:#ffd84d; }
+  /* 电脑宽屏：左右功能栏移到手机竖框外面 */
+  .side-rail{ display:none; }
+  @media (min-width:980px){
+    .side-rail{ display:flex; position:fixed; top:50%; transform:translateY(-50%); z-index:20;
+      flex-direction:column; gap:10px; width:176px; padding:12px;
+      background:rgba(20,16,38,.78); border:1px solid #3a2f55; border-radius:16px;
+      box-shadow:0 10px 30px rgba(0,0,0,.45); backdrop-filter:blur(4px); }
+    #railLeft{ left:max(18px,calc(50% - 416px)); }
+    #railRight{ right:max(18px,calc(50% - 416px)); }
+    .side-rail .mbtn{ padding:12px 8px; }
+    .side-rail .mbtn .mi{ font-size:21px; }
+    .side-rail .mbtn .mt{ font-size:12px; }
+    .side-rail .mbtn .ms{ font-size:8.5px; }
+    .menu-stage{ display:block; }
+    .menu-col{ display:none; }
+    .menu-center{ align-items:center; }
+    .menu-center .btn.big{ width:min(100%,300px); }
+  }
   .mbtn.hrow{ flex-direction:row; align-items:center; justify-content:flex-start; gap:9px; padding:10px 11px; text-align:left; }
   .mbtn.hrow .mi{ font-size:21px; }
   .mbtn.hrow .hrow-txt{ display:flex; flex-direction:column; gap:2px; min-width:0; }
@@ -341,9 +352,6 @@
     .mbtn.hrow .mt{ font-size:10.5px; }
     .mbtn.hrow .ms{ font-size:7.5px; }
     .menu-center .btn.big{ padding:16px 4px; font-size:15px; letter-spacing:1px; }
-    .bless-bar .mt{ font-size:11px; }
-    .bless-bar .ms{ font-size:8px; }
-    .bless-go{ font-size:10px; }
     .meta-row{ gap:6px; }
     .meta-row .mbtn{ padding:8px 3px; border-width:2px; }
     .meta-row .mbtn .mi{ font-size:16px; }
@@ -413,6 +421,8 @@
 </style>
 </head>
 <body>
+  <div class="side-rail" id="railLeft"></div>
+  <div class="side-rail" id="railRight"></div>
   <div id="stage">
     <canvas id="game" width="480" height="270"></canvas>
 
@@ -444,9 +454,12 @@
 
         <div class="main-menu">
           <div class="menu-stage">
-            <div class="menu-col">
+            <div class="menu-col" id="leftCol">
               <button class="mbtn" id="openSkills" type="button">
                 <span class="mi">🧩</span><span class="mt">武器·技能</span><span class="ms" id="skillSummary">已解锁 0/24</span>
+              </button>
+              <button class="mbtn" id="openBlessPick" type="button">
+                <span class="mi">🎲</span><span class="mt">本局祝福</span><span class="ms" id="blessSummary">未选择</span>
               </button>
               <button class="mbtn" id="openCodex" type="button">
                 <span class="mi">✨</span><span class="mt">祝福图鉴</span><span class="ms" id="codexSummary">已解锁 0/16</span>
@@ -460,7 +473,7 @@
               <button class="btn big" id="toCharBtn">开始游戏</button>
             </div>
 
-            <div class="menu-col">
+            <div class="menu-col" id="rightCol">
               <button class="mbtn" id="openSkin" type="button">
                 <span class="mi">👕</span><span class="mt">皮肤商店</span><span class="ms" id="skinSummary">卷王</span>
               </button>
@@ -475,12 +488,6 @@
               </button>
             </div>
           </div>
-
-          <button class="mbtn hrow bless-bar" id="openBlessPick" type="button">
-            <span class="mi">🎲</span>
-            <span class="hrow-txt"><span class="mt">本局祝福</span><span class="ms" id="blessSummary">未选择</span></span>
-            <span class="bless-go">选择 ›</span>
-          </button>
 
           <div class="meta-row">
             <button class="mbtn" id="openDaily" type="button">
@@ -655,7 +662,7 @@
     </div>
 
   </div>
-  <p class="foot">像素风同人练习作品 · 数据仅保存在本机 · v2.4 · <a href="index.html">返回游戏大厅</a></p>
+  <p class="foot">像素风同人练习作品 · 数据仅保存在本机 · v2.5 · <a href="index.html">返回游戏大厅</a></p>
 
 <script>/**
  * Minified by jsDelivr using Terser v5.39.0.
@@ -2355,7 +2362,12 @@ function drawPlayer(){
   ctx.setLineDash([]);
   ctx.restore();
   if(p.invuln>0&&Math.floor(G.time*18)%2===0)return;
+  ctx.save();
+  ctx.translate(sx,sy);
+  ctx.scale(1.75,1.75);
+  ctx.translate(-sx,-sy);
   paintHero(ctx,currentSkin(),sx,sy,p.walk,p.face);
+  ctx.restore();
 }
 function drawOrbits(){
   var p=G.player;
@@ -2719,6 +2731,24 @@ function openTitleView(){
   checkAchievements(false);
 }
 $('toCharBtn').addEventListener('click',function(e){e.currentTarget.blur();pendingDaily=false;openCharView();});
+/* 宽屏把左右功能按钮移到手机框外的侧栏，窄屏移回框内三列 */
+(function(){
+  var lc=$('leftCol'),rc=$('rightCol'),rl=$('railLeft'),rr=$('railRight');
+  if(!lc||!rc||!rl||!rr)return;
+  var mq=window.matchMedia('(min-width:980px)');
+  function relocate(){
+    if(mq.matches){
+      while(lc.children.length)rl.appendChild(lc.children[0]);
+      while(rc.children.length)rr.appendChild(rc.children[0]);
+    }else{
+      while(rl.children.length)lc.appendChild(rl.children[0]);
+      while(rr.children.length)rc.appendChild(rr.children[0]);
+    }
+  }
+  relocate();
+  if(mq.addEventListener)mq.addEventListener('change',relocate);
+  else if(mq.addListener)mq.addListener(relocate);
+})();
 $('backTitleBtn').addEventListener('click',function(e){e.currentTarget.blur();pendingDaily=false;openTitleView();});
 $('openDaily').addEventListener('click',function(e){e.currentTarget.blur();pendingDaily=true;openCharView();});
 $('openRank').addEventListener('click',function(e){e.currentTarget.blur();rankTab='rank';openPanel('rankPanel');});
