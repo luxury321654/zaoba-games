@@ -300,22 +300,57 @@
   #skillPanel .btnrow{ position:sticky; bottom:-2px; width:100%; justify-content:center;
     padding:14px 0 4px; margin-top:2px;
     background:linear-gradient(to bottom,rgba(12,9,24,0),rgba(12,9,24,.96) 38%); }
-  .main-menu{ width:100%; max-width:460px; display:flex; flex-direction:column; gap:10px; margin-top:4px; }
-  .menu-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-  .menu-grid .mbtn{ padding:9px 4px; gap:2px; }
-  .menu-grid .mbtn .mi{ font-size:18px; }
-  .menu-grid .mbtn .mt{ font-size:10.5px; }
-  .menu-grid .mbtn .ms{ font-size:8px; }
-  .menu-bottom{ width:100%; }
-  .help-btn{ width:100%; flex-direction:row; align-items:center; justify-content:center; gap:10px; padding:12px 16px; }
-  .help-btn .ms{ max-width:none; white-space:normal; text-align:left; }
-  .start-col{ order:-1; display:flex; flex-direction:column; align-items:center; gap:8px; }
-  .start-col .btn.big{ margin-top:2px; }
-  .start-mini{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
-  .mini-link{ font-family:inherit; font-size:10.5px; color:#c9bff0; text-decoration:none; cursor:pointer;
-    background:rgba(255,255,255,.06); border:1px solid #4a3f7a; border-radius:999px; padding:6px 14px; transition:border-color .1s,color .1s; }
-  .mini-link:active{ transform:translateY(1px); }
-  .mini-link:hover{ border-color:var(--gold); color:var(--gold); }
+  .main-menu{ width:100%; max-width:520px; display:flex; flex-direction:column; gap:9px; margin-top:4px; }
+  /* 三栏舞台：左功能 / 中开始+祝福 / 右商店任务 */
+  .menu-stage{ width:100%; display:grid; grid-template-columns:1fr 1.12fr 1fr; gap:8px; align-items:stretch; }
+  .menu-col{ display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .menu-col .mbtn{ flex:1; }
+  .menu-center{ align-self:stretch; display:flex; flex-direction:column; justify-content:center; min-width:0; }
+  .menu-center .btn.big{ width:100%; margin:0; padding:20px 8px; font-size:19px; letter-spacing:3px;
+    box-shadow:0 4px 0 #9a6b00,0 8px 18px rgba(0,0,0,.35); animation:pulseGold 2.2s ease-in-out infinite; }
+  .bless-bar{ width:100%; flex-direction:row; align-items:center; gap:11px; padding:12px 15px; text-align:left;
+    border-color:#c99a2e; background:linear-gradient(180deg,rgba(240,180,41,.16),rgba(240,180,41,.06)); }
+  .bless-bar .mi{ font-size:22px; }
+  .bless-bar .hrow-txt{ flex:1; }
+  .bless-bar .mt{ font-size:12.5px; }
+  .bless-bar .ms{ font-size:9px; white-space:normal; text-align:left; line-height:1.35; }
+  .bless-go{ flex:0 0 auto; font-size:11px; font-weight:bold; color:#ffd84d; }
+  .mbtn.hrow{ flex-direction:row; align-items:center; justify-content:flex-start; gap:9px; padding:10px 11px; text-align:left; }
+  .mbtn.hrow .mi{ font-size:21px; }
+  .mbtn.hrow .hrow-txt{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .mbtn.hrow .mt{ font-size:12px; }
+  .mbtn.hrow .ms{ font-size:8.5px; white-space:normal; text-align:left; line-height:1.35; }
+  .meta-row{ width:100%; display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .util-bar{ width:100%; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+  .util-pill{ font-family:inherit; display:inline-flex; align-items:center; gap:6px; font-size:10.5px; font-weight:bold; color:#c9bff0;
+    background:rgba(255,255,255,.06); border:1px solid #4a3f7a; border-radius:999px; padding:7px 14px; cursor:pointer; text-decoration:none;
+    transition:border-color .1s,color .1s; }
+  .util-pill:active{ transform:translateY(1px); }
+  .util-pill:hover{ border-color:var(--gold); color:var(--gold); }
+  .util-pill.done{ opacity:.55; }
+  @media (max-width:430px){
+    .main-menu{ gap:7px; }
+    .menu-stage{ gap:6px; grid-template-columns:1fr 1.08fr 1fr; }
+    .menu-col{ gap:6px; }
+    .menu-stage .mbtn{ padding:8px 3px; gap:2px; border-width:2px; }
+    .menu-stage .mbtn .mi{ font-size:16px; }
+    .menu-stage .mbtn .mt{ font-size:9.5px; }
+    .menu-stage .mbtn .ms{ font-size:7.5px; }
+    .mbtn.hrow{ padding:8px 8px; gap:6px; }
+    .mbtn.hrow .mi{ font-size:17px; }
+    .mbtn.hrow .mt{ font-size:10.5px; }
+    .mbtn.hrow .ms{ font-size:7.5px; }
+    .menu-center .btn.big{ padding:16px 4px; font-size:15px; letter-spacing:1px; }
+    .bless-bar .mt{ font-size:11px; }
+    .bless-bar .ms{ font-size:8px; }
+    .bless-go{ font-size:10px; }
+    .meta-row{ gap:6px; }
+    .meta-row .mbtn{ padding:8px 3px; border-width:2px; }
+    .meta-row .mbtn .mi{ font-size:16px; }
+    .meta-row .mbtn .mt{ font-size:9.5px; }
+    .meta-row .mbtn .ms{ font-size:7.5px; }
+    .util-pill{ padding:6px 11px; font-size:9.5px; }
+  }
   .mbtn{ display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 6px;
     background:#241f3d; border:3px solid #4a3f7a; border-radius:10px; color:#e6e1ff; cursor:pointer;
     font-family:inherit; transition:transform .08s,border-color .08s; }
@@ -408,46 +443,51 @@
         </div>
 
         <div class="main-menu">
-          <div class="start-col">
-            <button class="btn big" id="toCharBtn">开始游戏</button>
+          <div class="menu-stage">
+            <div class="menu-col">
+              <button class="mbtn" id="openSkills" type="button">
+                <span class="mi">🧩</span><span class="mt">武器·技能</span><span class="ms" id="skillSummary">已解锁 0/24</span>
+              </button>
+              <button class="mbtn" id="openCodex" type="button">
+                <span class="mi">✨</span><span class="mt">祝福图鉴</span><span class="ms" id="codexSummary">已解锁 0/16</span>
+              </button>
+              <button class="mbtn" id="talentBtn" type="button">
+                <span class="mi">🎓</span><span class="mt">学分天赋</span><span class="ms" id="creditMenu">0 学分</span>
+              </button>
+            </div>
+
+            <div class="menu-center">
+              <button class="btn big" id="toCharBtn">开始游戏</button>
+            </div>
+
+            <div class="menu-col">
+              <button class="mbtn" id="openSkin" type="button">
+                <span class="mi">👕</span><span class="mt">皮肤商店</span><span class="ms" id="skinSummary">卷王</span>
+              </button>
+              <button class="mbtn" id="checkinBtn" type="button">
+                <span class="mi">🎁</span><span class="mt">每日签到</span><span class="ms" id="checkinSummary">今日可领</span>
+              </button>
+              <button class="mbtn" id="openQuests" type="button">
+                <span class="mi">📋</span><span class="mt">每日任务</span><span class="ms" id="questSummary">0/3</span>
+              </button>
+              <button class="mbtn" id="openChest" type="button">
+                <span class="mi">🎰</span><span class="mt">幸运宝箱</span><span class="ms" id="chestSummary">免费1次</span>
+              </button>
+            </div>
           </div>
 
-          <div class="menu-grid">
-            <button class="mbtn" id="openBlessPick" type="button">
-              <span class="mi">🎲</span><span class="mt">本局祝福</span><span class="ms" id="blessSummary">未选择</span>
-            </button>
-            <button class="mbtn" id="openSkin" type="button">
-              <span class="mi">👕</span><span class="mt">皮肤商店</span><span class="ms" id="skinSummary">卷王</span>
-            </button>
-            <button class="mbtn" id="openSkills" type="button">
-              <span class="mi">🧩</span><span class="mt">武器·技能</span><span class="ms" id="skillSummary">已解锁 0/24</span>
-            </button>
-            <button class="mbtn" id="openCodex" type="button">
-              <span class="mi">✨</span><span class="mt">祝福图鉴</span><span class="ms" id="codexSummary">已解锁 0/16</span>
-            </button>
-            <button class="mbtn" id="checkinBtn" type="button">
-              <span class="mi">🎁</span><span class="mt">每日签到</span><span class="ms" id="checkinSummary">今日可领</span>
-            </button>
-            <button class="mbtn" id="soundBtn" type="button">
-              <span class="mi">🔊</span><span class="mt">音效</span><span class="ms" id="soundSummary">开启</span>
-            </button>
-          </div>
+          <button class="mbtn hrow bless-bar" id="openBlessPick" type="button">
+            <span class="mi">🎲</span>
+            <span class="hrow-txt"><span class="mt">本局祝福</span><span class="ms" id="blessSummary">未选择</span></span>
+            <span class="bless-go">选择 ›</span>
+          </button>
 
-          <div class="menu-grid">
-            <button class="mbtn" id="openQuests" type="button">
-              <span class="mi">📋</span><span class="mt">每日任务</span><span class="ms" id="questSummary">0/3</span>
+          <div class="meta-row">
+            <button class="mbtn" id="openDaily" type="button">
+              <span class="mi">📅</span><span class="mt">每日挑战</span><span class="ms" id="dailySummary">今日挑战</span>
             </button>
             <button class="mbtn" id="openAch" type="button">
               <span class="mi">🏆</span><span class="mt">成就殿堂</span><span class="ms" id="achSummary">0/12</span>
-            </button>
-            <button class="mbtn" id="openChest" type="button">
-              <span class="mi">🎰</span><span class="mt">幸运宝箱</span><span class="ms" id="chestSummary">免费1次</span>
-            </button>
-          </div>
-
-          <div class="menu-grid">
-            <button class="mbtn" id="openDaily" type="button">
-              <span class="mi">📅</span><span class="mt">每日挑战</span><span class="ms" id="dailySummary">今日挑战</span>
             </button>
             <button class="mbtn" id="openRank" type="button">
               <span class="mi">🏅</span><span class="mt">排行榜</span><span class="ms" id="rankSummary">暂无记录</span>
@@ -457,16 +497,10 @@
             </button>
           </div>
 
-          <button class="mbtn wide" id="talentBtn" type="button">
-            <span class="mi">🎓</span><span class="mt">学分天赋</span><span class="ms" id="creditMenu">0 学分</span>
-          </button>
-
-          <button class="mbtn wide help-btn" id="openHelp" type="button">
-            <span class="mi">📖</span><span class="mt">玩法说明</span><span class="ms">新手必看 · 操作 / 武器 / 进化 / 无尽模式</span>
-          </button>
-
-          <div class="start-mini">
-            <a class="mini-link" id="hallLink" href="index.html" target="_blank" rel="noopener">🏠 游戏大厅</a>
+          <div class="util-bar">
+            <button class="util-pill" id="soundBtn" type="button">🔊 音效 · <span id="soundSummary">开启</span></button>
+            <button class="util-pill" id="openHelp" type="button">📖 玩法说明</button>
+            <a class="util-pill" id="hallLink" href="index.html" target="_blank" rel="noopener">🏠 游戏大厅</a>
           </div>
         </div>
         <p class="sub" style="font-size:9px;opacity:.7">击杀掉金币，结算自动存入钱包</p>
@@ -621,7 +655,7 @@
     </div>
 
   </div>
-  <p class="foot">像素风同人练习作品 · 数据仅保存在本机 · v2.3 · <a href="index.html">返回游戏大厅</a></p>
+  <p class="foot">像素风同人练习作品 · 数据仅保存在本机 · v2.4 · <a href="index.html">返回游戏大厅</a></p>
 
 <script>/**
  * Minified by jsDelivr using Terser v5.39.0.
