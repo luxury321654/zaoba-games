@@ -55,7 +55,8 @@
   #wave{ font-size:8px; }
   #weaponBar{ top:38px; right:6px; gap:3px; }
   .wicon{ width:28px; height:28px; font-size:13px; }
-  #pauseBtn{ width:42px; height:36px; right:6px; bottom:6px; font-size:13px; }
+  #pauseBtn{ width:38px; height:30px; right:6px; top:6px; font-size:13px; }
+  #lvbox{ margin-right:46px; }
   #minimap{ width:68px; right:6px; bottom:48px; }
   #hint{ font-size:9px; bottom:10px; padding:5px 8px; max-width:82%; white-space:normal; text-align:center; line-height:1.4; }
   .overlay{ padding:12px 8px; gap:7px; }
@@ -101,8 +102,9 @@
     font-size:7px; font-weight:bold; padding:0 2px; border:1px solid #000; border-radius:2px; line-height:1.3; }
   .card.evo-card{ border-color:var(--gold); box-shadow:0 0 16px rgba(255,216,77,.4); }
   .tag.evo-tag{ background:var(--gold); color:#3a2a00; }
-  #pauseBtn{ position:absolute; right:8px; bottom:8px; pointer-events:auto; width:34px; height:30px;
+  #pauseBtn{ position:absolute; right:8px; top:8px; pointer-events:auto; width:34px; height:28px;
     font-family:inherit; font-weight:bold; font-size:12px; color:#fff; background:rgba(0,0,0,.5); border:2px solid #000; border-radius:4px; cursor:pointer; z-index:8; }
+  #lvbox{ margin-right:44px; }
   #minimap{ position:absolute; right:8px; bottom:46px; width:clamp(70px,19vw,102px); height:auto;
     border:2px solid #000; border-radius:5px; background:rgba(10,8,24,.66); z-index:7; pointer-events:none;
     box-shadow:0 0 8px rgba(0,0,0,.5); image-rendering:pixelated; }
@@ -207,6 +209,12 @@
   .coin-pill{ background:rgba(0,0,0,.42); border:2px solid #000; border-radius:20px; padding:3px 13px;
     color:#ffd84d; font-weight:bold; font-size:12px; box-shadow:inset 0 0 8px rgba(255,216,77,.18); }
   .coin-pill b{ font-size:13px; }
+  .coin-ico{ display:inline-block; width:.86em; height:.86em; border-radius:50%; vertical-align:-.08em; margin-right:2px;
+    background:radial-gradient(circle at 35% 30%,#fff6c8,#ffd84d 58%,#d99a1e);
+    border:1px solid #8a5a00; box-shadow:0 0 5px rgba(255,216,77,.55); position:relative; flex:0 0 auto; }
+  .coin-ico::after{ content:''; position:absolute; inset:22%; border-radius:50%; border:1px solid rgba(138,90,0,.55); }
+  .panel-coin{ display:inline-flex; align-items:center; gap:3px; font-size:11px; font-weight:bold; color:#ffd84d;
+    background:rgba(0,0,0,.35); border:1px solid #6b5aa8; border-radius:999px; padding:2px 10px; margin-left:8px; vertical-align:middle; }
   .skin .sl.buy{ color:#ffd84d; font-weight:bold; }
   .skin .sl.use{ color:#7cfc9a; font-weight:bold; }
   .bless-shop{ display:flex; gap:6px; flex-wrap:wrap; justify-content:center; width:100%; max-width:580px; }
@@ -328,7 +336,7 @@
       <div class="hudrow">
         <div class="hudbox"><span>HP</span><div class="bar"><i id="hpbar"></i></div></div>
         <div id="centerTop"><div id="timer">03:00</div><div id="wave">第 1 波</div></div>
-        <div class="hudbox" id="lvbox"><span>LV</span><b id="lv">1</b><span id="kills">击杀0</span><span id="coinHud" style="color:#ffd84d">🪙0</span></div>
+        <div class="hudbox" id="lvbox"><span>LV</span><b id="lv">1</b><span id="kills">击杀0</span><span id="coinHud" style="color:#ffd84d"><i class="coin-ico"></i>0</span></div>
       </div>
       <div id="bosswrap" class="hidden"><span>期末周 · Boss</span><div class="bar"><i id="bossbar"></i></div></div>
       <div id="weaponBar"></div>
@@ -344,7 +352,7 @@
         <h1>早八割草</h1>
         <p class="sub">早八人，今天也要活着下课！</p>
         <div class="lobby-bar">
-          <span class="coin-pill">🪙 <b id="coinMenu">0</b></span>
+          <span class="coin-pill"><i class="coin-ico"></i><b id="coinMenu">0</b></span>
           <span class="title-best">最佳 <b id="bestMenu">0</b> 秒</span>
           <span class="title-best" id="lifeStats"></span>
         </div>
@@ -384,14 +392,14 @@
           </button>
 
           <div class="start-mini">
-            <a class="mini-link" id="hallLink" href="./index.html" target="_blank" rel="noopener">🏠 游戏大厅</a>
+            <a class="mini-link" id="hallLink" href="index.html" target="_blank" rel="noopener">🏠 游戏大厅</a>
           </div>
         </div>
         <p class="sub" style="font-size:9px;opacity:.7">击杀掉金币，结算自动存入钱包</p>
       </div>
 
       <div id="charView" class="menu-view hidden">
-        <h2>选择身份</h2>
+        <h2>选择身份<span class="panel-coin" data-coin></span></h2>
         <p class="sub" style="font-size:9.5px;opacity:.8">选好身份直接上课；皮肤、祝福、图鉴在主菜单里配置</p>
         <div class="chars" id="charRow"></div>
 
@@ -403,14 +411,14 @@
     </div>
 
     <div id="talent" class="overlay hidden">
-      <h2>学分天赋</h2>
+      <h2>学分天赋<span class="panel-coin" data-coin></span></h2>
       <p class="sub">每局结束按击杀和存活获得学分，永久强化开局</p>
       <div class="talent-list" id="talentList"></div>
       <button class="btn" id="talentClose">返回</button>
     </div>
 
     <div id="blessPickPanel" class="overlay hidden">
-      <h2>本局祝福</h2>
+      <h2>本局祝福<span class="panel-coin" data-coin></span></h2>
       <p class="panel-sub">点选一张后按「确定购买」扣金币，仅本局生效，结算后下局需重新购买；更多祝福去图鉴永久解锁</p>
       <div class="blessings" id="blessRow"></div>
       <div class="bless-confirm">
@@ -425,7 +433,7 @@
     </div>
 
     <div id="skinPanel" class="overlay hidden">
-      <h2>皮肤商店</h2>
+      <h2>皮肤商店<span class="panel-coin" data-coin></span></h2>
       <p class="panel-sub" id="skinCharLabel"></p>
       <div class="skins" id="skinRow"></div>
       <div class="btnrow">
@@ -434,7 +442,7 @@
     </div>
 
     <div id="codexPanel" class="overlay hidden">
-      <h2>祝福图鉴</h2>
+      <h2>祝福图鉴<span class="panel-coin" data-coin></span></h2>
       <p class="panel-sub">金币永久解锁，解锁后每局祝福池里才会出现</p>
       <div class="bless-shop" id="blessShop"></div>
       <div class="btnrow">
@@ -449,7 +457,7 @@
         <p>⬆️ 升级三选一：新武器、武器强化、被动天赋</p>
         <p>📦 精英怪掉宝箱，撑过 3 分钟可进无尽模式</p>
         <p>🌟 武器 5 级 + 对应被动 3 级可进化超武，8 级后仍可超限强化</p>
-        <p>🪙 击杀掉金币，结算自动存入钱包，可买皮肤、祝福、技能和身份</p>
+        <p><i class="coin-ico"></i> 击杀掉金币，结算自动存入钱包，可买皮肤、祝福、技能和身份</p>
       </div>
       <div class="btnrow">
         <button class="btn" id="helpBack" type="button">返回</button>
@@ -458,7 +466,7 @@
 
     <div id="skillPanel" class="overlay hidden">
       <div class="panel-inner">
-        <h2>武器库 · 技能库</h2>
+        <h2>武器库 · 技能库<span class="panel-coin" data-coin></span></h2>
         <p class="panel-sub">金币永久解锁武器与被动，解锁后才会进入局内升级池；付费角色需先解锁其专属初始武器</p>
         <div class="skill-tabs">
           <button class="stab active" data-tab="weapon" type="button">🔫 武器库<span class="stab-cnt" id="wTabCount"></span></button>
@@ -514,7 +522,7 @@ function applyViewport(){
   var pw=cv.parentElement.clientWidth, ph=cv.parentElement.clientHeight;
   var ar=(pw&&ph)?pw/ph:16/9;
   if(ar>=1){ H=270; W=Math.max(420,Math.round(H*ar)); }
-  else { W=360; H=Math.round(W/ar); }
+  else { W=300; H=Math.round(W/ar); }
   cv.width=W; cv.height=H;
   ctx.imageSmoothingEnabled=false;
   if(G&&G.cam){G.cam.x=clamp(G.player.x-W/2,0,Math.max(0,WORLD_W-W));G.cam.y=clamp(G.player.y-H/2,0,Math.max(0,WORLD_H-H));}
@@ -566,7 +574,10 @@ var COIN_KEY='zaoba_coins_v1';
 var coins=0;
 try{coins=parseInt(localStorage.getItem(COIN_KEY)||'0',10)||0;}catch(e){}
 function saveCoins(){try{localStorage.setItem(COIN_KEY,String(coins));}catch(e){}}
-function updateCoinMenu(){var el=$('coinMenu');if(el)el.textContent=coins;}
+function updateCoinMenu(){var el=$('coinMenu');if(el)el.textContent=coins;
+  var html='<i class="coin-ico"></i>'+coins;
+  document.querySelectorAll('[data-coin]').forEach(function(n){n.innerHTML=html;});
+}
 
 /* ============ 每日签到（连续签到递增金币） ============ */
 var CHECKIN_KEY='zaoba_checkin_v1';
@@ -580,7 +591,7 @@ function renderCheckin(){
   var el=$('checkinSummary'),btn=$('checkinBtn');if(!el)return;
   var done=checkin.date===todayStr();
   if(done){el.textContent='已签到 · 连'+checkin.streak+'天';if(btn)btn.classList.add('done');}
-  else{var next=checkin.date===yesterdayStr()?checkin.streak+1:1;el.textContent='今日 +'+checkinReward(next)+'🪙';if(btn)btn.classList.remove('done');}
+  else{var next=checkin.date===yesterdayStr()?checkin.streak+1:1;el.innerHTML='今日 +'+checkinReward(next)+'<i class="coin-ico"></i>';if(btn)btn.classList.remove('done');}
 }
 function claimCheckin(){
   if(checkin.date===todayStr()){beep(140,.1,'sawtooth',.04);return;}
@@ -610,7 +621,7 @@ function talentCost(t){return t.base*(meta[t.id]+1);}
 function renderTalents(){
   $('creditMenu').textContent=meta.credit;
   var box=$('talentList');box.innerHTML='';
-  TALENTS.forEach(function(t){
+  TALENTS.slice().sort(function(a,b){return a.base-b.base;}).forEach(function(t){
     var lv=meta[t.id],maxed=lv>=t.max,cost=talentCost(t),pips='';
     for(var i=0;i<t.max;i++)pips+='<span class="pip'+(i<lv?' on':'')+'"></span>';
     var row=document.createElement('div');row.className='trow';
@@ -632,7 +643,7 @@ var CHARS=[
  {id:'juan',name:'卷王',ico:'📝',price:0,req:null,desc:'伤害+10%<br>知识笔',dmg:1.1,hp:1,speed:1,xp:1,luck:0,start:'pen'},
  {id:'sport',name:'体育生',ico:'👟',price:0,req:null,desc:'移速+15%<br>生命-10%·回旋铅笔',dmg:1,hp:.9,speed:1.15,xp:1,luck:0,start:'orbit'},
  {id:'rich',name:'富二代',ico:'💰',price:0,req:null,desc:'经验+25%<br>幸运+12%·粉笔闪电',dmg:1,hp:1,speed:1,xp:1.25,luck:.12,start:'bolt'},
- {id:'xueba',name:'考神',ico:'🎓',price:800,req:'nova',desc:'伤害+20% 攻速+10%<br>生命-10%·书本冲击',dmg:1.2,rate:1.1,hp:.9,speed:1,xp:1,luck:0,start:'nova'},
+ {id:'xueba',name:'考神',ico:'🎓',price:800,req:'nova',desc:'伤害+12% 攻速+5%<br>生命-15%·书本冲击',dmg:1.12,rate:1.05,hp:.85,speed:1,xp:1,luck:0,start:'nova'},
  {id:'cike',name:'夜猫刺客',ico:'🗡️',price:1200,req:'dart',desc:'移速+20% 暴击+13%<br>生命-15%·刺客飞镖',dmg:1,hp:.85,speed:1.2,xp:1,luck:0,crit:.18,start:'dart'},
  {id:'yangsheng',name:'养生达人',ico:'🍵',price:1500,req:'ink',desc:'生命+30% 持续回血<br>伤害-10%·墨水瓶',dmg:.9,hp:1.3,speed:1,xp:1,luck:0,regen:1.2,start:'ink'},
  {id:'caishen',name:'锦鲤财神',ico:'🧧',price:2000,req:'gold',desc:'金币+60% 幸运+15%<br>经验+10%·招财弹幕',dmg:1,hp:.95,speed:1,xp:1.1,luck:.15,coinMul:1.6,start:'gold'},
@@ -758,7 +769,7 @@ function renderSkins(){
   var cc=CHARS.filter(function(x){return x.id===charId;})[0];
   var cl=$('skinCharLabel');
   if(cl){cl.textContent='当前身份：'+(cc?cc.ico+' '+cc.name:'卷王')+'（点「开始游戏」可更换）';}
-  var arr=SKINS[charId]||SKINS.juan,sel=skinSel[charId]||arr[0].id;
+  var arr=(SKINS[charId]||SKINS.juan).slice().sort(function(a,b){return (a.price||0)-(b.price||0);}),sel=skinSel[charId]||arr[0].id;
   var ss=$('skinSummary');
   if(ss){var sc=arr.filter(function(x){return x.id===sel;})[0];ss.textContent=(cc?cc.name:'卷王')+' · '+(sc?sc.name:'默认');}
   arr.forEach(function(s){
@@ -769,7 +780,7 @@ function renderSkins(){
     var nm=document.createElement('div');nm.className='sn';nm.textContent=s.name;d.appendChild(nm);
     var st=document.createElement('div');
     st.className='sl '+(isSel?'use':(owned?'use':'buy'));
-    st.textContent=isSel?'使用中':(owned?'点击装备':'🪙 '+s.price);
+    st.innerHTML=isSel?'使用中':(owned?'点击装备':'<i class="coin-ico"></i> '+s.price);
     d.appendChild(st);
     if(!owned){var li=document.createElement('div');li.className='lockico';li.textContent='🔒';d.appendChild(li);}
     d.addEventListener('click',function(){
@@ -791,7 +802,7 @@ function renderSkins(){
 }
 function renderChars(){
   var row=$('charRow');if(!row)return;row.innerHTML='';
-  CHARS.forEach(function(c){
+  CHARS.slice().sort(function(a,b){return (a.price||0)-(b.price||0);}).forEach(function(c){
     var owned=isCharOwned(c.id),isSel=c.id===charId;
     var reqLocked=!!(c.req&&!isSkillOwned(c.req));
     var reqName=(c.req&&typeof WEAPONS!=='undefined'&&WEAPONS[c.req])?WEAPONS[c.req].name:'专属武器';
@@ -801,7 +812,7 @@ function renderChars(){
     if(isSel)status='<div class="cp use">使用中</div>';
     else if(reqLocked)status='<div class="cp req">先解锁：'+reqName+'</div>';
     else if(owned)status='<div class="cp own">点击选择</div>';
-    else status='<div class="cp">🪙 '+c.price+' 购买</div>';
+    else status='<div class="cp"><i class="coin-ico"></i> '+c.price+' 购买</div>';
     d.innerHTML='<div class="ci">'+c.ico+'</div><div class="cn">'+c.name+'</div><div class="cd">'+c.desc+'</div>'+status;
     d.addEventListener('click',function(){
       if(isSel)return;
@@ -829,7 +840,7 @@ var WEAPONS={
    stats:function(L){return{dmg:11*Math.pow(1.28,L-1),cd:.78*Math.pow(.93,L-1),count:L,speed:300,pierce:L>=8?2:(L>=5?1:0),spread:.16,r:3,range:235+L*7};},
    desc:function(L){var s=this.stats(L);return'追踪最近敌人，伤害'+Math.round(s.dmg)+'，弹道'+s.count+(s.pierce?'，穿透'+s.pierce:'');}},
  orbit:{name:'回旋铅笔',ico:'✏️',max:WEAPON_MAX,price:0,color:'#7cfc9a',
-   stats:function(L){return{dmg:16*Math.pow(1.30,L-1),count:2+Math.floor(L*.6),radius:44+Math.min(L,12)*2.6,spin:3.8,len:1+L*.17};},
+   stats:function(L){return{dmg:20*Math.pow(1.34,L-1),count:2+Math.floor(L*.7),radius:44+Math.min(L,12)*2.6,spin:3.8,len:1.15+L*.22};},
    desc:function(L){var s=this.stats(L);return'旋转铅笔环绕护身，伤害'+Math.round(s.dmg)+'，数量'+s.count+'，铅笔更长更粗，命中可击退';}},
  bolt:{name:'粉笔闪电',ico:'⚡',max:WEAPON_MAX,price:0,color:'#8fd0ff',
    stats:function(L){return{dmg:15*Math.pow(1.29,L-1),cd:1.5*Math.pow(.94,L-1),chains:1+L};},
@@ -843,7 +854,7 @@ var WEAPONS={
  dart:{name:'刺客飞镖',ico:'🗡️',max:WEAPON_MAX,price:1800,color:'#ff9bb0',
    stats:function(L){return{dmg:10*Math.pow(1.29,L-1),cd:.55*Math.pow(.94,L-1),count:2+Math.floor(L/2),speed:390,pierce:L>=8?2:(L>=4?1:0),spread:.1,r:2.5};},
    desc:function(L){var s=this.stats(L);return'高速飞镖，伤害'+Math.round(s.dmg)+'，弹道'+s.count+(s.pierce?'，可穿透':'');}},
- gold:{name:'招财弹幕',ico:'🪙',max:WEAPON_MAX,price:2000,color:'#ffd84d',
+ gold:{name:'招财弹幕',ico:'💰',max:WEAPON_MAX,price:2000,color:'#ffd84d',
    stats:function(L){return{dmg:9*Math.pow(1.28,L-1),cd:1.05*Math.pow(.93,L-1),count:3+L,speed:250,pierce:0,spread:.5,r:3};},
    desc:function(L){var s=this.stats(L);return'扇形金币弹幕，伤害'+Math.round(s.dmg)+'，一次发射'+s.count+'枚';}},
  shield:{name:'铁壁冲击',ico:'🛡️',max:WEAPON_MAX,price:2200,color:'#9fd0ff',
@@ -942,6 +953,7 @@ function scrollSkillTop(){var sp=$('skillPanel');if(sp)sp.scrollTop=0;}
 function renderSkillShop(){
   var box=$('skillShop');if(!box)return;box.innerHTML='';
   var wList=Object.keys(WEAPONS).map(function(k){return Object.assign({id:k},WEAPONS[k]);});
+  wList.sort(function(a,b){return (a.price||0)-(b.price||0);});
   var wOwned=wList.filter(function(x){return isSkillOwned(x.id);}).length;
   var pOwned=PASSIVES.filter(function(p){return isSkillOwned(p.id);}).length;
   var total=wList.length+PASSIVES.length,ownedN=wOwned+pOwned;
@@ -951,7 +963,7 @@ function renderSkillShop(){
   if(pc)pc.textContent=pOwned+'/'+PASSIVES.length;
   var tabs=document.querySelectorAll('.stab');
   tabs.forEach(function(t){t.classList.toggle('active',t.getAttribute('data-tab')===skillTab);});
-  var list=skillTab==='weapon'?wList:PASSIVES;
+  var list=skillTab==='weapon'?wList:PASSIVES.slice().sort(function(a,b){return (a.price||0)-(b.price||0);});
   var hint=document.createElement('div');
   hint.className='skill-group-title';
   hint.textContent=skillTab==='weapon'?'🔫 武器（解锁后进入局内升级池，付费角色需先解锁专属武器）':'✨ 被动技能（解锁后进入局内升级池，可无限叠加）';
@@ -964,7 +976,7 @@ function renderSkillShop(){
     d.className='skill-card'+(owned?' owned':'');
     d.innerHTML='<div class="si">'+item.ico+'</div><div class="sn">'+item.name+'</div>'+
       '<div class="sd">'+descText+'</div>'+
-      '<div class="sp">'+(owned?'✓ 已解锁':(price>0?('🪙 '+price):'免费'))+'</div>';
+      '<div class="sp">'+(owned?'✓ 已解锁':(price>0?('<i class="coin-ico"></i> '+price):'免费'))+'</div>';
     if(!owned)d.addEventListener('click',function(){
       if(coins<price){beep(140,.12,'sawtooth',.04);return;}
       coins-=price;saveCoins();updateCoinMenu();
@@ -1037,13 +1049,13 @@ function renderBlessShop(){
   var box=$('blessShop');if(!box)return;box.innerHTML='';
   var ownedN=BLESSINGS.filter(function(b){return blessOwned[b.id];}).length;
   var cs=$('codexSummary');if(cs)cs.textContent='已解锁 '+ownedN+'/'+BLESSINGS.length;
-  BLESSINGS.forEach(function(b){
+  BLESSINGS.slice().sort(function(a,b){return (a.price||0)-(b.price||0);}).forEach(function(b){
     var owned=!!blessOwned[b.id];
     var d=document.createElement('div');
     d.className='bshop'+(owned?' owned':'');
     d.title=b.desc;
     d.innerHTML='<div class="bi">'+b.ico+'</div><div class="bn">'+b.name+'</div>'+
-      '<div class="bp">'+(owned?'已解锁':'🪙 '+b.price)+'</div>';
+      '<div class="bp">'+(owned?'已解锁':'<i class="coin-ico"></i> '+b.price)+'</div>';
     if(!owned)d.addEventListener('click',function(){
       if(coins<b.price){beep(140,.12,'sawtooth',.04);return;}
       coins-=b.price;saveCoins();updateCoinMenu();
@@ -1061,7 +1073,7 @@ function renderBlessings(){
     var d=document.createElement('div');
     d.className='bless'+(selected?' sel':'')+(bought?' bought':'');
     d.innerHTML='<div class="bi">'+b.ico+'</div><div class="bn">'+b.name+'</div><div class="bd">'+b.desc+'</div>'+
-      '<div class="bc">'+(bought?'✓ 已购买':'🪙 '+blessRunPrice(b))+'</div>';
+      '<div class="bc">'+(bought?'✓ 已购买':'<i class="coin-ico"></i> '+blessRunPrice(b))+'</div>';
     d.addEventListener('click',function(){
       blessDraft=(blessDraft===b.id?null:b.id);
       beep(760,.07,'triangle',.04);renderBlessings();
@@ -1096,10 +1108,10 @@ function renderBlessings(){
       ct.textContent='「'+draft.name+'」已购买，开局生效';
       buy.disabled=true;buy.textContent='已购买';
     }else if(coins<net){
-      ct.textContent='购买「'+draft.name+'」需 🪙'+cost+(old?'（更换可退 '+blessRunPrice(old)+'）':'')+'，金币不足';
+      ct.innerHTML='购买「'+draft.name+'」需 <i class="coin-ico"></i>'+cost+(old?'（更换可退 '+blessRunPrice(old)+'）':'')+'，金币不足';
       buy.disabled=true;buy.textContent='金币不足';
     }else{
-      ct.textContent='购买「'+draft.name+'」需 🪙'+cost+(old?'，更换将退还 '+blessRunPrice(old):'');
+      ct.innerHTML='购买「'+draft.name+'」需 <i class="coin-ico"></i>'+cost+(old?'，更换将退还 '+blessRunPrice(old):'');
       buy.disabled=false;buy.textContent='确定购买';
     }
     cancel.style.display='';cancel.textContent='取消选择';
@@ -1138,13 +1150,13 @@ renderBlessShop();rollBlessings();
 
 /* ============ 敌人 ============ */
 var TYPES={
- alarm:{hp:20,speed:30,dmg:8,xp:2,r:7,color:'#ffd84d',dark:'#c99a1e'},
- paper:{hp:13,speed:54,dmg:10,xp:3,r:6,color:'#ff6b6b',dark:'#b03030'},
- teacher:{hp:42,speed:24,dmg:12,xp:3,r:8,color:'#c77dff',dark:'#7b3fb0'},
- counselor:{hp:120,speed:19,dmg:14,xp:8,r:10,color:'#6ea8fe',dark:'#34508f'},
- guard:{hp:170,speed:15,dmg:15,xp:9,r:11,color:'#7fe0c8',dark:'#2f7f74'},
- bug:{hp:8,speed:82,dmg:6,xp:2,r:5,color:'#a6ff8f',dark:'#3d8a35'},
- boss:{hp:1900,speed:24,dmg:22,xp:80,r:20,color:'#ff4d6d',dark:'#8f1d33'}
+ alarm:{hp:20,speed:30,dmg:7,xp:2,r:7,color:'#ffd84d',dark:'#c99a1e'},
+ paper:{hp:13,speed:54,dmg:8,xp:3,r:6,color:'#ff6b6b',dark:'#b03030'},
+ teacher:{hp:42,speed:24,dmg:10,xp:3,r:8,color:'#c77dff',dark:'#7b3fb0'},
+ counselor:{hp:120,speed:19,dmg:12,xp:8,r:10,color:'#6ea8fe',dark:'#34508f'},
+ guard:{hp:170,speed:15,dmg:13,xp:9,r:11,color:'#7fe0c8',dark:'#2f7f74'},
+ bug:{hp:8,speed:82,dmg:5,xp:2,r:5,color:'#a6ff8f',dark:'#3d8a35'},
+ boss:{hp:1900,speed:24,dmg:19,xp:80,r:20,color:'#ff4d6d',dark:'#8f1d33'}
 };
 var COMPLAINTS=['我没玩手机！','老师我错了！','这题我会！','别点名我！','早八人不骗早八人'];
 
@@ -1224,7 +1236,7 @@ function burst(x,y,color,n,spd){
 function banner(txt,color){G.banner={txt:txt,color:color||'#ffd84d',life:2,max:2};}
 
 /* ============ 升级 ============ */
-function xpNeed(lv){return 11+(lv-1)*7+Math.floor(lv*lv*2);}
+function xpNeed(lv){return 11+(lv-1)*6+Math.floor(lv*lv*1.4);}
 function gainXp(raw){
   G.xp+=raw;
   var n=0;
@@ -1533,10 +1545,10 @@ function updateOrbit(w,s,dt){
     var a=w.angle+i*6.28/s.count;
     var ox=p.x+Math.cos(a)*s.radius,oy=p.y+Math.sin(a)*s.radius;
     for(var j=0;j<G.enemies.length;j++){var e=G.enemies[j];if(e.dead||e.orbCd>0)continue;
-      var hitR=e.r+12*(s.len||1);
+      var hitR=e.r+13*(s.len||1);
       if(dist2(ox,oy,e.x,e.y)<hitR*hitR){
-        e.orbCd=.25;var crit=Math.random()<p.crit;
-        var kb=w.evolved?54:36;
+        e.orbCd=.2;var crit=Math.random()<p.crit;
+        var kb=w.evolved?38:24;
         damageEnemy(e,s.dmg*G.dmgMul*(crit?p.critMul:1),crit,Math.cos(a)*kb,Math.sin(a)*kb);
         burst(ox,oy,w.evolved?'#7cfc9a':'#ffe9a8',3,58);
       }
@@ -1643,8 +1655,15 @@ function update(dt){
     }else{
       bu.x+=bu.vx*dt;bu.y+=bu.vy*dt;
     }
-    bu.life-=dt;
-    var dead=bu.life<=0;
+    var dead=false;
+    if(bu.boom){
+      // 回旋类保留寿命，折返到玩家身边才消失
+      bu.life-=dt;
+      if(bu.life<=0)dead=true;
+    }else{
+      // 普通弹道不再因飞行时间消失：命中敌人后才销毁，飞出世界边界外才清理
+      if(bu.x<-260||bu.x>WORLD_W+260||bu.y<-260||bu.y>WORLD_H+260)dead=true;
+    }
     if(!dead){
       for(var ei=G.enemies.length-1;ei>=0;ei--){
         var en=G.enemies[ei];if(en.dead||bu.hits.indexOf(en.id)>=0)continue;
@@ -1782,7 +1801,7 @@ function update(dt){
     }
     if(cd2<14*14){
       G.coinDrops.splice(cdi,1);G.coins++;
-      addText(p.x,p.y-14,'+1🪙','#ffd84d',8);
+      addText(p.x,p.y-14,'+1金','#ffd84d',8);
       beep(1180,.04,'square',.012);
     }
   }
@@ -2134,7 +2153,7 @@ function updateHUD(){
   $('timer').textContent=G.endless?'∞ '+fmtTime(G.time):fmtTime(180-G.time);
   $('wave').textContent='第 '+G.wave+' 波';
   $('lv').textContent=G.level;$('kills').textContent='击杀'+G.kills+(G.combo>=3?' · 连杀x'+G.combo:'');
-  var ch=$('coinHud');if(ch)ch.textContent='🪙'+G.coins;
+  var ch=$('coinHud');if(ch)ch.innerHTML='<i class="coin-ico"></i>'+G.coins;
   if(G.boss&&G.boss.hp>0){$('bosswrap').classList.remove('hidden');$('bossbar').style.width=Math.max(0,G.boss.hp/G.boss.maxHp*100)+'%';}
   else $('bosswrap').classList.add('hidden');
 }
