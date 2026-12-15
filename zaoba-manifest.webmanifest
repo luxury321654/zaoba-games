@@ -1,14 +1,19 @@
 {
-  "name": "早八割草 · 像素口水生存",
+  "name": "EARLY CLASS · 早八割草",
   "short_name": "早八割草",
-  "description": "手机竖屏像素肉鸽割草：知识笔、墨水瓶、超武进化，撑过期末周！",
-  "start_url": "./",
+  "description": "原创校园幻想 Roguelike 生存游戏。选择角色、课程与战场，在失控校园中构筑你的生存流派。",
+  "start_url": "./zaoba-survivors.html",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#120f1f",
-  "theme_color": "#120f1f",
+  "background_color": "#100d20",
+  "theme_color": "#100d20",
   "icons": [
-    { "src": "icon.png", "sizes": "256x256", "type": "image/png", "purpose": "any" }
+    {
+      "src": "icon.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }

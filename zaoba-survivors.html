@@ -6,7 +6,11 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="theme-color" content="#120f1f">
+<meta name="theme-color" content="#100d20">
+<meta name="description" content="EARLY CLASS 早八割草：校园幻想 Roguelike 生存游戏。选择角色、课程与战场，在失控校园中构筑你的生存流派。">
+<meta property="og:title" content="EARLY CLASS · 早八割草">
+<meta property="og:description" content="选择你的课程构筑，在异变校园中活过早八。">
+<meta property="og:type" content="website">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,7 +18,7 @@
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="zaoba-manifest.webmanifest">
-<title>EARLY CLASS · 早八割草 v3.0</title>
+<title>EARLY CLASS · 早八割草 v6.0</title>
 <style>
   /* Fusion Pixel 12px（OFL-1.1，按页面用字裁剪后内嵌） */
   @font-face{ font-family:"FusionPixel"; font-style:normal; font-weight:400; font-display:swap;
@@ -842,6 +846,139 @@
   .mcard .mdes{ font-size:9px; color:#a99dd0; line-height:1.45; }
   .mcard .mperk{ font-size:9px; color:#ffd84d; }
   .mcard .mlock{ font-size:9px; color:#ff9f7a; }
+
+
+/* ================================================================
+   EARLY CLASS v6.0 — Premium product layer
+   保留原有像素渲染与玩法逻辑，统一视觉层级、动效、可读性与触控反馈。
+   ================================================================ */
+:root{
+  --ec-ink:#090817;--ec-panel:#17152b;--ec-panel2:#211d3b;--ec-line:rgba(190,177,255,.22);
+  --ec-muted:#a8a1c9;--ec-gold:#ffd977;--ec-cyan:#8fe8f5;--ec-lilac:#b7a5ff;
+}
+html{color-scheme:dark;}
+body{background:radial-gradient(ellipse at 50% 8%,#30244e 0%,#151226 48%,#090814 100%);}
+#stage{
+  border:1px solid rgba(220,211,255,.34)!important;border-radius:22px!important;
+  box-shadow:0 0 0 1px rgba(8,6,18,.9),0 24px 80px rgba(0,0,0,.68),0 0 48px rgba(116,91,198,.16)!important;
+  background:#100d20;
+}
+#menu{isolation:isolate;}
+#lobbyBg{filter:saturate(1.08) contrast(1.04);}
+#titleView{gap:9px;padding:5px 0 8px;}
+.lobby-top{padding:11px 12px 8px!important;border-bottom:1px solid rgba(255,255,255,.07);}
+.brand-txt b{font-size:12px!important;letter-spacing:2.8px!important;color:#fff0b5!important;}
+.brand-txt i{color:#aaa2cc!important;letter-spacing:1.2px!important;}
+.res{border:1px solid rgba(255,217,119,.32)!important;border-radius:999px!important;background:rgba(11,9,24,.72)!important;padding:5px 10px!important;}
+.iconbtn{width:32px!important;height:32px!important;border:1px solid var(--ec-line)!important;border-radius:9px!important;background:linear-gradient(180deg,rgba(54,46,86,.9),rgba(25,21,44,.95))!important;}
+.hero-stage{margin-top:6px!important;}
+.hero-stage::before{content:"";position:absolute;width:176px;height:90px;bottom:20px;border-radius:50%;background:radial-gradient(ellipse,rgba(139,112,255,.28),rgba(56,225,255,.08) 42%,transparent 72%);filter:blur(10px);pointer-events:none;}
+#heroShow{position:relative;z-index:1;filter:drop-shadow(0 12px 18px rgba(0,0,0,.72)) drop-shadow(0 0 12px rgba(159,137,255,.2))!important;}
+.hero-name{border:1px solid rgba(202,190,255,.35)!important;border-radius:999px!important;background:rgba(13,10,27,.76)!important;padding:4px 14px!important;color:#f5eaff!important;letter-spacing:2px!important;}
+.logo-en span{font-size:10px!important;letter-spacing:6px!important;color:#c9c0f0!important;text-shadow:none!important;}
+.lobby-title h1{font-size:clamp(30px,8vw,42px)!important;letter-spacing:6px!important;color:#fff0bd!important;text-shadow:0 2px 0 #7d4b32,0 5px 18px rgba(0,0,0,.6)!important;}
+.logo-sub{color:#b9b1d6!important;letter-spacing:4px!important;}
+#toCharBtn{min-width:66%;max-width:290px;padding:14px 24px!important;border:1px solid rgba(255,246,203,.72)!important;border-radius:12px!important;background:linear-gradient(180deg,#ffe9a5 0%,#f4bd59 58%,#d98d37 100%)!important;color:#30203a!important;font-size:14px!important;letter-spacing:3px!important;box-shadow:0 3px 0 #925b31,0 9px 26px rgba(224,155,69,.22),inset 0 1px 0 rgba(255,255,255,.8)!important;}
+#toCharBtn:hover{filter:brightness(1.06);transform:translateY(-1px);}
+.lobby-meta{color:#aaa3c8!important;font-size:9px!important;}
+.lobby-side{gap:7px!important;padding:0 11px!important;}
+.sidebtn{min-height:52px;border:1px solid rgba(181,165,255,.22)!important;border-radius:10px!important;background:linear-gradient(150deg,rgba(47,39,75,.94),rgba(23,20,42,.98))!important;box-shadow:0 5px 12px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.06)!important;}
+.sidebtn .sl{font-size:10px!important;letter-spacing:.5px;color:#f1edff!important;}
+.sidebtn span:last-child{font-size:8px!important;color:#b9afd9!important;}
+.lobby-mid{padding:8px 11px 0!important;gap:8px!important;}
+.midban{border:1px solid rgba(198,174,255,.35)!important;border-radius:12px!important;background:linear-gradient(115deg,rgba(54,40,91,.96),rgba(39,35,72,.96) 60%,rgba(29,48,73,.94))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 8px 18px rgba(0,0,0,.18)!important;}
+.midrow{gap:7px!important;}
+.midcard{border:1px solid rgba(183,169,234,.18)!important;border-radius:9px!important;background:rgba(12,10,26,.58)!important;}
+.midtip{color:#c9c2e1!important;}
+.char-strip-head{color:#e5def8!important;}
+.char-strip{gap:7px!important;}
+.char-strip .char-chip,.char-strip button{border-radius:9px!important;}
+.lobby-nav{background:linear-gradient(180deg,rgba(17,14,31,.96),rgba(8,7,17,.99))!important;border-top:1px solid rgba(183,169,234,.22)!important;gap:2px!important;padding:7px 5px calc(7px + env(safe-area-inset-bottom))!important;}
+.navbtn{min-height:50px!important;border-radius:9px!important;color:#e9e3fb!important;font-size:9px!important;}
+.navbtn:hover{background:rgba(160,139,255,.12)!important;}
+.navbtn .ni{filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));}
+.navbtn span:last-child{color:#a9a0c8!important;font-size:8px!important;}
+.hall-link{color:#8f87ac!important;}
+/* 所有次级面板使用同一套层级与留白 */
+.overlay:not(#menu){background:radial-gradient(ellipse at 50% 0%,rgba(75,58,119,.35),transparent 58%),rgba(8,7,19,.96)!important;backdrop-filter:blur(12px)!important;padding:18px 13px!important;gap:11px!important;}
+.overlay:not(#menu) h2{font-size:clamp(18px,4.6vw,24px)!important;letter-spacing:2px!important;color:#fff0c4!important;text-shadow:0 3px 14px rgba(0,0,0,.6)!important;}
+.panel-sub,.sub{color:#aaa3c9!important;line-height:1.65!important;}
+.qrow,.arow,.rrow,.stat-cell,.skin,.skill-card,.mthumb,.mcard,.bless-card,.ps-chip{
+  border:1px solid rgba(183,169,234,.22)!important;border-radius:12px!important;
+  background:linear-gradient(145deg,rgba(42,35,67,.96),rgba(23,20,40,.98))!important;
+  box-shadow:0 7px 18px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+.qrow.done,.arow.done{border-color:rgba(111,220,160,.52)!important;}
+.qico,.aico{border:1px solid rgba(255,255,255,.09)!important;background:rgba(8,7,18,.45)!important;border-radius:10px!important;}
+.qnm,.anm,.rname{color:#f6f0ff!important;}
+.qds,.ads,.rmeta{color:#b1a9cd!important;}
+.qbtn{border-radius:8px!important;background:linear-gradient(180deg,#ffe8a4,#e9b65a)!important;color:#38243b!important;}
+.rrow.top1{background:linear-gradient(100deg,rgba(126,91,35,.35),rgba(35,29,54,.96))!important;}
+.btn{border-radius:10px!important;border:1px solid rgba(255,255,255,.14)!important;background:linear-gradient(180deg,#a991ff,#7155ca)!important;box-shadow:0 4px 0 #44317f,0 9px 18px rgba(72,52,139,.24)!important;}
+.btn.ghost{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:none!important;}
+.cv-head{border-bottom:1px solid rgba(255,255,255,.09)!important;padding-bottom:10px!important;}
+.cv-back{width:34px!important;height:34px!important;border:1px solid var(--ec-line)!important;border-radius:9px!important;background:rgba(44,36,72,.9)!important;}
+.cv-stage{border:1px solid rgba(196,179,255,.22)!important;border-radius:15px!important;background:radial-gradient(ellipse at 50% 70%,rgba(129,101,206,.22),transparent 65%),linear-gradient(150deg,#201a38,#111020)!important;}
+.cv-roster{gap:7px!important;}
+.rchip{border:1px solid rgba(183,169,234,.24)!important;border-radius:9px!important;background:rgba(31,26,51,.95)!important;}
+.rchip.sel{border-color:#ffdc8c!important;box-shadow:0 0 0 1px rgba(255,220,140,.24),0 0 18px rgba(255,210,120,.15)!important;}
+.mthumb{padding:8px!important;}
+.mthumb.sel{border-color:#ffdc8c!important;background:linear-gradient(130deg,rgba(91,68,139,.55),rgba(35,29,58,.98))!important;}
+.mthumb canvas{border-radius:7px;}
+/* 章节档案入口 */
+.chronicle-entry{width:calc(100% - 22px);margin:0 11px;display:flex;align-items:center;gap:10px;padding:9px 10px;text-align:left;cursor:pointer;color:#f5edff;border:1px solid rgba(166,154,224,.28);border-radius:11px;background:linear-gradient(110deg,rgba(34,47,72,.92),rgba(43,31,69,.94));box-shadow:0 6px 18px rgba(0,0,0,.2);}
+.chronicle-entry:active{transform:translateY(1px);}
+.chronicle-seal{width:34px;height:34px;display:grid;place-items:center;flex:0 0 auto;border:1px solid rgba(255,220,140,.5);border-radius:9px;background:linear-gradient(145deg,#57456f,#29213e);color:#ffe3a0;font-size:17px;font-weight:900;}
+.chronicle-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;}
+.chronicle-copy b{font-size:10px;letter-spacing:1px;color:#f7edcf;}
+.chronicle-copy small{font-size:7px;letter-spacing:1.4px;color:#a9a0c8;margin-left:5px;}
+.chronicle-copy i{font-style:normal;font-size:8px;color:#aaa3c6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chronicle-arrow{font-size:8px;color:#f4d48f;white-space:nowrap;}
+/* 课程构筑 */
+.course-deck{width:100%;display:flex;flex-direction:column;gap:8px;padding:9px 10px 2px;border:1px solid rgba(180,165,238,.2);border-radius:13px;background:linear-gradient(150deg,rgba(28,24,48,.96),rgba(17,15,31,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.04);}
+.course-head{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;}
+.course-head div{display:flex;flex-direction:column;gap:3px;}
+.course-head b{font-size:11px;color:#fff0c4;letter-spacing:1px;}
+.course-head small{font-size:7px;letter-spacing:1.3px;color:#958caf;}
+.course-note{font-size:8px;color:#9de4ef;border:1px solid rgba(143,232,245,.25);border-radius:99px;padding:3px 7px;white-space:nowrap;}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+.course-card{position:relative;display:flex;align-items:center;gap:8px;min-width:0;min-height:72px;padding:7px;text-align:left;cursor:pointer;border:1px solid rgba(181,169,224,.19);border-radius:10px;background:rgba(255,255,255,.035);color:#f5efff;transition:border-color .15s,transform .15s,background .15s;}
+.course-card:hover{transform:translateY(-1px);border-color:rgba(255,224,155,.55);}
+.course-card.selected{border-color:#f7d58a;background:linear-gradient(125deg,rgba(108,82,149,.38),rgba(53,47,82,.45));box-shadow:inset 0 0 0 1px rgba(255,221,145,.15),0 0 16px rgba(239,194,110,.08);}
+.course-sigil{width:31px;height:31px;display:grid;place-items:center;flex:0 0 auto;border-radius:9px;font-size:13px;font-weight:900;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);}
+.tone-gold .course-sigil{color:#ffdf91}.tone-green .course-sigil{color:#9df2bd}.tone-orange .course-sigil{color:#ffc18b}.tone-cyan .course-sigil{color:#9beafa}.tone-pink .course-sigil{color:#ffb4d0}.tone-blue .course-sigil{color:#a9c8ff}
+.course-meta{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
+.course-meta b{font-size:9px;color:#f4efff;}
+.course-meta small{font-size:6px;letter-spacing:1px;color:#938bab;}
+.course-meta i{font-style:normal;font-size:7px;color:#b8b0cf;line-height:1.35;}
+.course-meta em{font-style:normal;font-size:7px;color:#f2d18c;line-height:1.35;}
+.course-check{font-size:7px;color:#a69cbe;white-space:nowrap;}
+.course-card.selected .course-check{color:#ffe0a0;}
+/* 章节阅读面板 */
+.lore-head{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:4px 2px 12px;border-bottom:1px solid rgba(255,255,255,.1);}
+.lore-head h2{margin:5px 0!important;}
+.lore-head p{margin:0;color:#aaa2c8;font-size:10px;line-height:1.5;}
+.eyebrow{font-size:8px;letter-spacing:2px;color:#9e91ca;}
+.lore-stamp{padding:8px 10px;border:1px solid rgba(255,210,135,.45);border-radius:6px;color:#f1d79b;font-size:10px;line-height:1.5;text-align:center;transform:rotate(5deg);}
+.lore-list{width:100%;max-width:560px;display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0;padding:2px;}
+.lore-card{display:flex;align-items:flex-start;gap:10px;padding:10px;border:1px solid rgba(180,165,238,.2);border-radius:11px;background:linear-gradient(145deg,rgba(39,33,62,.96),rgba(20,18,36,.98));text-align:left;}
+.lore-card.locked{opacity:.58;}
+.lore-number{width:32px;height:32px;display:grid;place-items:center;flex:0 0 auto;border-radius:8px;background:rgba(255,219,142,.1);border:1px solid rgba(255,219,142,.25);color:#f2d99d;font-size:12px;}
+.lore-copy{flex:1;min-width:0;}
+.lore-copy small{display:block;color:#9e91ca;font-size:7px;letter-spacing:1.5px;margin-bottom:3px;}
+.lore-copy b{display:block;color:#f7edcf;font-size:10px;}
+.lore-copy p{margin:5px 0 0;color:#b6aecb;font-size:9px;line-height:1.65;}
+.lore-state{font-size:7px;color:#9ce0b7;white-space:nowrap;}
+.lore-card.locked .lore-state{color:#aaa1bd;}
+/* 小屏适配与可访问性 */
+@media(max-width:380px){
+ .course-grid{gap:5px}.course-card{min-height:76px;padding:6px;gap:6px}.course-sigil{width:27px;height:27px}.course-meta b{font-size:8px}.course-meta i,.course-meta em{font-size:6.5px}
+ .chronicle-copy i{max-width:190px}.lobby-side{gap:5px!important}
+}
+@media(min-width:600px){.course-grid{grid-template-columns:repeat(3,minmax(0,1fr));}.course-card{min-height:78px;}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important;}}
+button:focus-visible{outline:2px solid #ffe19a!important;outline-offset:2px!important;}
+
 </style>
 </head>
 <body>
@@ -911,6 +1048,11 @@
             <div class="mbprog"><i id="seasonBar"></i></div>
             <div class="mbhint" id="seasonHint">累计击杀 0 / 500 解锁赛季外观</div>
           </div>
+          <button class="chronicle-entry" id="openChronicle" type="button">
+            <span class="chronicle-seal">档</span>
+            <span class="chronicle-copy"><b>校园异变档案 <small>THE CAMPUS FILES</small></b><i id="chronicleSummary">从第一声早八铃开始，追查校园异变的源头</i></span>
+            <span class="chronicle-arrow">查看档案&nbsp;›</span>
+          </button>
           <div class="midrow">
             <div class="midcard"><span class="mcl">身份收集</span><b id="midChars">0/12</b></div>
             <div class="midcard"><span class="mcl">武器图鉴</span><b id="midWeapons">0/24</b></div>
@@ -971,6 +1113,10 @@
         </div>
         <div class="map-info" id="mapInfo"></div>
         <div class="map-row2" id="mapThumbs"></div>
+        <section class="course-deck" aria-labelledby="courseTitle">
+          <div class="course-head"><div><b id="courseTitle">本局课程构筑</b><small>CHOOSE YOUR CLASS · 每局选择一门课程</small></div><span class="course-note">影响本局战斗</span></div>
+          <div class="course-grid" id="courseDeck"></div>
+        </section>
         <div class="mapv-list" id="mapList" style="display:none"></div>
         <div class="cv-foot"><button class="btn big" id="startBtn" type="button">开始上课</button></div>
       </div>
@@ -1052,6 +1198,12 @@
       <div class="btnrow">
         <button class="btn" id="codexBack" type="button">返回</button>
       </div>
+    </div>
+
+    <div id="lorePanel" class="overlay hidden">
+      <div class="lore-head"><div><span class="eyebrow">EARLY CLASS · ARCHIVE 001</span><h2>校园异变档案</h2><p>每一次通关与探索，都会揭开校园的一层秘密。</p></div><span class="lore-stamp">机密<br>档案</span></div>
+      <div id="loreList" class="lore-list"></div>
+      <div class="btnrow"><button class="btn" id="loreBack" type="button">返回大厅</button></div>
     </div>
 
     <div id="helpPanel" class="overlay hidden">
@@ -3319,6 +3471,54 @@ function isMapUnlocked(m){try{return !!m.unlock();}catch(e){return m.id==='teach
 function saveMap(){try{localStorage.setItem(MAP_KEY,mapId);}catch(e){}}
 var COMPLAINTS=['我没玩手机！','老师我错了！','这题我会！','别点名我！','早八人不骗早八人'];
 
+/* ============ 本局课程构筑：EARLY CLASS 核心差异化系统 ============ */
+var COURSE_KEY='zaoba_course_v1';
+var COURSES=[
+ {id:'math',name:'高等数学',en:'ADVANCED MATH',sig:'∑',tone:'gold',desc:'精确计算，放大关键一击。',effect:'暴击率 +8% · 暴击伤害 +25% · 移速 -4%',apply:function(g){g.player.crit+=.08;g.player.critMul+=.25;g.speedMul*=.96;}},
+ {id:'sport',name:'体育课',en:'PHYSICAL ED.',sig:'跑',tone:'green',desc:'保持移动，用速度掌控战场。',effect:'移动速度 +14% · 最大生命 -5%',apply:function(g){g.speedMul*=1.14;g.player.maxHp*=.95;g.player.hp*=.95;}},
+ {id:'chem',name:'化学实验',en:'CHEMISTRY LAB',sig:'⚗',tone:'orange',desc:'扩大实验反应，让范围技能更危险。',effect:'武器范围 +14% · 伤害 -3%',apply:function(g){g.areaMul*=1.14;g.dmgMul*=.97;}},
+ {id:'cs',name:'计算机课',en:'COMPUTER SCIENCE',sig:'01',tone:'cyan',desc:'优化自动武器，让攻击节奏更密集。',effect:'攻击速度 +11% · 最大生命 -4%',apply:function(g){g.rateMul*=1.11;g.player.maxHp*=.96;g.player.hp*=.96;}},
+ {id:'english',name:'英语课',en:'ENGLISH',sig:'A+',tone:'pink',desc:'强化远程弹道与追踪效率。',effect:'弹道速度 +16% · 经验获取 -5%',apply:function(g){g.projMul*=1.16;g.xpMul*=.95;}},
+ {id:'library',name:'图书馆自习',en:'LIBRARY STUDY',sig:'书',tone:'blue',desc:'沉下心积累知识，更快完成构筑。',effect:'经验获取 +18% · 伤害 -4%',apply:function(g){g.xpMul*=1.18;g.dmgMul*=.96;}}
+];
+var courseId='math';
+try{courseId=localStorage.getItem(COURSE_KEY)||'math';}catch(e){}
+if(!COURSES.some(function(c){return c.id===courseId;}))courseId='math';
+function currentCourse(){return COURSES.filter(function(c){return c.id===courseId;})[0]||COURSES[0];}
+function renderCourseDeck(){
+ var box=$('courseDeck');if(!box)return;
+ box.innerHTML='';
+ COURSES.forEach(function(c){
+  var b=document.createElement('button');b.type='button';
+  b.className='course-card tone-'+c.tone+(c.id===courseId?' selected':'');
+  b.setAttribute('aria-pressed',c.id===courseId?'true':'false');
+  b.innerHTML='<span class="course-sigil">'+c.sig+'</span><span class="course-meta"><b>'+c.name+'</b><small>'+c.en+'</small><i>'+c.desc+'</i><em>'+c.effect+'</em></span><span class="course-check">'+(c.id===courseId?'已选':'选择')+'</span>';
+  b.addEventListener('click',function(){courseId=c.id;try{localStorage.setItem(COURSE_KEY,courseId);}catch(e){}renderCourseDeck();beep(640,.07,'triangle',.025);});
+  box.appendChild(b);
+ });
+}
+
+/* ============ 校园章节档案：由真实游戏进度解锁 ============ */
+var CHRONICLES=[
+ {id:1,title:'第一章 · 早八危机',tag:'THE FIRST BELL',need:function(){return true;},body:'清晨的校园本该只有脚步声。直到那只停摆多年的钟突然敲响，教学楼的门牌开始改变，走廊尽头涌出一群不肯下课的闹钟。你必须先活下来。'},
+ {id:2,title:'第二章 · 图书馆禁区',tag:'THE SILENT STACKS',need:function(){return (stats.kills||0)>=100;},body:'图书馆的借阅记录出现了不存在的读者。管理员把最后一把钥匙交给你，只留下一句提醒：不要回应书架深处传来的点名声。'},
+ {id:3,title:'第三章 · 食堂异变',tag:'THE LAST LUNCH',need:function(){return (stats.kills||0)>=300;},body:'午餐窗口准时开门，但菜单上出现了第十三道菜。餐盘开始移动，蒸汽里传出低语。所有食堂广播都在重复同一个编号。'},
+ {id:4,title:'第四章 · 实验楼秘密',tag:'THE UNFINISHED EXPERIMENT',need:function(){return (stats.wins||0)>=1;},body:'一份被涂改的实验报告指向校园地下。实验并没有失败，它只是找到了新的宿主。有人一直在用课程表记录异变发生的时间。'},
+ {id:5,title:'第五章 · 校园真相',tag:'THE HIDDEN TIMETABLE',need:function(){return (stats.wins||0)>=3;},body:'六门课程并非随机排列。每一门课都对应一种异常规律，而早八铃声只是启动程序。真正的课程表，藏在所有地图重叠的地方。'},
+ {id:6,title:'第六章 · 最终考试',tag:'THE FINAL EXAM',need:function(){return (stats.wins||0)>=5;},body:'最后一间教室没有门，也没有窗。黑板上写着所有幸存者的名字。主考官终于现身，而这一次，试卷上的题目只有一个：你是否准备好结束这场循环？'}
+];
+function renderChronicle(){
+ var box=$('loreList');if(!box)return;box.innerHTML='';
+ var unlocked=0;
+ CHRONICLES.forEach(function(ch){
+  var ok=!!ch.need();if(ok)unlocked++;
+  var el=document.createElement('article');el.className='lore-card'+(ok?' unlocked':' locked');
+  el.innerHTML='<div class="lore-number">'+String(ch.id).padStart(2,'0')+'</div><div class="lore-copy"><small>'+ch.tag+'</small><b>'+ch.title+'</b><p>'+(ok?ch.body:'档案尚未解密。继续探索校园、积累击杀并完成生存挑战。')+'</p></div><span class="lore-state">'+(ok?'已解密':'未解锁')+'</span>';
+  box.appendChild(el);
+ });
+ var sum=$('chronicleSummary');if(sum)sum.textContent='已解密 '+unlocked+' / '+CHRONICLES.length+' 章 · 继续探索以揭开真相';
+}
+
 /* ============ 状态 ============ */
 var G=null,keys=new Set(),joy=null,enemySeq=1;
 var best=0;
@@ -3361,6 +3561,8 @@ function newGame(){
       BLESSINGS[bi].apply(G);break;
     }
   }
+  G.course={id:currentCourse().id,name:currentCourse().name};
+  currentCourse().apply(G);
   addWeapon(c.start,true);
   if(meta.startLv){
     for(var sl=0;sl<meta.startLv;sl++){G.level++;G.xpNext=xpNeed(G.level);}
@@ -5522,6 +5724,7 @@ function updateHUD(){
 function startGame(){
   newGame();
   lobbyBgStop();
+  if(G.course)banner('课程构筑：'+G.course.name,'#9fe8ff');
   if(G.daily)banner('每日挑战：'+G.daily.name,'#ffd84d');
   pendingDaily=false;
   $('menu').classList.add('hidden');$('over').classList.add('hidden');
@@ -5570,7 +5773,7 @@ function togglePause(){
 }
 $('startBtn').addEventListener('click',function(e){e.currentTarget.blur();startGame();});
 $('rerollBless').addEventListener('click',function(e){e.currentTarget.blur();rollBlessings();});
-var SUB_PANELS=['blessPickPanel','skinPanel','codexPanel','helpPanel','skillPanel','talent','questPanel','achPanel','chestPanel','rankPanel'];
+var SUB_PANELS=['blessPickPanel','skinPanel','codexPanel','helpPanel','skillPanel','talent','questPanel','achPanel','chestPanel','rankPanel','lorePanel'];
 function closePanels(){SUB_PANELS.forEach(function(id){var el=$(id);if(el)el.classList.add('hidden');});}
 function openPanel(id){
   closePanels();
@@ -5582,6 +5785,7 @@ function openPanel(id){
   if(id==='achPanel'){checkAchievements(true);renderAch();updateAchSummary();}
   if(id==='chestPanel'){updateChestSummary();}
   if(id==='rankPanel'){switchRankTab(rankTab);}
+  if(id==='lorePanel'){renderChronicle();}
   $(id).classList.remove('hidden');
 }
 function openCharView(){
@@ -5603,6 +5807,7 @@ function openMapView(){
   charIdleStop();
   updateCoinMenu();
   renderMaps();
+  renderCourseDeck();
 }
 function openTitleView(){
   closePanels();
@@ -5641,6 +5846,8 @@ $('toMapBtn').addEventListener('click',function(e){e.currentTarget.blur();openMa
 $('mapBackBtn').addEventListener('click',function(e){e.currentTarget.blur();openCharView();});
 var sb=$('shareCardBtn');if(sb)sb.addEventListener('click',function(e){e.currentTarget.blur();openShareCard();});
 $('openDaily').addEventListener('click',function(e){e.currentTarget.blur();pendingDaily=true;openCharView();});
+$('openChronicle').addEventListener('click',function(e){e.currentTarget.blur();openPanel('lorePanel');});
+$('loreBack').addEventListener('click',function(e){e.currentTarget.blur();$('lorePanel').classList.add('hidden');});
 $('openRank').addEventListener('click',function(e){e.currentTarget.blur();rankTab='rank';openPanel('rankPanel');});
 $('openStats').addEventListener('click',function(e){e.currentTarget.blur();rankTab='stats';openPanel('rankPanel');});
 $('rankBack').addEventListener('click',function(e){e.currentTarget.blur();closePanels();});
@@ -5806,7 +6013,7 @@ cv.addEventListener('touchcancel',touchEnd);
 cv.addEventListener('contextmenu',function(e){e.preventDefault();});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&G&&G.state==='playing')togglePause();});
 
-newGame();G.state='menu';renderTalents();updateCoinMenu();
+newGame();G.state='menu';renderTalents();updateCoinMenu();renderCourseDeck();renderChronicle();
 drawLogoMark();paintLobbyIcons();renderSoundBtn();renderCharStrip();updateLobbyProgress();animateHeroShow();questResetIfNew();updateQuestSummary();updateAchSummary();updateChestSummary();lobbyBgStart();
 updateDailySummary();updateRankSummary();
 checkAchievements(true);
@@ -5832,7 +6039,7 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 /* 调试 / 素材导出接口：供美术验收、截图与后续素材替换使用 */
-window.__EC={PAL:PAL,CHARS:CHARS,SKINS:SKINS,TYPES:TYPES,MAPS:MAPS,WEAPONS:WEAPONS,PASSIVES:PASSIVES,
+window.__EC={version:'6.0.0',COURSES:COURSES,courseId:function(){return courseId;},PAL:PAL,CHARS:CHARS,SKINS:SKINS,TYPES:TYPES,MAPS:MAPS,WEAPONS:WEAPONS,PASSIVES:PASSIVES,
   heroSprite:heroSprite,monSprite:monSprite,drawHero:drawHero,drawMon:drawMon,iconURL:iconURL,iconCanvas:iconCanvas,ICONS:ICONS,
   state:function(){return G;},spawn:spawnEnemy,gainXp:gainXp,openLevelUp:openLevelUp,hurtPlayer:hurtPlayer,meta:function(){return _mapMeta;}};
 })();

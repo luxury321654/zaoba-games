@@ -1,14 +1,19 @@
 {
-  "name": "像素口水游戏厅",
-  "short_name": "游戏厅",
-  "description": "早八割草、外卖侠冲冲冲，手机竖屏像素小游戏合集",
+  "name": "EARLY CLASS 游戏厅",
+  "short_name": "EARLY CLASS",
+  "description": "原创校园幻想游戏入口。进入早八割草与外卖侠冲冲冲。",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#120f1f",
-  "theme_color": "#120f1f",
+  "background_color": "#100d20",
+  "theme_color": "#100d20",
   "icons": [
-    { "src": "icon.png", "sizes": "256x256", "type": "image/png", "purpose": "any" }
+    {
+      "src": "icon.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }
