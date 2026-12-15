@@ -261,6 +261,22 @@
     padding:10px 16px; border-radius:12px; box-shadow:0 8px 26px rgba(0,0,0,.5); opacity:0; transition:all .28s; pointer-events:none; text-align:center; }
   .global-toast.show{ opacity:1; transform:translate(-50%,0); }
   .menu-grid .mbtn .ms.badge{ color:#ffd84d; }
+  .rank-list{ width:100%; max-width:560px; display:flex; flex-direction:column; gap:7px; }
+  .rrow{ display:flex; align-items:center; gap:10px; background:#241f3d; border:2px solid #4a3f7a; border-radius:10px; padding:8px 11px; }
+  .rrow.top1{ border-color:#ffd84d; background:rgba(240,180,41,.14); }
+  .rrow.top2{ border-color:#c9d2e8; }
+  .rrow.top3{ border-color:#d99a6b; }
+  .rrank{ width:26px; flex:0 0 auto; text-align:center; font-weight:bold; font-size:14px; color:#b7aede; }
+  .rrow.top1 .rrank{ color:#ffd84d; } .rrow.top2 .rrank{ color:#e6ecff; } .rrow.top3 .rrank{ color:#e0a06a; }
+  .rinfo{ flex:1; min-width:0; }
+  .rname{ font-size:12px; font-weight:bold; color:#efeaff; }
+  .rmeta{ font-size:9.5px; color:#9d92cf; margin-top:2px; }
+  .rtime{ flex:0 0 auto; font-size:13px; font-weight:bold; color:#7cfc9a; }
+  .stat-grid{ width:100%; max-width:560px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .stat-cell{ background:#241f3d; border:2px solid #4a3f7a; border-radius:10px; padding:11px 8px; text-align:center; }
+  .stat-cell .sv{ font-size:18px; font-weight:bold; color:#ffd84d; }
+  .stat-cell .sl{ font-size:9.5px; color:#a99fda; margin-top:3px; }
+  .daily-tag{ display:inline-block; font-size:9px; font-weight:bold; color:#1b1830; background:linear-gradient(180deg,#ffe27a,#f0b429); border-radius:999px; padding:1px 8px; margin-left:6px; vertical-align:middle; }
   #skillPanel{ justify-content:flex-start; }
   .panel-inner{ width:100%; max-width:640px; margin:auto 0; display:flex; flex-direction:column; align-items:center; gap:8px; }
   .skill-tabs{ display:flex; gap:8px; width:100%; max-width:600px; }
@@ -429,6 +445,18 @@
             </button>
           </div>
 
+          <div class="menu-grid">
+            <button class="mbtn" id="openDaily" type="button">
+              <span class="mi">📅</span><span class="mt">每日挑战</span><span class="ms" id="dailySummary">今日挑战</span>
+            </button>
+            <button class="mbtn" id="openRank" type="button">
+              <span class="mi">🏅</span><span class="mt">排行榜</span><span class="ms" id="rankSummary">暂无记录</span>
+            </button>
+            <button class="mbtn" id="openStats" type="button">
+              <span class="mi">📊</span><span class="mt">战绩统计</span><span class="ms" id="statsSummary">0 局</span>
+            </button>
+          </div>
+
           <button class="mbtn wide" id="talentBtn" type="button">
             <span class="mi">🎓</span><span class="mt">学分天赋</span><span class="ms" id="creditMenu">0 学分</span>
           </button>
@@ -489,6 +517,17 @@
         <button class="btn ghost" id="chestPayBtn" type="button">500 金币开一次</button>
       </div>
       <div class="btnrow"><button class="btn" id="chestBack" type="button">返回</button></div>
+    </div>
+
+    <div id="rankPanel" class="overlay hidden">
+      <h2>排行榜<span class="panel-coin" data-coin></span></h2>
+      <div class="skill-tabs">
+        <button class="stab active" data-rtab="rank" type="button">🏆 存活榜</button>
+        <button class="stab" data-rtab="stats" type="button">📊 我的战绩</button>
+      </div>
+      <div class="rank-list" id="rankList"></div>
+      <div class="stat-grid hidden" id="statGrid"></div>
+      <div class="btnrow"><button class="btn" id="rankBack" type="button">返回</button></div>
     </div>
 
     <div id="blessPickPanel" class="overlay hidden">
@@ -582,7 +621,7 @@
     </div>
 
   </div>
-  <p class="foot">像素风同人练习作品 · 数据仅保存在本机 · v2.2 · <a href="index.html">返回游戏大厅</a></p>
+  <p class="foot">像素风同人练习作品 · 数据仅保存在本机 · v2.3 · <a href="index.html">返回游戏大厅</a></p>
 
 <script>/**
  * Minified by jsDelivr using Terser v5.39.0.
@@ -906,6 +945,84 @@ function openChest(free){
     chestBusy=false;
     try{renderSkins();renderSkillShop();}catch(e){}
   },950);
+}
+
+/* ============ 每日挑战（按日期固定 modifier） ============ */
+var DAILY_KEY='zaoba_daily_v1';
+var DAILY_MODS=[
+ {id:'xp',ico:'📚',name:'学霸日',desc:'经验获取 +100%',xp:2},
+ {id:'coin',ico:'💰',name:'财神日',desc:'金币掉落 +100%',coin:2},
+ {id:'frenzy',ico:'🔥',name:'狂暴日',desc:'敌人血量+25%、移速+20%，金币+50%',hp:1.25,spd:1.2,coin:1.5},
+ {id:'glass',ico:'💔',name:'玻璃大炮',desc:'受伤+50%，伤害+40%',glass:1.5,dmg:1.4},
+ {id:'swarm',ico:'🐛',name:'怪潮日',desc:'刷怪更快更密，经验+30%',swarm:1,xp:1.3}
+];
+var dailyData={date:'',best:0,claimed:false};
+try{var _dd=JSON.parse(localStorage.getItem(DAILY_KEY)||'null');if(_dd)dailyData=_dd;}catch(e){}
+function saveDaily(){try{localStorage.setItem(DAILY_KEY,JSON.stringify(dailyData));}catch(e){}}
+function dailyMod(){
+  var s=todayStr(),h=0;
+  for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%997;
+  return DAILY_MODS[h%DAILY_MODS.length];
+}
+function updateDailySummary(){
+  var el=$('dailySummary');if(!el)return;
+  var m=dailyMod();
+  var done=dailyData.date===todayStr()&&dailyData.claimed;
+  el.innerHTML=m.ico+' '+m.name+(dailyData.best?(' · 最佳'+fmtTime(dailyData.best)):'')+(done?' ✓':'');
+}
+var pendingDaily=false;
+
+/* ============ 本地排行榜 + 战绩 ============ */
+var RANK_KEY='zaoba_rank_v1';
+var ranks=[];
+try{var _rk=JSON.parse(localStorage.getItem(RANK_KEY)||'null');if(Array.isArray(_rk))ranks=_rk;}catch(e){}
+function saveRanks(){try{localStorage.setItem(RANK_KEY,JSON.stringify(ranks));}catch(e){}}
+function addRank(rec){
+  ranks.push(rec);
+  ranks.sort(function(a,b){return b.t-a.t;});
+  ranks=ranks.slice(0,10);
+  saveRanks();updateRankSummary();
+}
+function updateRankSummary(){
+  var el=$('rankSummary');if(!el)return;
+  el.textContent=ranks.length?('最佳 '+fmtTime(ranks[0].t)):'暂无记录';
+  var se=$('statsSummary');if(se)se.textContent=stats.runs+' 局';
+}
+var rankTab='rank';
+function charName(id){var c=CHARS.filter(function(x){return x.id===id;})[0];return c?c.name:'卷王';}
+function renderRank(){
+  var box=$('rankList');if(!box)return;box.innerHTML='';
+  if(!ranks.length){
+    box.innerHTML='<div class="qrow" style="justify-content:center;color:#8f86c4;font-size:11px">还没有记录，去开一局吧</div>';
+    return;
+  }
+  ranks.forEach(function(r,i){
+    var row=document.createElement('div');
+    row.className='rrow'+(i<3?' top'+(i+1):'');
+    row.innerHTML='<div class="rrank">'+(i+1)+'</div>'+
+      '<div class="rinfo"><div class="rname">'+(r.daily?'📅 ':'')+charName(r.char)+' · LV.'+r.lv+'</div>'+
+      '<div class="rmeta">击杀 '+r.kills+' · '+r.date+'</div></div>'+
+      '<div class="rtime">'+fmtTime(r.t)+'</div>';
+    box.appendChild(row);
+  });
+}
+function renderStats(){
+  var grid=$('statGrid');if(!grid)return;
+  var achN=ACH_DEFS.filter(function(a){return achUnlocked[a.id];}).length;
+  var cells=[
+    ['累计击杀',stats.kills],['通关次数',stats.wins],['开局局数',stats.runs],
+    ['累计金币',stats.earned||0],['累计学分',stats.credits],['最高连杀',stats.maxCombo||0],
+    ['击败Boss',stats.bosses||0],['超武进化',stats.evos||0],
+    ['成就',achN+'/'+ACH_DEFS.length],['每日最佳',dailyData.best?fmtTime(dailyData.best):'--']
+  ];
+  grid.innerHTML=cells.map(function(c){return '<div class="stat-cell"><div class="sv">'+c[1]+'</div><div class="sl">'+c[0]+'</div></div>';}).join('');
+}
+function switchRankTab(tab){
+  rankTab=tab;
+  document.querySelectorAll('[data-rtab]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-rtab')===tab);});
+  var rl=$('rankList'),sg=$('statGrid');
+  if(tab==='rank'){rl.classList.remove('hidden');sg.classList.add('hidden');renderRank();}
+  else{rl.classList.add('hidden');sg.classList.remove('hidden');renderStats();}
 }
 
 var TALENTS=[
@@ -1482,6 +1599,11 @@ function newGame(){
     blessing:null,
     hintT:10,banner:null
   };
+  if(pendingDaily){
+    var dm=dailyMod();
+    G.daily={id:dm.id,name:dm.name,ico:dm.ico};
+    G.xpMul*=dm.xp||1;G.coinMul*=dm.coin||1;G.dmgMul*=dm.dmg||1;
+  }
   if(blessPick){
     for(var bi=0;bi<BLESSINGS.length;bi++)if(BLESSINGS[bi].id===blessPick){
       G.blessing={id:BLESSINGS[bi].id,name:BLESSINGS[bi].name,ico:BLESSINGS[bi].ico};
@@ -1521,8 +1643,9 @@ function spawnEnemy(kind,elite){
   var hpMul=(1+(G.wave-1)*.24+G.time/130)*Math.pow(1.045,G.wave-1);
   if(kind==='boss')hpMul=1+G.time/120;
   if(elite){hpMul*=4.6;}
+  if(G.daily&&G.daily.hp)hpMul*=G.daily.hp;
   G.enemies.push({id:enemySeq++,kind:kind,elite:!!elite,x:x,y:y,r:t.r*(elite?1.45:1),
-    hp:t.hp*hpMul,maxHp:t.hp*hpMul,speed:t.speed*(elite?.82:1)*(.9+Math.random()*.25),
+    hp:t.hp*hpMul,maxHp:t.hp*hpMul,speed:t.speed*(elite?.82:1)*(.9+Math.random()*.25)*(G.daily&&G.daily.spd?G.daily.spd:1),
     dmg:t.dmg,xp:t.xp*(elite?5:1),hit:0,phase:Math.random()*6.28,kx:0,ky:0,orbCd:0,shootCd:1.6+Math.random()*1.4,
     strafe:Math.random()<.5?1:-1});
 }
@@ -1704,6 +1827,17 @@ function endGame(win,title){
   if(win&&!G.winCounted){G.winCounted=true;stats.wins++;saveStats();updateLifeStats();}
   var sec=Math.floor(G.time);
   if(sec>best){best=sec;try{localStorage.setItem('zaoba_best',String(best));}catch(e){}}
+  addRank({t:sec,lv:G.level,kills:G.kills,char:charId,date:todayStr(),daily:!!G.daily});
+  if(G.daily){
+    if(dailyData.date!==todayStr())dailyData={date:todayStr(),best:0,claimed:false};
+    if(sec>(dailyData.best||0))dailyData.best=sec;
+    if(win&&!dailyData.claimed){
+      dailyData.claimed=true;
+      coins+=300;meta.credit+=30;saveCoins();saveMeta();updateCoinMenu();
+      toast('每日挑战首通：+300 金币 +30 学分','📅');fireConfetti(true);
+    }
+    saveDaily();updateDailySummary();
+  }
   $('bestOver').textContent=best;
   $('overTitle').textContent=title;
   $('overStats').innerHTML='存活：<b>'+fmtTime(sec)+'</b><br>等级：<b>LV.'+G.level+'</b>　击杀：<b>'+G.kills+'</b>　最高连杀：<b>'+(G.bestCombo||0)+'</b><br>获得学分：<b>+'+G.creditGain+'</b>　金币：<b style="color:#ffd84d">+'+G.coins+'</b>';
@@ -1894,8 +2028,10 @@ function update(dt){
 
   // 刷怪
   G.spawnT-=dt;
-  if(G.spawnT<=0&&G.enemies.length<130){
+  var swarmCap=(G.daily&&G.daily.swarm)?170:130;
+  if(G.spawnT<=0&&G.enemies.length<swarmCap){
     var interval=Math.max(.28,1-G.wave*.05);
+    if(G.daily&&G.daily.swarm)interval*=.62;
     G.spawnT=interval*(.7+Math.random()*.6);
     var roll=Math.random(),kind='alarm';
     if(G.endless){
@@ -2055,7 +2191,7 @@ function update(dt){
       }
     }
     if(p.invuln<=0&&dist2(p.x,p.y,e.x,e.y)<(p.r+e.r)*(p.r+e.r)){
-      var dmg=e.dmg*(1-G.armor);
+      var dmg=e.dmg*(1-G.armor)*(G.daily&&G.daily.glass?1.5:1);
       p.hp-=dmg;p.invuln=.9;G.shake=7;G.hurt=.35;G.hitstop=.06;
       p.x+=Math.cos(ang)*14;p.y+=Math.sin(ang)*14;
       burst(p.x,p.y,'#ff5d6c',8);
@@ -2072,7 +2208,7 @@ function update(dt){
     var bdead=b.life<=0||b.x<0||b.y<0||b.x>WORLD_W||b.y>WORLD_H;
     if(!bdead&&p.invuln<=0&&dist2(p.x,p.y,b.x,b.y)<(p.r+b.r)*(p.r+b.r)){
       bdead=true;
-      p.hp-=(b.dmg||18)*(1-G.armor);p.invuln=.9;G.shake=7;G.hurt=.35;G.hitstop=.06;
+      p.hp-=(b.dmg||18)*(1-G.armor)*(G.daily&&G.daily.glass?1.5:1);p.invuln=.9;G.shake=7;G.hurt=.35;G.hitstop=.06;
       burst(p.x,p.y,'#ff5d6c',8);beep(150,.18,'sawtooth',.05);
       if(p.hp<=0){p.hp=0;endGame(false,'挂科了…');return;}
     }
@@ -2469,6 +2605,8 @@ function updateHUD(){
 /* ============ 流程 ============ */
 function startGame(){
   newGame();
+  if(G.daily)banner(G.daily.ico+' 每日挑战：'+G.daily.name,'#ffd84d');
+  pendingDaily=false;
   $('menu').classList.add('hidden');$('over').classList.add('hidden');
   $('pauseMenu').classList.add('hidden');$('levelup').classList.add('hidden');
   $('hud').classList.remove('hidden');
@@ -2515,7 +2653,7 @@ function togglePause(){
 }
 $('startBtn').addEventListener('click',function(e){e.currentTarget.blur();startGame();});
 $('rerollBless').addEventListener('click',function(e){e.currentTarget.blur();rollBlessings();});
-var SUB_PANELS=['blessPickPanel','skinPanel','codexPanel','helpPanel','skillPanel','talent','questPanel','achPanel','chestPanel'];
+var SUB_PANELS=['blessPickPanel','skinPanel','codexPanel','helpPanel','skillPanel','talent','questPanel','achPanel','chestPanel','rankPanel'];
 function closePanels(){SUB_PANELS.forEach(function(id){var el=$(id);if(el)el.classList.add('hidden');});}
 function openPanel(id){
   closePanels();
@@ -2526,6 +2664,7 @@ function openPanel(id){
   if(id==='questPanel'){questResetIfNew();renderQuests();updateQuestSummary();}
   if(id==='achPanel'){checkAchievements(true);renderAch();updateAchSummary();}
   if(id==='chestPanel'){updateChestSummary();}
+  if(id==='rankPanel'){switchRankTab(rankTab);}
   $(id).classList.remove('hidden');
 }
 function openCharView(){
@@ -2542,10 +2681,18 @@ function openTitleView(){
   updateCoinMenu();updateLifeStats();renderCheckin();
   renderSkins();renderBlessShop();renderBlessings();
   questResetIfNew();updateQuestSummary();updateAchSummary();updateChestSummary();
+  updateDailySummary();updateRankSummary();
   checkAchievements(false);
 }
-$('toCharBtn').addEventListener('click',function(e){e.currentTarget.blur();openCharView();});
-$('backTitleBtn').addEventListener('click',function(e){e.currentTarget.blur();openTitleView();});
+$('toCharBtn').addEventListener('click',function(e){e.currentTarget.blur();pendingDaily=false;openCharView();});
+$('backTitleBtn').addEventListener('click',function(e){e.currentTarget.blur();pendingDaily=false;openTitleView();});
+$('openDaily').addEventListener('click',function(e){e.currentTarget.blur();pendingDaily=true;openCharView();});
+$('openRank').addEventListener('click',function(e){e.currentTarget.blur();rankTab='rank';openPanel('rankPanel');});
+$('openStats').addEventListener('click',function(e){e.currentTarget.blur();rankTab='stats';openPanel('rankPanel');});
+$('rankBack').addEventListener('click',function(e){e.currentTarget.blur();closePanels();});
+document.querySelectorAll('[data-rtab]').forEach(function(b){
+  b.addEventListener('click',function(){switchRankTab(b.getAttribute('data-rtab'));});
+});
 $('openBlessPick').addEventListener('click',function(e){e.currentTarget.blur();openPanel('blessPickPanel');});
 $('openSkin').addEventListener('click',function(e){e.currentTarget.blur();openPanel('skinPanel');});
 $('openCodex').addEventListener('click',function(e){e.currentTarget.blur();openPanel('codexPanel');});
@@ -2649,6 +2796,7 @@ document.addEventListener('visibilitychange',function(){if(document.hidden&&G&&G
 
 newGame();G.state='menu';renderTalents();updateCoinMenu();
 questResetIfNew();updateQuestSummary();updateAchSummary();updateChestSummary();
+updateDailySummary();updateRankSummary();
 checkAchievements(true);
 var last=performance.now();
 function frame(now){
