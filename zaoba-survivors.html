@@ -227,6 +227,40 @@
   .bshop .bp{ font-size:8.5px; color:#ffd84d; line-height:1.3; }
   .bshop.owned .bp{ color:#7cfc9a; }
   .bshop .bd2{ font-size:8px; color:#9d92cf; line-height:1.3; margin-top:2px; }
+  /* ===== 每日任务 / 成就 / 宝箱 ===== */
+  .quest-list,.ach-list{ width:100%; max-width:560px; display:flex; flex-direction:column; gap:8px; }
+  .qrow,.arow{ display:flex; align-items:center; gap:10px; background:#241f3d; border:2px solid #4a3f7a;
+    border-radius:10px; padding:9px 11px; text-align:left; }
+  .qrow.done{ border-color:#3fae6a; background:rgba(46,120,80,.16); }
+  .qico,.aico{ font-size:22px; width:34px; height:34px; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+    background:rgba(0,0,0,.28); border-radius:8px; }
+  .qinfo,.ainfo{ flex:1; min-width:0; }
+  .qnm,.anm{ font-size:12.5px; font-weight:bold; color:#efeaff; }
+  .qds,.ads{ font-size:9.5px; color:#a99fda; line-height:1.4; margin-top:2px; }
+  .qbar{ height:6px; border-radius:4px; background:rgba(0,0,0,.4); margin-top:5px; overflow:hidden; }
+  .qfill{ height:100%; background:linear-gradient(90deg,#7cfc9a,#3fae6a); border-radius:4px; transition:width .3s; }
+  .qprog{ font-size:9px; color:#8f86c4; margin-top:3px; }
+  .qbtn{ flex:0 0 auto; border:none; border-radius:8px; padding:8px 12px; font-size:11px; font-weight:bold; cursor:pointer;
+    background:linear-gradient(180deg,#ffe27a,#f0b429); color:#4a2f00; box-shadow:0 2px 0 #9a6b00; }
+  .qbtn:disabled{ background:#3a3556; color:#8f86c4; box-shadow:none; cursor:default; }
+  .qbtn.ready{ animation:pulseGold 1s infinite; }
+  @keyframes pulseGold{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.07);} }
+  .arow.unlocked{ border-color:#c99a2e; background:rgba(240,180,41,.12); }
+  .arow.locked{ opacity:.62; }
+  .astatus{ flex:0 0 auto; font-size:10px; font-weight:bold; color:#ffd84d; text-align:right; line-height:1.5; }
+  .arow.locked .astatus{ color:#8f86c4; }
+  .chest-stage{ width:100%; max-width:420px; display:flex; flex-direction:column; align-items:center; gap:12px; padding:14px 0 6px; }
+  .chest-box{ font-size:74px; line-height:1; filter:drop-shadow(0 6px 14px rgba(255,200,60,.35)); transition:transform .15s; cursor:pointer; }
+  .chest-box.opening{ animation:chestShake .8s ease-in-out infinite; }
+  @keyframes chestShake{ 0%,100%{transform:rotate(0) scale(1);} 20%{transform:rotate(-9deg) scale(1.08);} 40%{transform:rotate(8deg) scale(1.12);} 60%{transform:rotate(-6deg) scale(1.1);} 80%{transform:rotate(5deg) scale(1.06);} }
+  .chest-result{ min-height:44px; font-size:13px; font-weight:bold; color:#ffe9a8; text-align:center; line-height:1.5;
+    background:rgba(0,0,0,.3); border:1px dashed #6b5aa8; border-radius:10px; padding:10px 14px; width:100%; }
+  .chest-result.big{ color:#7cfc9a; border-color:#3fae6a; background:rgba(46,120,80,.18); }
+  .global-toast{ position:fixed; left:50%; top:14%; transform:translate(-50%,-14px); z-index:9999; max-width:86vw;
+    background:linear-gradient(180deg,#3a2f6e,#241d47); border:2px solid #ffd84d; color:#fff3c4; font-size:12px; font-weight:bold;
+    padding:10px 16px; border-radius:12px; box-shadow:0 8px 26px rgba(0,0,0,.5); opacity:0; transition:all .28s; pointer-events:none; text-align:center; }
+  .global-toast.show{ opacity:1; transform:translate(-50%,0); }
+  .menu-grid .mbtn .ms.badge{ color:#ffd84d; }
   #skillPanel{ justify-content:flex-start; }
   .panel-inner{ width:100%; max-width:640px; margin:auto 0; display:flex; flex-direction:column; align-items:center; gap:8px; }
   .skill-tabs{ display:flex; gap:8px; width:100%; max-width:600px; }
@@ -383,6 +417,18 @@
             </button>
           </div>
 
+          <div class="menu-grid">
+            <button class="mbtn" id="openQuests" type="button">
+              <span class="mi">📋</span><span class="mt">每日任务</span><span class="ms" id="questSummary">0/3</span>
+            </button>
+            <button class="mbtn" id="openAch" type="button">
+              <span class="mi">🏆</span><span class="mt">成就殿堂</span><span class="ms" id="achSummary">0/12</span>
+            </button>
+            <button class="mbtn" id="openChest" type="button">
+              <span class="mi">🎰</span><span class="mt">幸运宝箱</span><span class="ms" id="chestSummary">免费1次</span>
+            </button>
+          </div>
+
           <button class="mbtn wide" id="talentBtn" type="button">
             <span class="mi">🎓</span><span class="mt">学分天赋</span><span class="ms" id="creditMenu">0 学分</span>
           </button>
@@ -415,6 +461,34 @@
       <p class="sub">每局结束按击杀和存活获得学分，永久强化开局</p>
       <div class="talent-list" id="talentList"></div>
       <button class="btn" id="talentClose">返回</button>
+    </div>
+
+    <div id="questPanel" class="overlay hidden">
+      <h2>每日任务<span class="panel-coin" data-coin></span></h2>
+      <p class="panel-sub">每天 0 点刷新，完成后点「领取」拿金币和学分</p>
+      <div class="quest-list" id="questList"></div>
+      <div class="btnrow"><button class="btn" id="questBack" type="button">返回</button></div>
+    </div>
+
+    <div id="achPanel" class="overlay hidden">
+      <h2>成就殿堂<span class="panel-coin" data-coin></span></h2>
+      <p class="panel-sub">达成条件后奖励自动到账，越肝越富</p>
+      <div class="ach-list" id="achList"></div>
+      <div class="btnrow"><button class="btn" id="achBack" type="button">返回</button></div>
+    </div>
+
+    <div id="chestPanel" class="overlay hidden">
+      <h2>幸运宝箱<span class="panel-coin" data-coin></span></h2>
+      <p class="panel-sub">每天免费开一次；金币抽奖，每 8 次保底稀有奖励（皮肤 / 武器）</p>
+      <div class="chest-stage">
+        <div class="chest-box" id="chestBox">🎁</div>
+        <div class="chest-result" id="chestResult">点击下方按钮开启宝箱</div>
+      </div>
+      <div class="btnrow">
+        <button class="btn" id="chestFreeBtn" type="button">免费开启</button>
+        <button class="btn ghost" id="chestPayBtn" type="button">500 金币开一次</button>
+      </div>
+      <div class="btnrow"><button class="btn" id="chestBack" type="button">返回</button></div>
     </div>
 
     <div id="blessPickPanel" class="overlay hidden">
@@ -508,8 +582,16 @@
     </div>
 
   </div>
-  <p class="foot">像素风同人练习作品 · 数据仅保存在本机 · <a href="index.html">返回游戏大厅</a></p>
+  <p class="foot">像素风同人练习作品 · 数据仅保存在本机 · v2.2 · <a href="index.html">返回游戏大厅</a></p>
 
+<script>/**
+ * Minified by jsDelivr using Terser v5.39.0.
+ * Original file: /npm/canvas-confetti@1.9.3/dist/confetti.browser.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+!function(t,e){!function t(e,a,n,r){var o=!!(e.Worker&&e.Blob&&e.Promise&&e.OffscreenCanvas&&e.OffscreenCanvasRenderingContext2D&&e.HTMLCanvasElement&&e.HTMLCanvasElement.prototype.transferControlToOffscreen&&e.URL&&e.URL.createObjectURL),i="function"==typeof Path2D&&"function"==typeof DOMMatrix,l=function(){if(!e.OffscreenCanvas)return!1;var t=new OffscreenCanvas(1,1),a=t.getContext("2d");a.fillRect(0,0,1,1);var n=t.transferToImageBitmap();try{a.createPattern(n,"no-repeat")}catch(t){return!1}return!0}();function s(){}function c(t){var n=a.exports.Promise,r=void 0!==n?n:e.Promise;return"function"==typeof r?new r(t):(t(s,s),null)}var h,f,u,d,m,g,p,b,M,v,y,w=(h=l,f=new Map,{transform:function(t){if(h)return t;if(f.has(t))return f.get(t);var e=new OffscreenCanvas(t.width,t.height);return e.getContext("2d").drawImage(t,0,0),f.set(t,e),e},clear:function(){f.clear()}}),x=(m=Math.floor(1e3/60),g={},p=0,"function"==typeof requestAnimationFrame&&"function"==typeof cancelAnimationFrame?(u=function(t){var e=Math.random();return g[e]=requestAnimationFrame((function a(n){p===n||p+m-1<n?(p=n,delete g[e],t()):g[e]=requestAnimationFrame(a)})),e},d=function(t){g[t]&&cancelAnimationFrame(g[t])}):(u=function(t){return setTimeout(t,m)},d=function(t){return clearTimeout(t)}),{frame:u,cancel:d}),C=(v={},function(){if(b)return b;if(!n&&o){var e=["var CONFETTI, SIZE = {}, module = {};","("+t.toString()+")(this, module, true, SIZE);","onmessage = function(msg) {","  if (msg.data.options) {","    CONFETTI(msg.data.options).then(function () {","      if (msg.data.callback) {","        postMessage({ callback: msg.data.callback });","      }","    });","  } else if (msg.data.reset) {","    CONFETTI && CONFETTI.reset();","  } else if (msg.data.resize) {","    SIZE.width = msg.data.resize.width;","    SIZE.height = msg.data.resize.height;","  } else if (msg.data.canvas) {","    SIZE.width = msg.data.canvas.width;","    SIZE.height = msg.data.canvas.height;","    CONFETTI = module.exports.create(msg.data.canvas);","  }","}"].join("\n");try{b=new Worker(URL.createObjectURL(new Blob([e])))}catch(t){return void 0!==typeof console&&"function"==typeof console.warn&&console.warn("🎊 Could not load worker",t),null}!function(t){function e(e,a){t.postMessage({options:e||{},callback:a})}t.init=function(e){var a=e.transferControlToOffscreen();t.postMessage({canvas:a},[a])},t.fire=function(a,n,r){if(M)return e(a,null),M;var o=Math.random().toString(36).slice(2);return M=c((function(n){function i(e){e.data.callback===o&&(delete v[o],t.removeEventListener("message",i),M=null,w.clear(),r(),n())}t.addEventListener("message",i),e(a,o),v[o]=i.bind(null,{data:{callback:o}})}))},t.reset=function(){for(var e in t.postMessage({reset:!0}),v)v[e](),delete v[e]}}(b)}return b}),I={particleCount:50,angle:90,spread:45,startVelocity:45,decay:.9,gravity:1,drift:0,ticks:200,x:.5,y:.5,shapes:["square","circle"],zIndex:100,colors:["#26ccff","#a25afd","#ff5e7e","#88ff5a","#fcff42","#ffa62d","#ff36ff"],disableForReducedMotion:!1,scalar:1};function T(t,e,a){return function(t,e){return e?e(t):t}(t&&null!=t[e]?t[e]:I[e],a)}function E(t){return t<0?0:Math.floor(t)}function P(t){return parseInt(t,16)}function S(t){return t.map(O)}function O(t){var e=String(t).replace(/[^0-9a-f]/gi,"");return e.length<6&&(e=e[0]+e[0]+e[1]+e[1]+e[2]+e[2]),{r:P(e.substring(0,2)),g:P(e.substring(2,4)),b:P(e.substring(4,6))}}function k(t){t.width=document.documentElement.clientWidth,t.height=document.documentElement.clientHeight}function B(t){var e=t.getBoundingClientRect();t.width=e.width,t.height=e.height}function F(t,e){e.x+=Math.cos(e.angle2D)*e.velocity+e.drift,e.y+=Math.sin(e.angle2D)*e.velocity+e.gravity,e.velocity*=e.decay,e.flat?(e.wobble=0,e.wobbleX=e.x+10*e.scalar,e.wobbleY=e.y+10*e.scalar,e.tiltSin=0,e.tiltCos=0,e.random=1):(e.wobble+=e.wobbleSpeed,e.wobbleX=e.x+10*e.scalar*Math.cos(e.wobble),e.wobbleY=e.y+10*e.scalar*Math.sin(e.wobble),e.tiltAngle+=.1,e.tiltSin=Math.sin(e.tiltAngle),e.tiltCos=Math.cos(e.tiltAngle),e.random=Math.random()+2);var a=e.tick++/e.totalTicks,n=e.x+e.random*e.tiltCos,r=e.y+e.random*e.tiltSin,o=e.wobbleX+e.random*e.tiltCos,l=e.wobbleY+e.random*e.tiltSin;if(t.fillStyle="rgba("+e.color.r+", "+e.color.g+", "+e.color.b+", "+(1-a)+")",t.beginPath(),i&&"path"===e.shape.type&&"string"==typeof e.shape.path&&Array.isArray(e.shape.matrix))t.fill(function(t,e,a,n,r,o,i){var l=new Path2D(t),s=new Path2D;s.addPath(l,new DOMMatrix(e));var c=new Path2D;return c.addPath(s,new DOMMatrix([Math.cos(i)*r,Math.sin(i)*r,-Math.sin(i)*o,Math.cos(i)*o,a,n])),c}(e.shape.path,e.shape.matrix,e.x,e.y,.1*Math.abs(o-n),.1*Math.abs(l-r),Math.PI/10*e.wobble));else if("bitmap"===e.shape.type){var s=Math.PI/10*e.wobble,c=.1*Math.abs(o-n),h=.1*Math.abs(l-r),f=e.shape.bitmap.width*e.scalar,u=e.shape.bitmap.height*e.scalar,d=new DOMMatrix([Math.cos(s)*c,Math.sin(s)*c,-Math.sin(s)*h,Math.cos(s)*h,e.x,e.y]);d.multiplySelf(new DOMMatrix(e.shape.matrix));var m=t.createPattern(w.transform(e.shape.bitmap),"no-repeat");m.setTransform(d),t.globalAlpha=1-a,t.fillStyle=m,t.fillRect(e.x-f/2,e.y-u/2,f,u),t.globalAlpha=1}else if("circle"===e.shape)t.ellipse?t.ellipse(e.x,e.y,Math.abs(o-n)*e.ovalScalar,Math.abs(l-r)*e.ovalScalar,Math.PI/10*e.wobble,0,2*Math.PI):function(t,e,a,n,r,o,i,l,s){t.save(),t.translate(e,a),t.rotate(o),t.scale(n,r),t.arc(0,0,1,i,l,s),t.restore()}(t,e.x,e.y,Math.abs(o-n)*e.ovalScalar,Math.abs(l-r)*e.ovalScalar,Math.PI/10*e.wobble,0,2*Math.PI);else if("star"===e.shape)for(var g=Math.PI/2*3,p=4*e.scalar,b=8*e.scalar,M=e.x,v=e.y,y=5,x=Math.PI/y;y--;)M=e.x+Math.cos(g)*b,v=e.y+Math.sin(g)*b,t.lineTo(M,v),g+=x,M=e.x+Math.cos(g)*p,v=e.y+Math.sin(g)*p,t.lineTo(M,v),g+=x;else t.moveTo(Math.floor(e.x),Math.floor(e.y)),t.lineTo(Math.floor(e.wobbleX),Math.floor(r)),t.lineTo(Math.floor(o),Math.floor(l)),t.lineTo(Math.floor(n),Math.floor(e.wobbleY));return t.closePath(),t.fill(),e.tick<e.totalTicks}function A(t,a){var i,l=!t,s=!!T(a||{},"resize"),h=!1,f=T(a,"disableForReducedMotion",Boolean),u=o&&!!T(a||{},"useWorker")?C():null,d=l?k:B,m=!(!t||!u)&&!!t.__confetti_initialized,g="function"==typeof matchMedia&&matchMedia("(prefers-reduced-motion)").matches;function p(e,a,o){for(var l,s,h,f,u,m=T(e,"particleCount",E),g=T(e,"angle",Number),p=T(e,"spread",Number),b=T(e,"startVelocity",Number),M=T(e,"decay",Number),v=T(e,"gravity",Number),y=T(e,"drift",Number),C=T(e,"colors",S),I=T(e,"ticks",Number),P=T(e,"shapes"),O=T(e,"scalar"),k=!!T(e,"flat"),B=function(t){var e=T(t,"origin",Object);return e.x=T(e,"x",Number),e.y=T(e,"y",Number),e}(e),A=m,R=[],N=t.width*B.x,z=t.height*B.y;A--;)R.push((l={x:N,y:z,angle:g,spread:p,startVelocity:b,color:C[A%C.length],shape:P[(f=0,u=P.length,Math.floor(Math.random()*(u-f))+f)],ticks:I,decay:M,gravity:v,drift:y,scalar:O,flat:k},s=void 0,h=void 0,s=l.angle*(Math.PI/180),h=l.spread*(Math.PI/180),{x:l.x,y:l.y,wobble:10*Math.random(),wobbleSpeed:Math.min(.11,.1*Math.random()+.05),velocity:.5*l.startVelocity+Math.random()*l.startVelocity,angle2D:-s+(.5*h-Math.random()*h),tiltAngle:(.5*Math.random()+.25)*Math.PI,color:l.color,shape:l.shape,tick:0,totalTicks:l.ticks,decay:l.decay,drift:l.drift,random:Math.random()+2,tiltSin:0,tiltCos:0,wobbleX:0,wobbleY:0,gravity:3*l.gravity,ovalScalar:.6,scalar:l.scalar,flat:l.flat}));return i?i.addFettis(R):(i=function(t,e,a,o,i){var l,s,h=e.slice(),f=t.getContext("2d"),u=c((function(e){function c(){l=s=null,f.clearRect(0,0,o.width,o.height),w.clear(),i(),e()}l=x.frame((function e(){!n||o.width===r.width&&o.height===r.height||(o.width=t.width=r.width,o.height=t.height=r.height),o.width||o.height||(a(t),o.width=t.width,o.height=t.height),f.clearRect(0,0,o.width,o.height),(h=h.filter((function(t){return F(f,t)}))).length?l=x.frame(e):c()})),s=c}));return{addFettis:function(t){return h=h.concat(t),u},canvas:t,promise:u,reset:function(){l&&x.cancel(l),s&&s()}}}(t,R,d,a,o),i.promise)}function b(a){var n=f||T(a,"disableForReducedMotion",Boolean),r=T(a,"zIndex",Number);if(n&&g)return c((function(t){t()}));l&&i?t=i.canvas:l&&!t&&(t=function(t){var e=document.createElement("canvas");return e.style.position="fixed",e.style.top="0px",e.style.left="0px",e.style.pointerEvents="none",e.style.zIndex=t,e}(r),document.body.appendChild(t)),s&&!m&&d(t);var o={width:t.width,height:t.height};function b(){if(u){var e={getBoundingClientRect:function(){if(!l)return t.getBoundingClientRect()}};return d(e),void u.postMessage({resize:{width:e.width,height:e.height}})}o.width=o.height=null}function M(){i=null,s&&(h=!1,e.removeEventListener("resize",b)),l&&t&&(document.body.contains(t)&&document.body.removeChild(t),t=null,m=!1)}return u&&!m&&u.init(t),m=!0,u&&(t.__confetti_initialized=!0),s&&!h&&(h=!0,e.addEventListener("resize",b,!1)),u?u.fire(a,o,M):p(a,o,M)}return b.reset=function(){u&&u.reset(),i&&i.reset()},b}function R(){return y||(y=A(null,{useWorker:!0,resize:!0})),y}a.exports=function(){return R().apply(this,arguments)},a.exports.reset=function(){R().reset()},a.exports.create=A,a.exports.shapeFromPath=function(t){if(!i)throw new Error("path confetti are not supported in this browser");var e,a;"string"==typeof t?e=t:(e=t.path,a=t.matrix);var n=new Path2D(e),r=document.createElement("canvas").getContext("2d");if(!a){for(var o,l,s=1e3,c=s,h=s,f=0,u=0,d=0;d<s;d+=2)for(var m=0;m<s;m+=2)r.isPointInPath(n,d,m,"nonzero")&&(c=Math.min(c,d),h=Math.min(h,m),f=Math.max(f,d),u=Math.max(u,m));o=f-c,l=u-h;var g=Math.min(10/o,10/l);a=[g,0,0,g,-Math.round(o/2+c)*g,-Math.round(l/2+h)*g]}return{type:"path",path:e,matrix:a}},a.exports.shapeFromText=function(t){var e,a=1,n="#000000",r='"Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "EmojiOne Color", "Android Emoji", "Twemoji Mozilla", "system emoji", sans-serif';"string"==typeof t?e=t:(e=t.text,a="scalar"in t?t.scalar:a,r="fontFamily"in t?t.fontFamily:r,n="color"in t?t.color:n);var o=10*a,i=o+"px "+r,l=new OffscreenCanvas(o,o),s=l.getContext("2d");s.font=i;var c=s.measureText(e),h=Math.ceil(c.actualBoundingBoxRight+c.actualBoundingBoxLeft),f=Math.ceil(c.actualBoundingBoxAscent+c.actualBoundingBoxDescent),u=c.actualBoundingBoxLeft+2,d=c.actualBoundingBoxAscent+2;h+=4,f+=4,(s=(l=new OffscreenCanvas(h,f)).getContext("2d")).font=i,s.fillStyle=n,s.fillText(e,u,d);var m=1/a;return{type:"bitmap",bitmap:l.transferToImageBitmap(),matrix:[m,0,0,m,-h*m/2,-f*m/2]}}}(function(){return void 0!==t?t:"undefined"!=typeof self?self:this||{}}(),e,!1),t.confetti=e.exports}(window,{});
+//# sourceMappingURL=/sm/0e9ac22f62a550282b886b288da51d7892173a94bbd286c2ffc6e7b881509c88.map</script>
 <script>
 (function(){
 'use strict';
@@ -562,7 +644,7 @@ function saveMeta(){try{localStorage.setItem(META_KEY,JSON.stringify(meta));}cat
 
 /* ============ 累计战绩（皮肤解锁用） ============ */
 var STATS_KEY='zaoba_stats_v1';
-var stats={kills:0,wins:0,runs:0,credits:0};
+var stats={kills:0,wins:0,runs:0,credits:0,earned:0,evos:0,bosses:0,maxCombo:0,maxLevel:0};
 try{var sv2=JSON.parse(localStorage.getItem(STATS_KEY)||'null');if(sv2)for(var sk in stats)if(typeof sv2[sk]==='number'&&isFinite(sv2[sk]))stats[sk]=sv2[sk];}catch(e){}
 function saveStats(){try{localStorage.setItem(STATS_KEY,JSON.stringify(stats));}catch(e){}}
 function updateLifeStats(){
@@ -610,6 +692,222 @@ function toggleSound(){
   muted=!muted;saveMuted();renderSoundBtn();
   if(!muted)beep(880,.08,'triangle',.05);
 }
+/* ============ 全局轻提示 + 礼花（canvas-confetti MIT） ============ */
+function toast(msg,ico){
+  try{
+    var t=document.createElement('div');t.className='global-toast';
+    t.innerHTML=(ico?ico+' ':'')+msg;
+    document.body.appendChild(t);
+    requestAnimationFrame(function(){t.classList.add('show');});
+    setTimeout(function(){t.classList.remove('show');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},320);},2600);
+  }catch(e){}
+}
+function fireConfetti(big){
+  try{
+    if(typeof confetti!=='function')return;
+    var colors=['#ffd84d','#ff8fa3','#7cfc9a','#8fd0ff','#c77dff','#ffffff'];
+    var base={zIndex:9999,colors:colors,disableForReducedMotion:true};
+    if(big){
+      confetti(Object.assign({},base,{particleCount:130,spread:80,startVelocity:48,origin:{y:.6}}));
+      setTimeout(function(){confetti(Object.assign({},base,{particleCount:70,angle:60,spread:60,origin:{x:0,y:.7}}));},180);
+      setTimeout(function(){confetti(Object.assign({},base,{particleCount:70,angle:120,spread:60,origin:{x:1,y:.7}}));},340);
+    }else{
+      confetti(Object.assign({},base,{particleCount:55,spread:62,startVelocity:38,origin:{y:.65}}));
+    }
+  }catch(e){}
+}
+
+/* ============ 每日任务 ============ */
+var QUEST_KEY='zaoba_quest_v1';
+var QUEST_DEFS=[
+ {id:'kill',ico:'⚔️',name:'割草达人',desc:'今日累计击杀 200 个敌人',target:200,coin:120,credit:10},
+ {id:'lv',ico:'📈',name:'升级不停',desc:'今日累计升级 15 次',target:15,coin:100,credit:10},
+ {id:'coin',ico:'💰',name:'早八致富',desc:'今日结算获得 150 金币',target:150,coin:150,credit:15}
+];
+var questData={date:'',prog:{},claimed:{}};
+try{var _qd=JSON.parse(localStorage.getItem(QUEST_KEY)||'null');if(_qd&&_qd.date)questData=_qd;}catch(e){}
+function saveQuests(){try{localStorage.setItem(QUEST_KEY,JSON.stringify(questData));}catch(e){}}
+function questResetIfNew(){var t=todayStr();if(questData.date!==t){questData={date:t,prog:{},claimed:{}};saveQuests();}}
+function questAdd(id,n){
+  questResetIfNew();
+  var def=QUEST_DEFS.filter(function(q){return q.id===id;})[0];if(!def)return;
+  if(questData.claimed[id])return;
+  questData.prog[id]=Math.min(def.target,(questData.prog[id]||0)+n);
+  saveQuests();updateQuestSummary();
+}
+function questClaimableCount(){var n=0;QUEST_DEFS.forEach(function(q){if(!questData.claimed[q.id]&&(questData.prog[q.id]||0)>=q.target)n++;});return n;}
+function updateQuestSummary(){
+  var el=$('questSummary');if(!el)return;
+  questResetIfNew();
+  var done=0;QUEST_DEFS.forEach(function(q){if(questData.claimed[q.id])done++;});
+  var can=questClaimableCount();
+  el.textContent=can?('可领 '+can):(done+'/'+QUEST_DEFS.length);
+  el.classList.toggle('badge',can>0);
+}
+function renderQuests(){
+  questResetIfNew();
+  var box=$('questList');if(!box)return;box.innerHTML='';
+  QUEST_DEFS.forEach(function(q){
+    var cur=Math.min(q.target,questData.prog[q.id]||0),claimed=!!questData.claimed[q.id],ready=!claimed&&cur>=q.target;
+    var row=document.createElement('div');row.className='qrow'+(claimed?' done':'');
+    var pct=Math.round(cur/q.target*100);
+    row.innerHTML='<div class="qico">'+q.ico+'</div>'+
+      '<div class="qinfo"><div class="qnm">'+q.name+'</div>'+
+      '<div class="qds">'+q.desc+'</div>'+
+      '<div class="qbar"><div class="qfill" style="width:'+pct+'%"></div></div>'+
+      '<div class="qprog">'+cur+'/'+q.target+' · 奖励 <i class="coin-ico"></i>'+q.coin+' + '+q.credit+' 学分</div></div>';
+    var btn=document.createElement('button');btn.className='qbtn'+(ready?' ready':'');
+    btn.textContent=claimed?'已领取':(ready?'领取':'进行中');
+    btn.disabled=!ready;
+    btn.addEventListener('click',function(){
+      if(!ready)return;
+      questData.claimed[q.id]=true;saveQuests();
+      coins+=q.coin;meta.credit+=q.credit;saveCoins();saveMeta();updateCoinMenu();
+      beep(990,.12,'triangle',.06);setTimeout(function(){beep(1320,.14,'triangle',.05);},90);
+      fireConfetti(false);toast('任务奖励：+'+q.coin+' 金币 +'+q.credit+' 学分','🎁');
+      renderQuests();updateQuestSummary();
+    });
+    row.appendChild(btn);box.appendChild(row);
+  });
+}
+
+/* ============ 成就殿堂（达成自动发奖） ============ */
+var ACH_KEY='zaoba_ach_v1';
+var achUnlocked={};
+try{var _ac=JSON.parse(localStorage.getItem(ACH_KEY)||'null');if(_ac)achUnlocked=_ac;}catch(e){}
+function saveAch(){try{localStorage.setItem(ACH_KEY,JSON.stringify(achUnlocked));}catch(e){}}
+function achOwnedChars(){return CHARS.filter(function(c){return isCharOwned(c.id);}).length;}
+function achOwnedWeapons(){return Object.keys(WEAPONS).filter(function(id){return isSkillOwned(id);}).length;}
+var ACH_DEFS=[
+ {id:'k100',ico:'🗡️',name:'初出茅庐',desc:'累计击杀 100 个敌人',coin:100,credit:5,prog:function(){return [stats.kills,100];},ok:function(){return stats.kills>=100;}},
+ {id:'k2000',ico:'⚔️',name:'割草能手',desc:'累计击杀 2000 个敌人',coin:400,credit:20,prog:function(){return [stats.kills,2000];},ok:function(){return stats.kills>=2000;}},
+ {id:'k20000',ico:'💀',name:'早八死神',desc:'累计击杀 20000 个敌人',coin:2000,credit:100,prog:function(){return [stats.kills,20000];},ok:function(){return stats.kills>=20000;}},
+ {id:'r10',ico:'🎒',name:'全勤学生',desc:'累计开局 10 局',coin:200,credit:10,prog:function(){return [stats.runs,10];},ok:function(){return stats.runs>=10;}},
+ {id:'w1',ico:'🏅',name:'第一次通关',desc:'通关 1 次（撑过 3 分钟）',coin:300,credit:15,prog:function(){return [stats.wins,1];},ok:function(){return stats.wins>=1;}},
+ {id:'w10',ico:'👑',name:'下课自由',desc:'累计通关 10 次',coin:1500,credit:80,prog:function(){return [stats.wins,10];},ok:function(){return stats.wins>=10;}},
+ {id:'lv20',ico:'📈',name:'学霸养成',desc:'单局达到 20 级',coin:300,credit:15,prog:function(){return [stats.maxLevel||0,20];},ok:function(){return (stats.maxLevel||0)>=20;}},
+ {id:'combo50',ico:'🔥',name:'连杀狂人',desc:'单局最高连杀 50',coin:300,credit:15,prog:function(){return [stats.maxCombo||0,50];},ok:function(){return (stats.maxCombo||0)>=50;}},
+ {id:'boss5',ico:'👹',name:'期末杀手',desc:'累计击败 5 个期末周 Boss',coin:500,credit:25,prog:function(){return [stats.bosses||0,5];},ok:function(){return (stats.bosses||0)>=5;}},
+ {id:'evo1',ico:'🌟',name:'超武初成',desc:'进化 1 把超武',coin:400,credit:20,prog:function(){return [stats.evos||0,1];},ok:function(){return (stats.evos||0)>=1;}},
+ {id:'char6',ico:'🧑‍🎓',name:'同学录',desc:'拥有 6 个身份',coin:500,credit:25,prog:function(){return [achOwnedChars(),6];},ok:function(){return achOwnedChars()>=6;}},
+ {id:'char12',ico:'🎓',name:'全员到齐',desc:'集齐全部 12 个身份',coin:2000,credit:100,prog:function(){return [achOwnedChars(),12];},ok:function(){return achOwnedChars()>=12;}},
+ {id:'weap12',ico:'🔫',name:'武器大师',desc:'解锁 12 把武器',coin:600,credit:30,prog:function(){return [achOwnedWeapons(),12];},ok:function(){return achOwnedWeapons()>=12;}},
+ {id:'rich10k',ico:'💰',name:'万元户',desc:'累计获得 10000 金币',coin:800,credit:40,prog:function(){return [stats.earned||0,10000];},ok:function(){return (stats.earned||0)>=10000;}}
+];
+function checkAchievements(silent){
+  var newly=[];
+  ACH_DEFS.forEach(function(a){
+    if(!achUnlocked[a.id]&&a.ok()){
+      achUnlocked[a.id]=true;
+      coins+=a.coin;meta.credit+=a.credit;
+      newly.push(a);
+    }
+  });
+  if(newly.length){
+    saveAch();saveCoins();saveMeta();updateCoinMenu();updateAchSummary();
+    if(!silent){
+      newly.forEach(function(a,i){setTimeout(function(){toast('成就解锁：'+a.name+'  +'+a.coin+' 金币','🏆');fireConfetti(true);},i*700);});
+    }
+  }
+  return newly;
+}
+function updateAchSummary(){
+  var el=$('achSummary');if(!el)return;
+  var n=ACH_DEFS.filter(function(a){return achUnlocked[a.id];}).length;
+  el.textContent=n+'/'+ACH_DEFS.length;
+}
+function renderAch(){
+  var box=$('achList');if(!box)return;box.innerHTML='';
+  ACH_DEFS.forEach(function(a){
+    var got=!!achUnlocked[a.id];
+    var pr=a.prog?a.prog():[0,1];
+    var row=document.createElement('div');row.className='arow '+(got?'unlocked':'locked');
+    row.innerHTML='<div class="aico">'+(got?a.ico:'🔒')+'</div>'+
+      '<div class="ainfo"><div class="anm">'+a.name+'</div><div class="ads">'+a.desc+'</div>'+
+      '<div class="qprog">'+Math.min(pr[0],pr[1])+'/'+pr[1]+'</div></div>'+
+      '<div class="astatus">'+(got?'已达成<br>+'+a.coin+' 金 +'+a.credit+' 学分':'未达成')+'</div>';
+    box.appendChild(row);
+  });
+}
+
+/* ============ 幸运宝箱（每日免费 + 金币抽奖 + 保底） ============ */
+var CHEST_KEY='zaoba_chest_v1';
+var chestData={free:'',draws:0,pity:0};
+try{var _ch=JSON.parse(localStorage.getItem(CHEST_KEY)||'null');if(_ch)chestData=_ch;}catch(e){}
+function saveChest(){try{localStorage.setItem(CHEST_KEY,JSON.stringify(chestData));}catch(e){}}
+function chestFreeAvailable(){return chestData.free!==todayStr();}
+function updateChestSummary(){
+  var el=$('chestSummary');if(!el)return;
+  el.textContent=chestFreeAvailable()?'免费1次':('保底还差 '+(8-(chestData.pity||0))+' 次');
+}
+function randomUnownedSkin(){
+  var pool=[];
+  Object.keys(SKINS).forEach(function(cid){
+    (SKINS[cid]||[]).forEach(function(s){
+      if(!isSkinOwned(cid,s.id))pool.push({cid:cid,s:s});
+    });
+  });
+  if(!pool.length)return null;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function randomUnownedWeapon(){
+  var ids=Object.keys(WEAPONS).filter(function(id){return !isSkillOwned(id);});
+  if(!ids.length)return null;
+  return ids[Math.floor(Math.random()*ids.length)];
+}
+function grantRareReward(){
+  var sk=randomUnownedSkin();
+  if(sk){
+    if(!ownedSkins[sk.cid])ownedSkins[sk.cid]={};
+    ownedSkins[sk.cid][sk.s.id]=true;saveOwnedSkins();
+    var cn=CHARS.filter(function(c){return c.id===sk.cid;})[0];
+    return {label:'稀有皮肤：'+sk.s.name+'（'+(cn?cn.name:'')+'）',big:true};
+  }
+  var wid=randomUnownedWeapon();
+  if(wid){ownedSkills[wid]=true;saveOwnedSkills();return {label:'解锁武器：'+WEAPONS[wid].name,big:true};}
+  var bonus=800;coins+=bonus;saveCoins();
+  return {label:'全部收集完毕，折成 '+bonus+' 金币',big:true};
+}
+function rollChestReward(rare){
+  if(rare||Math.random()<.05)return grantRareReward();
+  var r=Math.random();
+  if(r<.25){var c1=500;coins+=c1;saveCoins();return {label:'金币 +'+c1,big:false};}
+  if(r<.55){var c2=200;coins+=c2;saveCoins();return {label:'金币 +'+c2,big:false};}
+  if(r<.80){var c3=80;coins+=c3;saveCoins();return {label:'金币 +'+c3,big:false};}
+  var cr=30+Math.floor(Math.random()*3)*10;meta.credit+=cr;saveMeta();
+  return {label:'学分 +'+cr,big:false};
+}
+var chestBusy=false;
+function openChest(free){
+  if(chestBusy)return;
+  if(free){
+    if(!chestFreeAvailable()){toast('今天的免费宝箱已经开过啦','🎁');return;}
+  }else{
+    if(coins<500){toast('金币不足，去割草赚点吧','💰');return;}
+  }
+  chestBusy=true;
+  var box=$('chestBox'),res=$('chestResult');
+  box.classList.add('opening');box.textContent='🎁';
+  res.className='chest-result';res.textContent='宝箱开启中…';
+  beep(300,.1,'square',.04);
+  setTimeout(function(){
+    if(free){chestData.free=todayStr();}else{coins-=500;saveCoins();}
+    chestData.draws=(chestData.draws||0)+1;chestData.pity=(chestData.pity||0)+1;
+    var rare=chestData.pity>=8;
+    var reward=rollChestReward(rare);
+    if(rare)chestData.pity=0;
+    saveChest();updateCoinMenu();updateChestSummary();
+    box.classList.remove('opening');box.textContent=reward.big?'🏆':'🎁';
+    res.className='chest-result'+(reward.big?' big':'');
+    res.innerHTML=reward.label;
+    fireConfetti(reward.big);
+    beep(reward.big?1200:880,.18,'triangle',.06);
+    if(reward.big)setTimeout(function(){beep(1560,.2,'triangle',.05);},160);
+    chestBusy=false;
+    try{renderSkins();renderSkillShop();}catch(e){}
+  },950);
+}
+
 var TALENTS=[
  {id:'dmg',ico:'📝',name:'学霸底子',desc:'初始伤害 +10%/级',max:5,base:40},
  {id:'hp',ico:'🧋',name:'铁胃奶茶',desc:'初始生命 +15/级',max:5,base:40},
@@ -1244,6 +1542,8 @@ function gainXp(raw){
     G.xp-=G.xpNext;G.level++;G.xpNext=xpNeed(G.level);n++;
   }
   if(n>0){
+    questAdd('lv',n);
+    stats.maxLevel=Math.max(stats.maxLevel||0,G.level);
     G.pending=(G.pending||0)+n;
     if(G.state==='playing'){openLevelUp();return true;}
   }
@@ -1314,6 +1614,7 @@ function openLevelUp(){
   });
   $('levelup').classList.remove('hidden');
   beep(880,.12,'triangle',.05);
+  fireConfetti(false);
 }
 function choose(o){
   if(o.kind==='heal'){HEAL.apply(G);}
@@ -1323,6 +1624,7 @@ function choose(o){
   }else if(o.kind==='evo'){
     var ew=G.weapons.filter(function(x){return x.id===o.id;})[0];
     ew.evolved=true;
+    stats.evos=(stats.evos||0)+1;saveStats();
     G.fx.push({kind:'ring',x:G.player.x,y:G.player.y,r:12,maxR:120,life:.6,max:.6,color:'#ffd84d',w:4});
     burst(G.player.x,G.player.y,'#ffd84d',26,110);
     banner('进化！'+EVO[o.id].name,'#ffd84d');
@@ -1359,8 +1661,11 @@ function damageEnemy(e,dmg,crit,kx,ky){
 function killEnemy(e){
   if(e.dead)return;
   e.dead=true;G.kills++;
+  questAdd('kill',1);
   G.combo=(G.combo||0)+1;G.comboT=2.2;
   G.bestCombo=Math.max(G.bestCombo||0,G.combo);
+  stats.maxCombo=Math.max(stats.maxCombo||0,G.combo);
+  if(e.kind==='boss')stats.bosses=(stats.bosses||0)+1;
   if(G.combo%15===0){
     var cp=G.player;cp.hp=Math.min(cp.maxHp,cp.hp+2);G.coins+=1;
     banner('连杀 x'+G.combo+'　+2HP',"#ffd84d");beep(880,.09,'square',.05);
@@ -1387,7 +1692,10 @@ function settleCredit(){
   G.creditGain=Math.floor(G.kills/8+G.time/15);
   meta.credit+=G.creditGain;saveMeta();
   coins+=G.coins;saveCoins();updateCoinMenu();
-  stats.kills+=G.kills;stats.credits+=G.creditGain;stats.runs++;saveStats();updateLifeStats();
+  stats.kills+=G.kills;stats.credits+=G.creditGain;stats.runs++;
+  stats.earned=(stats.earned||0)+G.coins;saveStats();updateLifeStats();
+  questAdd('coin',G.coins);
+  checkAchievements(false);
 }
 function endGame(win,title){
   settleCredit();
@@ -2207,7 +2515,7 @@ function togglePause(){
 }
 $('startBtn').addEventListener('click',function(e){e.currentTarget.blur();startGame();});
 $('rerollBless').addEventListener('click',function(e){e.currentTarget.blur();rollBlessings();});
-var SUB_PANELS=['blessPickPanel','skinPanel','codexPanel','helpPanel','skillPanel','talent'];
+var SUB_PANELS=['blessPickPanel','skinPanel','codexPanel','helpPanel','skillPanel','talent','questPanel','achPanel','chestPanel'];
 function closePanels(){SUB_PANELS.forEach(function(id){var el=$(id);if(el)el.classList.add('hidden');});}
 function openPanel(id){
   closePanels();
@@ -2215,6 +2523,9 @@ function openPanel(id){
   if(id==='skinPanel')renderSkins();
   if(id==='codexPanel')renderBlessShop();
   if(id==='skillPanel'){skillTab='weapon';skillNeedTop=true;renderSkillShop();}
+  if(id==='questPanel'){questResetIfNew();renderQuests();updateQuestSummary();}
+  if(id==='achPanel'){checkAchievements(true);renderAch();updateAchSummary();}
+  if(id==='chestPanel'){updateChestSummary();}
   $(id).classList.remove('hidden');
 }
 function openCharView(){
@@ -2230,6 +2541,8 @@ function openTitleView(){
   $('titleView').classList.remove('hidden');
   updateCoinMenu();updateLifeStats();renderCheckin();
   renderSkins();renderBlessShop();renderBlessings();
+  questResetIfNew();updateQuestSummary();updateAchSummary();updateChestSummary();
+  checkAchievements(false);
 }
 $('toCharBtn').addEventListener('click',function(e){e.currentTarget.blur();openCharView();});
 $('backTitleBtn').addEventListener('click',function(e){e.currentTarget.blur();openTitleView();});
@@ -2240,6 +2553,14 @@ $('openHelp').addEventListener('click',function(e){e.currentTarget.blur();openPa
 $('openSkills').addEventListener('click',function(e){e.currentTarget.blur();openPanel('skillPanel');});
 $('checkinBtn').addEventListener('click',function(e){e.currentTarget.blur();claimCheckin();});
 $('soundBtn').addEventListener('click',function(e){e.currentTarget.blur();toggleSound();});
+$('openQuests').addEventListener('click',function(e){e.currentTarget.blur();openPanel('questPanel');});
+$('openAch').addEventListener('click',function(e){e.currentTarget.blur();openPanel('achPanel');});
+$('openChest').addEventListener('click',function(e){e.currentTarget.blur();openPanel('chestPanel');});
+$('questBack').addEventListener('click',function(e){e.currentTarget.blur();closePanels();});
+$('achBack').addEventListener('click',function(e){e.currentTarget.blur();closePanels();});
+$('chestBack').addEventListener('click',function(e){e.currentTarget.blur();closePanels();});
+$('chestFreeBtn').addEventListener('click',function(e){e.currentTarget.blur();openChest(true);});
+$('chestPayBtn').addEventListener('click',function(e){e.currentTarget.blur();openChest(false);});
 var pauseSoundBtn=$('pauseSoundBtn');
 if(pauseSoundBtn)pauseSoundBtn.addEventListener('click',function(e){e.currentTarget.blur();toggleSound();});
 
@@ -2327,6 +2648,8 @@ cv.addEventListener('contextmenu',function(e){e.preventDefault();});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&G&&G.state==='playing')togglePause();});
 
 newGame();G.state='menu';renderTalents();updateCoinMenu();
+questResetIfNew();updateQuestSummary();updateAchSummary();updateChestSummary();
+checkAchievements(true);
 var last=performance.now();
 function frame(now){
   var dt=Math.min(.033,(now-last)/1000);last=now;
