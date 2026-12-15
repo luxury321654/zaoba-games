@@ -5121,8 +5121,13 @@ function drawColorGrade(){
   vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(4,2,12,.52)');
   ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
   if(G.darkT>0){
-    var a=Math.min(1,G.darkT/2)*0.70;
-    ctx.fillStyle='rgba(4,6,16,'+a.toFixed(2)+')';ctx.fillRect(0,0,W,H);
+    var dk=Math.min(1,G.darkT/2)*0.80;
+    var pl=G.player,spx=pl?pl.x-G.cam.x:W*.5,spy=pl?pl.y-G.cam.y:H*.5;
+    var dg=ctx.createRadialGradient(spx,spy,18,spx,spy,118);
+    dg.addColorStop(0,'rgba(4,6,16,0)');
+    dg.addColorStop(.55,'rgba(4,6,16,'+(dk*.55).toFixed(2)+')');
+    dg.addColorStop(1,'rgba(4,6,16,'+dk.toFixed(2)+')');
+    ctx.fillStyle=dg;ctx.fillRect(0,0,W,H);
   }
   /* 左上主光源方向：一层极淡的斜向高光，让场景有统一光向 */
   var lg=ctx.createLinearGradient(0,0,W*.7,H);
@@ -5449,15 +5454,17 @@ function render(){
   // 校园事件横幅
   if(G.evB){var eb=G.evB,ea=Math.min(1,eb.life/.5,(eb.max-eb.life)/.35);
     ctx.globalAlpha=ea;
-    var bw=Math.min(W-24,252),bh=34,bx=(W-bw)/2,by=112;
+    var bw=Math.min(W-24,258),bh=38,bx=(W-bw)/2,by=108;
     ctx.fillStyle='#0d0818';ctx.fillRect(bx-3,by-3,bw+6,bh+6);
-    ctx.fillStyle='#161028';ctx.fillRect(bx,by,bw,bh);
-    ctx.fillStyle=eb.color;ctx.fillRect(bx,by,3,bh);
-    ctx.font='11px "FusionPixel",monospace';ctx.textAlign='left';
-    ctx.fillStyle=eb.color;ctx.fillText(eb.name,bx+10,by+13);
-    ctx.font='8px "FusionPixel",monospace';ctx.fillStyle='#b8a9dd';
-    var line=eb.txt;while(line.length&&ctx.measureText(line).width>bw-20){line=line.slice(0,-1);}
-    ctx.fillText(line,bx+10,by+26);
+    ctx.fillStyle='#171129';ctx.fillRect(bx,by,bw,bh);
+    ctx.fillStyle=eb.color;ctx.fillRect(bx,by,4,bh);
+    ctx.fillStyle=eb.color;ctx.fillRect(bx+10,by+8,4,4);
+    ctx.textAlign='left';
+    ctx.font='12px "FusionPixel",monospace';ctx.fillStyle=eb.color;
+    ctx.fillText(eb.name,bx+19,by+15);
+    ctx.font='8px "FusionPixel",monospace';ctx.fillStyle='#b6a8dc';
+    var line=eb.txt;while(line.length>1&&ctx.measureText(line).width>bw-22){line=line.slice(0,-1);}
+    ctx.fillText(line,bx+10,by+30);
     ctx.globalAlpha=1;}
 
   // 受击红屏
