@@ -1,0 +1,42 @@
+RUN lib rich actual ['lib', 'library', 76]
+PLAY 0.1 76 0 1 None []
+PICK 4.96 2 回旋铅笔
+PICK 5.06 3 知识笔
+PICK 7.92 4 知识笔
+PICK 14.09 5 养生枸杞
+PICK 15.78 6 学霸笔记
+PLAY 20.06 76 22 6 None []
+PICK 20.83 7 知识笔
+EVENT {'id': 'silence', 'name': '图书馆禁声令', 'at': 21.591299999999844, 'result': '触发'}
+PICK 25.23 8 学霸笔记
+PICK 30.72 9 奶茶续命
+PICK 37.01 10 摸鱼攻速
+PLAY 40.11 92 57 10 None []
+PICK 45.02 11 养生枸杞
+PICK 47.63 12 知识笔
+PICK 52.98 13 养生枸杞
+EVENT {'id': 'noexam', 'name': '明天取消考试', 'at': 55.158095000000976, 'result': '完成'}
+PLAY 60.08 92 112 13 None []
+PICK 60.56 14 夺命跑鞋
+PICK 64.82 15 奶茶续命
+PICK 73.1 16 摸鱼攻速
+PICK 76.42 17 学霸笔记
+PLAY 80.04 108 159 17 None ['storm']
+PICK 83.41 18 知识笔
+EVENT {'id': 'seminar', 'name': '临时学术报告', 'at': 86.8150750000066, 'result': '触发'}
+PICK 90.06 19 学霸激光
+PICK 93.37 20 学霸激光
+PLAY 100.09 108 229 20 None ['storm']
+PICK 103.4 21 奶茶续命
+PLAY 120.04 100 279 21 ['boss2', 1339, 2] ['storm']
+EVENT {'id': 'dormcheck', 'name': '辅导员突然查寝', 'at': 120.17800800001422, 'result': '触发'}
+PICK 120.69 22 学霸笔记
+PICK 123.39 23 学霸激光
+PICK 137.37 24 夺命跑鞋
+PLAY 140.01 124 378 24 None ['orbit', 'storm']
+PICK 149.94 25 厚脸皮
+EVENT {'id': 'lostcard', 'name': '同学丢了学生证', 'at': 155.13705300002135, 'result': '触发'}
+PLAY 160.02 124 439 25 None ['orbit', 'storm']
+PICK 163.11 26 学霸激光
+PICK 169.74 27 回旋铅笔
+END win 180.01 kills 531 Lv 27 coins 361 dashes 25 ulti 37

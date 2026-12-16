@@ -1,0 +1,106 @@
+{
+  "actors": [
+    {
+      "id": "juan",
+      "name": "卷王"
+    },
+    {
+      "id": "sport",
+      "name": "体育生"
+    },
+    {
+      "id": "rich",
+      "name": "富二代"
+    },
+    {
+      "id": "xueba",
+      "name": "考神"
+    },
+    {
+      "id": "cike",
+      "name": "夜猫刺客"
+    },
+    {
+      "id": "yangsheng",
+      "name": "养生达人"
+    },
+    {
+      "id": "caishen",
+      "name": "锦鲤财神"
+    },
+    {
+      "id": "tiebi",
+      "name": "铁壁保安"
+    },
+    {
+      "id": "banzhang",
+      "name": "班长"
+    },
+    {
+      "id": "xuejie",
+      "name": "学姐"
+    },
+    {
+      "id": "dongmian",
+      "name": "冬眠选手"
+    },
+    {
+      "id": "liandan",
+      "name": "炼丹学长"
+    }
+  ],
+  "cadence": {
+    "idle": 6,
+    "walk": 8,
+    "attack": 6,
+    "hurt": 4,
+    "cast": 8,
+    "level": 8,
+    "dead": 8,
+    "win": 8
+  },
+  "kind": [
+    "alarm",
+    "paper",
+    "teacher",
+    "counselor",
+    "guard",
+    "bug",
+    "book",
+    "lamp",
+    "tray",
+    "mop",
+    "coffee",
+    "exam",
+    "e_monitor",
+    "e_librarian",
+    "e_cook",
+    "e_coach",
+    "boss",
+    "boss2",
+    "boss3"
+  ],
+  "maps": [
+    {
+      "id": "teach",
+      "name": "第一教学楼",
+      "boss": "boss",
+      "perk": "标准难度 · 全类型敌人",
+      "chapter": null
+    },
+    {
+      "id": "lib",
+      "name": "图书馆",
+      "boss": "boss2",
+      "perk": "远程怪更多 · 经验 +18%",
+      "chapter": null
+    },
+    {
+      "id": "canteen",
+      "name": "学生食堂",
+      "boss": "boss3",
+      "perk": "怪更多更肉 · 金币 +25% · 回血掉落更多",
+      "chapter": null
+    }
+  ]
+}

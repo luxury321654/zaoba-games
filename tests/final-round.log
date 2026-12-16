@@ -1,0 +1,35 @@
+PLAY 0.07 s 76 HP 0 K LV. 1 [['pen', 1, None]]
+PICK 6.8 2 学霸笔记
+PLAY 15.05 s 76 HP 10 K LV. 2 [['pen', 1, None]]
+PICK 16.76 3 知识笔
+PICK 24.58 4 学霸笔记
+PLAY 30.15 s 76 HP 28 K LV. 4 [['pen', 2, None]]
+PICK 39.48 5 回旋铅笔
+PICK 44.14 6 学霸笔记
+PLAY 45.05 s 68 HP 51 K LV. 6 [['pen', 2, None], ['orbit', 1, None]]
+PICK 45.84 7 学霸笔记
+PICK 46.97 8 知识笔
+PICK 47.9 9 学霸笔记
+PICK 51.7 10 回旋铅笔
+PICK 53.97 11 知识笔
+PLAY 60.05 s 76 HP 105 K LV. 11 [['pen', 4, None], ['orbit', 2, None]]
+PICK 64.7 12 知识笔
+PLAY 75.18 s 76 HP 142 K LV. 12 [['pen', 5, None], ['orbit', 2, None]]
+PICK 77.74 13 学霸激光
+PICK 84.93 14 学霸激光
+PICK 89.76 15 回旋铅笔
+PLAY 90.11 s 76 HP 200 K LV. 15 [['pen', 6, True], ['orbit', 3, None]]
+PICK 101.18 16 回旋铅笔
+PLAY 105.11 s 76 HP 236 K LV. 16 [['pen', 6, True], ['orbit', 4, None]]
+PICK 109.51 17 学霸激光
+PLAY 120.01 s 76 HP 279 K LV. 17 [['pen', 7, True], ['orbit', 4, None]]
+PICK 123.07 18 回旋铅笔
+PICK 129.68 19 回旋铅笔
+PLAY 135.13 s 67 HP 334 K LV. 19 [['pen', 7, True], ['orbit', 6, None]]
+PICK 145.06 20 学霸激光
+PLAY 150.03 s 76 HP 395 K LV. 20 [['pen', 8, True], ['orbit', 6, None]]
+PICK 158.8 21 回旋铅笔
+PLAY 165.11 s 70 HP 442 K LV. 21 [['pen', 8, True], ['orbit', 7, None]]
+PICK 176.6 22 学霸激光
+END win 180.02 s 505 K LV. 22 240 coins
+errors []

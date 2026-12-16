@@ -1,0 +1,1 @@
+﻿8 resize/inset cases, all 12 identities, live draft rotation and Tab/Enter: failures 0

@@ -1,0 +1,39 @@
+RUN canteen sport actual ['canteen', 'library', 68.4]
+PLAY 0.18 68 0 1 None []
+PICK 11.14 2 知识笔
+PICK 17.19 3 粉笔闪电
+EVENT {'id': 'lostcard', 'name': '同学丢了学生证', 'at': 18.08497999999985, 'result': '触发'}
+PLAY 20.08 68 14 3 None []
+PICK 22.0 4 知识笔
+PICK 24.03 5 奶茶续命
+PICK 29.44 6 学霸笔记
+PLAY 40.1 84 67 6 None []
+PICK 43.33 7 摸鱼攻速
+PICK 43.68 8 知识笔
+PICK 46.33 9 厚脸皮
+EVENT {'id': 'lunchrush', 'name': '抢饭倒计时', 'at': 52.10877000000075, 'result': '完成'}
+PICK 52.87 10 学霸笔记
+PICK 54.22 11 厚脸皮
+PLAY 60.07 84 124 11 None []
+PICK 65.2 12 夺命跑鞋
+PICK 71.87 13 知识笔
+PICK 76.85 14 知识笔
+PLAY 80.0 84 187 14 None []
+PICK 83.56 15 奶茶续命
+EVENT {'id': 'lanreturns', 'name': 'Wi-Fi 满格归来', 'at': 84.11978200000584, 'result': '完成'}
+PICK 89.51 16 学霸笔记
+PICK 99.71 17 学霸激光
+PLAY 100.06 100 272 17 None []
+PICK 109.35 18 学霸笔记
+EVENT {'id': 'ricevoucher', 'name': '捡到半张饭票', 'at': 118.35531500001326, 'result': '选择：兑换盒饭'}
+PLAY 120.11 103 358 18 ['boss3', 5275, 0] []
+PICK 120.36 19 学霸笔记
+PICK 129.67 20 摸鱼攻速
+PICK 134.98 21 学霸笔记
+PLAY 140.09 103 463 21 None ['storm']
+PICK 141.36 22 学霸激光
+EVENT {'id': 'dormcheck', 'name': '辅导员突然查寝', 'at': 150.5071150000197, 'result': '触发'}
+PICK 154.25 23 养生枸杞
+PLAY 160.11 103 560 23 None ['storm']
+PICK 168.83 24 学霸笔记
+END win 180.0 kills 648 Lv 24 coins 269 dashes 46 ulti 31
