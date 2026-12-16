@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="theme-color" content="#101c3e">
+<meta name="description" content="EARLY CLASS 早八割草：校园幻想 Roguelike 生存游戏。选择角色、课程与战场，在失控校园中构筑你的生存流派。">
+<meta property="og:title" content="EARLY CLASS · 早八割草">
+<meta property="og:description" content="选择你的课程构筑，在异变校园中活过早八。">
+<meta property="og:type" content="website">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="早八割草">
+<link rel="icon" type="image/png" href="data:image/png;base64,{{asset:../icon.png}}">
+<link rel="apple-touch-icon" href="data:image/png;base64,{{asset:../icon.png}}">
+<script>if(location.protocol==='https:'||location.protocol==='http:'){var link=document.createElement('link');link.rel='manifest';link.href='./zaoba-manifest.webmanifest';document.head.appendChild(link);}</script>
+<title>早八割草 · EARLY CLASS v7.0</title>
+<style>{{part:css/01-base.css}}</style>
+<style id="bell-rush">{{part:css/02-game-ui.css}}</style>
+</head>
+<body>
+  <div class="side-rail" id="railLeft"></div>
+  <div class="side-rail" id="railRight"></div>
+  <div id="stage">
+    <canvas id="game" width="480" height="270"></canvas>
+
+    <div id="hud" class="hidden">
+      <div id="xpwrap"><div id="xpbar"></div></div>
+      <div class="hudrow">
+        <div class="hudbox" id="hpbox"><span>HP</span><div class="bar"><i id="hpbar"></i></div></div>
+        <div id="centerTop"><div id="timer">03:00</div><div id="wave">第 1 波</div></div>
+        <div class="hudbox" id="lvbox"><span>LV</span><b id="lv">1</b><span id="kills">击杀0</span><span id="coinHud" style="color:#ffd84d"><i class="coin-ico"></i>0</span></div>
+      </div>
+      <div id="bosswrap" class="hidden"><span id="bossName">期末周 · Boss</span><div class="bar"><i id="bossbar"></i></div></div>
+      <div id="weaponBar"></div>
+      <div id="hint">拖动走位 · 自动攻击 · 捡绿晶升级</div>
+      <canvas id="minimap" width="120" height="84"></canvas>
+      <span id="ecPicked" role="status"></span><button aria-label="暂停" id="pauseBtn">暂停</button>
+    </div>
+
+    <div id="joy"><div id="joyKnob"></div></div>
+
+    <div id="menu" class="overlay">
+      <div id="titleView" class="menu-view">
+  <div class="ec-scene" aria-hidden="true">
+    <img id="keyArt" alt="" src="data:image/webp;base64,{{asset:media/campus.webp}}" decoding="sync" fetchpriority="high">
+    <div class="ec-embers"></div>
+  </div>
+  <header class="ec-top">
+    <div class="ec-money"><span data-pix="coin"></span><b id="coinMenu">0</b></div>
+    <div class="ec-tools">
+      <button id="openHelp" type="button" aria-label="玩法说明"><span id="helpIco"></span></button>
+      <button id="soundBtn" type="button" aria-label="切换音效"><span id="soundIco"></span></button>
+    </div>
+  </header>
+  <main class="ec-launch">
+    <div class="ec-mark"><h1 aria-label="早八割草"><span>早八</span><span>割草</span></h1><div class="ec-ribbon">EARLY CLASS</div></div>
+    <div class="ec-console">
+      <div class="ec-select">
+        <button type="button" id="toCharBtn" aria-label="选择角色"><canvas id="ecActor" width="40" height="44"></canvas><span><small>出战角色</small><b id="heroName">卷王</b></span><i></i></button>
+        <button type="button" id="ecMap" aria-label="选择地图和课程"><span data-pix="map_teach" id="ecMapPix"></span><span><small id="ecCourse">高等数学</small><b id="ecStage">第一教学楼</b></span><i></i></button>
+      </div>
+      <button type="button" id="quickStart" class="ec-run"><span class="ec-speed" aria-hidden="true"></span><strong>开始上课</strong><em>03:00</em></button>
+      <nav class="ec-nav" aria-label="校园功能">
+        <button id="openSkills" type="button"><span data-pix="pen"></span>技能库</button>
+        <button id="ecTasks" type="button"><span data-pix="quest"></span>每日</button>
+        <button id="openSkin" type="button"><span data-pix="skin"></span>装扮</button>
+        <button id="ecMore" type="button"><span class="ec-four" aria-hidden="true"></span>更多</button>
+      </nav>
+    </div>
+  </main>
+  <span id="soundSummary" class="hidden"></span><span id="skillSummary" class="hidden"></span><span id="skinSummary" class="hidden"></span>
+</div>
+<div id="ecSheet" class="overlay hidden" role="dialog" aria-labelledby="ecSheetTitle">
+  <div class="ec-dir">
+    <div class="ec-head"><h2 id="ecSheetTitle">校园手册</h2><button class="ec-exit" id="ecClose" type="button" aria-label="返回首页">×</button></div>
+    <section id="ecTaskSet">
+      <p class="ec-tagline">DAILY QUESTS</p>
+      <div class="ec-dirgrid">
+        <button id="openQuests"><i data-pix="quest"></i><b>每日任务</b><small id="questSummary"></small></button>
+        <button id="openDaily"><i data-pix="calendar"></i><b>每日挑战</b><small id="dailySummary"></small></button>
+        <button id="checkinBtn"><i data-pix="gift"></i><b>每日签到</b><small id="checkinSummary"></small></button>
+        <button id="openChest"><i data-pix="chest"></i><b>幸运宝箱</b><small id="chestSummary"></small></button>
+      </div>
+    </section>
+    <section id="ecMoreSet">
+      <p class="ec-tagline" id="ecPersonal">CAMPUS PASS</p>
+      <div class="ec-dirgrid">
+        <button id="talentBtn"><i data-pix="credit"></i><b>学分天赋</b><small><span id="creditMenu">0</span> 学分</small></button>
+        <button id="openBlessPick"><i data-pix="dice"></i><b>本局祝福</b><small id="blessSummary">未选择</small></button>
+        <button id="openCodex"><i data-pix="codex"></i><b>祝福图鉴</b><small id="codexSummary"></small></button>
+        <button id="openAch"><i data-pix="trophy"></i><b>成就殿堂</b><small id="achSummary"></small></button>
+        <button id="openRank"><i data-pix="rank"></i><b>本机排行</b><small id="rankSummary"></small></button>
+        <button id="openStats"><i data-pix="stats"></i><b>战绩统计</b><small id="statsSummary"></small></button>
+        <button id="openChronicle"><i data-pix="nova"></i><b>校园档案</b><small id="chronicleSummary"></small></button>
+        <button id="openSave"><i id="saveIco"></i><b>存档管理</b><small>导入 / 导出</small></button>
+      </div>
+      <div class="ec-last"><span>最佳 <b id="bestMenu">0</b> 秒</span><span>v7.0.0</span><a href="./waimai-runner.html" id="hallLink">外卖侠 ›</a></div>
+    </section>
+  </div>
+</div>
+
+<div id="charView" class="menu-view hidden">
+        <div class="cv-head">
+          <button class="cv-back" id="backTitleBtn" aria-label="返回首页" type="button">←</button>
+          <div class="cv-tt"><b>选择角色</b><i>CHARACTERS</i></div>
+          <div class="cv-coin panel-coin" data-coin></div>
+        </div>
+        <div id="dailyRules" hidden style="color:var(--sun);font:14px/1.4 var(--pixel)"></div>
+        <div class="cv-stage">
+          <canvas id="charPortrait" width="132" height="166"></canvas>
+          <div class="cv-halo"></div>
+          <div class="cv-rmark"><span class="cv-rar" id="charRar">N</span><span class="cv-role" id="charRole">输出</span></div>
+        </div>
+        <div class="cv-name"><b id="charNameBig">卷王</b><span id="charTag">STUDY HARD</span></div>
+        <p class="cv-lore" id="charLore"></p>
+        <div class="cv-bars" id="charBars"></div>
+        <div class="cv-kit">
+          <div><b>专属武器</b><span id="charWeapon">知识笔</span></div>
+          <div><b>被动</b><span id="charPassive">伤害 +10%</span></div>
+        </div>
+        <div class="cv-roster" id="charRow"></div>
+        <div class="cv-foot"><button class="btn ghost" id="toMapBtn" type="button">地图 / 课程</button><button type="button" class="btn" id="ecCharPlay">开始上课</button></div>
+      </div>
+
+      <div id="mapView" class="menu-view hidden">
+        <div class="cv-head">
+          <button class="cv-back" id="mapBackBtn" aria-label="返回上一步" type="button">←</button>
+          <div class="cv-tt"><b id="ecMode">地图与课程</b><i>STAGES</i></div>
+          <div class="cv-coin panel-coin" data-coin></div>
+        </div>
+        <div class="map-hero">
+          <canvas id="mapHero" width="350" height="152"></canvas>
+          <div class="mh-tag" id="mapHeroTag">第一教学楼</div>
+          <div class="mh-diff" id="mapHeroDiff">标准</div>
+        </div>
+        <div class="map-info" id="mapInfo"></div>
+        <div class="map-row2" id="mapThumbs"></div>
+        <section class="course-deck" aria-labelledby="courseTitle">
+          <div class="course-head"><div><b id="courseTitle">选择一门课</b><small>CHOOSE YOUR CLASS · 每局选择一门课程</small></div><span class="course-note">影响本局战斗</span></div>
+          <div class="course-grid" id="courseDeck"></div>
+        </section>
+        <div class="mapv-list" id="mapList" style="display:none"></div>
+        <div id="ecSelected" aria-live="polite"></div><div class="cv-foot"><button type="button" class="btn ghost" id="ecDone">保存并返回</button><button class="btn big" id="startBtn" type="button">开始上课</button></div>
+      </div>
+
+    <div id="talent" class="overlay hidden">
+      <h2>学分天赋<span class="panel-coin" data-coin></span></h2>
+      <p class="sub">每局结束按击杀和存活获得学分，永久强化开局</p>
+      <div class="talent-list" id="talentList"></div>
+      <button class="btn" id="talentClose">返回</button>
+    </div>
+
+    <div id="questPanel" class="overlay hidden">
+      <h2>每日任务<span class="panel-coin" data-coin></span></h2>
+      <p class="panel-sub">每日零点刷新，完成后领取奖励</p>
+      <div class="quest-list" id="questList"></div>
+      <div class="btnrow"><button class="btn" id="questBack" type="button">返回</button></div>
+    </div>
+
+    <div id="achPanel" class="overlay hidden">
+      <h2>成就殿堂<span class="panel-coin" data-coin></span></h2>
+      <p class="panel-sub">达成后奖励自动到账</p>
+      <div class="ach-list" id="achList"></div>
+      <div class="btnrow"><button class="btn" id="achBack" type="button">返回</button></div>
+    </div>
+
+    <div id="chestPanel" class="overlay hidden">
+      <h2>幸运宝箱<span class="panel-coin" data-coin></span></h2>
+      <p class="panel-sub">每天可免费开一次，最多 8 次获得稀有奖励。</p>
+      <div class="chest-stage">
+        <div class="chest-box" data-pix="chest" id="chestBox"></div>
+        <div class="chest-result" id="chestResult">点击下方按钮开启宝箱</div>
+      </div>
+      <div class="btnrow">
+        <button class="btn" id="chestFreeBtn" type="button">免费开启</button>
+        <button class="btn ghost" id="chestPayBtn" type="button">500 金币开一次</button>
+      </div>
+      <div class="btnrow"><button class="btn" id="chestBack" type="button">返回</button></div>
+    </div>
+
+    <div id="rankPanel" class="overlay hidden">
+      <h2>排行榜<span class="panel-coin" data-coin></span></h2>
+      <div class="skill-tabs">
+        <button class="stab active" data-rtab="rank" type="button">存活榜</button>
+        <button class="stab" data-rtab="stats" type="button">我的战绩</button>
+      </div>
+      <div class="rank-list" id="rankList"></div>
+      <div class="stat-grid hidden" id="statGrid"></div>
+      <div class="btnrow"><button class="btn" id="rankBack" type="button">返回</button></div>
+    </div>
+
+    <div id="blessPickPanel" class="overlay hidden">
+      <h2>本局祝福<span class="panel-coin" data-coin></span></h2>
+      <p class="panel-sub">选一张，再确认购买。祝福只在下一局生效。</p>
+      <div class="blessings" id="blessRow"></div>
+      <div class="bless-confirm">
+        <span class="ct" id="blessConfirmText">先点选一张祝福</span>
+        <button class="btn ghost" id="blessCancelBtn" type="button" style="display:none">取消选择</button>
+        <button class="btn" id="blessBuyBtn" type="button" disabled>确定购买</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost" id="rerollBless" type="button">换一批</button>
+        <button class="btn" id="blessPickBack" type="button">返回</button>
+      </div>
+    </div>
+
+    <div id="skinPanel" class="overlay hidden">
+      <h2>皮肤商店<span class="panel-coin" data-coin></span></h2>
+      <p class="panel-sub" id="skinCharLabel"></p>
+      <div class="skins" id="skinRow"></div>
+      <div class="btnrow">
+        <button class="btn" id="skinBack" type="button">返回</button>
+      </div>
+    </div>
+
+    <div id="codexPanel" class="overlay hidden">
+      <h2>祝福图鉴<span class="panel-coin" data-coin></span></h2>
+      <p class="panel-sub">金币永久解锁，解锁后每局祝福池里才会出现</p>
+      <div class="bless-shop" id="blessShop"></div>
+      <div class="btnrow">
+        <button class="btn" id="codexBack" type="button">返回</button>
+      </div>
+    </div>
+
+    <div id="lorePanel" class="overlay hidden">
+      <div class="lore-head"><div><span class="eyebrow">EARLY CLASS · ARCHIVE 001</span><h2>校园异变档案</h2><p>每一次通关与探索，都会揭开校园的一层秘密。</p></div><span class="lore-stamp">机密<br>档案</span></div>
+      <div id="loreList" class="lore-list"></div>
+      <div class="btnrow"><button class="btn" id="loreBack" type="button">返回首页</button></div>
+    </div>
+
+    <div id="helpPanel" class="overlay hidden">
+      <h2>撑到下课铃</h2>
+      <div class="info-box">
+        <p><strong>01 · 走位</strong><br>在屏幕上拖动，或按 WASD / 方向键移动。自动攻击，躲开敌人，守住 3 分钟。</p>
+        <p><strong>02 · 升级</strong><br>靠近绿色经验晶体。升级会暂停战斗，轻点一张卡或按 1 / 2 / 3 选取，P 或 Esc 暂停。</p>
+        <p><strong>03 · 进化</strong><br>凑齐 5 级武器和对应的 3 级被动，就能选超武。例如：知识笔 + 学霸笔记。武器升过 16 级后还能超限。</p>
+        <p><strong>04 · 再来一局</strong><br>结算会存入本局金币和学分。解锁新技能、搭配课程，通关后可继续无尽模式。</p>
+      </div>
+      <div class="btnrow">
+        <button class="btn" id="helpBack" type="button">返回</button>
+      </div>
+    </div>
+
+    <div id="savePanel" class="overlay hidden">
+      <h2>存档管理</h2>
+      <p class="panel-sub">换设备前，先导出本机进度</p>
+      <div class="info-box">
+        <p>金币 <b id="saveCoins">0</b> · 学分 <b id="saveCredit">0</b> · 身份 <b id="saveChars">0</b> · 成就 <b id="saveAch">0</b></p>
+        <p style="font-size:9px;opacity:.75">导出文件为 JSON，包含除音效开关外的全部本地进度</p>
+      </div>
+      <div class="btnrow">
+        <button class="btn" id="saveExport" type="button">导出存档</button>
+        <button class="btn ghost" id="saveImport" type="button">导入存档</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost danger" id="saveReset" type="button">重置全部进度</button>
+        <button class="btn" id="saveBack" type="button">返回</button>
+      </div>
+      <input type="file" id="saveFile" accept="application/json,.json" style="display:none">
+    </div>
+
+    <div id="skillPanel" class="overlay hidden">
+      <div class="panel-inner">
+        <h2>技能库<span class="panel-coin" data-coin></span></h2>
+        <p class="panel-sub">永久解锁后，技能就能加入局内三选一。</p>
+        <div class="skill-tabs">
+          <button class="stab active" data-tab="weapon" type="button">武器库<span class="stab-cnt" id="wTabCount"></span></button>
+          <button class="stab" data-tab="passive" type="button">被动技能<span class="stab-cnt" id="pTabCount"></span></button>
+        </div>
+        <div class="skill-groups" id="skillShop"></div>
+        <div class="btnrow">
+          <button class="btn" id="skillBack" type="button">返回</button>
+        </div>
+      </div>
+    </div>
+
+
+
+
+
+  </div>
+    <div id="levelup" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="draftTitle">
+  <div class="draft">
+    <div class="draft-head"><div><h2 id="draftTitle">技能升级</h2><span id="ecPending">选一项，继续战斗</span></div><span id="lvlTag"></span></div>
+    <div id="cards"></div>
+    <div id="draftHint">点击卡片或按 1 / 2 / 3 选择</div>
+  </div>
+</div>
+<div id="pauseMenu" class="overlay hidden">
+      <h2>课间休息</h2>
+      <div class="pause-stats" id="pauseStats"></div>
+      <div class="pause-skills" id="pauseSkills"></div>
+      <div class="btnrow pause-actions">
+        <button class="btn" id="resumeBtn">继续上课</button>
+        <button class="btn danger" id="restartBtn1">重新开始</button>
+        <button class="btn ghost" id="lobbyPauseBtn">返回首页</button>
+        <button class="btn ghost" id="pauseSoundBtn" type="button">🔊 音效开</button>
+      </div>
+    </div>
+
+    <div id="over" class="overlay hidden">
+      <div class="res-panel">
+        <div class="res-head">
+          <div class="res-rank" id="overRank">S</div>
+          <div class="res-tt"><b id="overTitle">撑到下课铃！</b><span id="overSub">第一教学楼 · 卷王</span></div>
+        </div>
+        <div class="res-grid" id="overStats"></div>
+        <div class="res-best">历史最佳 <b id="bestOver">0</b> 秒</div>
+        <button class="share-btn" id="shareCardBtn" type="button">保存战绩卡</button>
+        <div class="res-actions">
+          <button class="btn big" id="restartBtn2" type="button">再来一局</button>
+          <button class="btn green hidden" id="endlessBtn" type="button">继续无尽模式</button>
+          <button class="btn ghost" id="lobbyBtn" type="button">返回首页</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <p class="foot">EARLY CLASS · 校园生存幻想 · 数据仅保存在本机 · v7.0.0 · <a href="waimai-runner.html">外卖侠</a></p>
+
+<script>{{part:vendor/canvas-confetti.min.js}}</script>
+<script>{{part:js/01-engine.js}}{{part:js/02-cast.js}}{{part:js/03-enemies.js}}{{part:js/04-home.js}}{{part:js/05-progression.js}}{{part:js/06-abilities.js}}{{part:js/07-world.js}}{{part:js/08-draft.js}}{{part:js/09-rewards.js}}{{part:js/10-share.js}}{{part:js/11-combat.js}}{{part:js/12-map-rendering.js}}{{part:js/13-hud-and-input.js}}</script>
+</body>
+</html>
