@@ -1,13 +1,13 @@
 {
-  "name": "EARLY CLASS 游戏厅",
-  "short_name": "EARLY CLASS",
-  "description": "原创校园幻想游戏入口。进入早八割草与外卖侠冲冲冲。",
-  "start_url": "./index.html",
+  "name": "早八割草 · EARLY CLASS / CAMPUS AFTER HOURS",
+  "short_name": "早八割草",
+  "description": "红头带，知识笔，在失控校园里活过三分钟。",
+  "start_url": "./zaoba-survivors.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#100d20",
-  "theme_color": "#100d20",
+  "orientation": "any",
+  "background_color": "#101c3e",
+  "theme_color": "#101c3e",
   "icons": [
     {
       "src": "icon.png",

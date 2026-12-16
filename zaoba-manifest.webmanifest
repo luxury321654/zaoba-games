@@ -1,13 +1,13 @@
 {
-  "name": "EARLY CLASS · 早八割草",
+  "name": "早八割草 · EARLY CLASS / CAMPUS AFTER HOURS",
   "short_name": "早八割草",
-  "description": "原创校园幻想 Roguelike 生存游戏。选择角色、课程与战场，在失控校园中构筑你的生存流派。",
+  "description": "红头带，知识笔，在失控校园里活过三分钟。",
   "start_url": "./zaoba-survivors.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#100d20",
-  "theme_color": "#100d20",
+  "orientation": "any",
+  "background_color": "#101c3e",
+  "theme_color": "#101c3e",
   "icons": [
     {
       "src": "icon.png",
