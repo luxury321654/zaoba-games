@@ -804,18 +804,15 @@ function renderMaps(){
   ecKit();$('mapHeroTag').textContent=curMap().name;$('mapHeroDiff').textContent=MAP_DIFF[curMap().id]||'标准';
   var hero=$('mapHero');
   if(hero){
-    hero.width=350;hero.height=152;mapThumb(hero,curMap());
-    var scene=hero.getContext('2d');scene.imageSmoothingEnabled=false;
-    var actor=CHARS.find(function(c){return c.id===charId;})||CHARS[0];
-    var mobs=mapId==='teach'?['alarm','teacher','paper']:mapId==='lib'?['book','lamp','e_librarian']:['tray','coffee','mop'];
-    [73,185,275].forEach(function(x,i){scene.fillStyle='#090f2766';scene.beginPath();scene.ellipse(x,[118,106,117][i],19,5,0,0,6.283);scene.fill();});
-    drawMon(scene,mobs[0],72,116,'atk',0,0,2.5);
-    drawMon(scene,mobs[1],278,107,'walk',1,0,2.6);
-    drawMon(scene,mobs[2],237,66,'walk',0,0,1.55);
-    drawHero(scene,actor.id,charPal(actor),162,122,'walk',0,1,3.6);
-    scene.fillStyle='#0b142eda';scene.fillRect(0,129,350,23);
-    scene.font='13px "FusionPixel",sans-serif';scene.fillStyle='#fff7db';scene.textAlign='center';scene.fillText(curMap().perk,175,145,330);
+    hero.width=350;hero.height=152;var M=curMap(),x=hero.getContext('2d'),scene=mapCanvas(M),m=_mapMeta[M.id];
+    x.imageSmoothingEnabled=false;var x0=WORLD_W/2-175,y0=WORLD_H/2-88;
+    x.drawImage(scene,x0,y0,350,152,0,0,350,152);
+    m.props.forEach(function(p){if(p.px<x0+350&&p.px+p.art.width>x0&&p.py<y0+152&&p.py+p.art.height>y0)x.drawImage(p.art,p.px-x0,p.py-y0);});
+    drawHero(x,charId,currentSkin(),167,109,'walk',2,1,2.3);
+    drawMon(x,M.id==='lib'?'book':M.id==='canteen'?'tray':'alarm',247,96,'atk',2,0,1.8);
+    x.fillStyle='#0d1a32dc';x.fillRect(0,129,350,23);roomText8(x,M.perk,175,145,12,'#e8e4d6');
   }
 }
+
 /* ============ 武器 ============ */
 var WEAPON_MAX=16;

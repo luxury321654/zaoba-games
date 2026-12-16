@@ -17,11 +17,11 @@ function ecSync(){
   $('bestMenu').textContent=best;
   $('ecTasks').classList.toggle('has-reward',checkin.date!==todayStr());
   $('ecPersonal').textContent='累计击杀 '+(stats.kills||0)+'   /   通关 '+(stats.wins||0)+'   /   出战 '+(stats.runs||0);
-  ecActorPaint(c,0);
+  ecActorPaint(c,0);launchStats8();
 }
 function ecActorPaint(c,f){
-  var q=$('ecActor'),x=q.getContext('2d');x.clearRect(0,0,40,44);x.imageSmoothingEnabled=false;
-  drawHero(x,c.id,charPal(c),20,41,'idle',f,1,1.96);
+  var q=$('ecActor'),x=q.getContext('2d');x.clearRect(0,0,64,64);x.imageSmoothingEnabled=false;
+  drawHero(x,c.id,charPal(c),31,57,'idle',f,1,2.75);
 }
 function bellWake(){
   clearInterval(ebTimer);ecSync();
@@ -29,7 +29,7 @@ function bellWake(){
   ebTimer=setInterval(function(){
     if(document.hidden||$('titleView').classList.contains('hidden'))return;
     var c=CHARS.find(function(a){return a.id===charId;})||CHARS[0];
-    ecActorPaint(c,(++bellFrame)%4);
+    ecActorPaint(c,(++bellFrame)%6);
   },360);
 }
 function bellRest(){clearInterval(ebTimer);ebTimer=0;}
@@ -81,7 +81,7 @@ function ecInit(){
   $('ecDone').onclick=function(){this.blur();pendingDaily=false;openTitleView();};
   $('ecCharPlay').onclick=function(){this.blur();startGame();};
   $('ecSheet').addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closePanels();}});
-  renderCheckin();ecSync();
+  initCampusUI8();renderCheckin();ecSync();
 }
 function ecKit(){
   var c=currentCourse(),m=curMap(),h=$('ecSelected');if(h)h.innerHTML='<b>'+m.name+' · '+c.name+'</b><span>'+c.effect+'</span>';

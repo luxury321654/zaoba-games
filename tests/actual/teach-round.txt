@@ -1,0 +1,38 @@
+RUN teach juan actual ['teach', 'library', 76]
+PLAY 0.18 76 0 1 None []
+PICK 3.87 2 学霸笔记
+PICK 3.89 3 知识笔
+PICK 3.92 4 回旋铅笔
+PICK 8.99 5 知识笔
+PICK 13.68 6 学霸笔记
+EVENT {'id': 'clockfast', 'name': '教室时钟走快了', 'at': 18.388217999999835, 'result': '完成'}
+PLAY 20.02 76 33 6 None []
+PICK 25.44 7 摸鱼攻速
+PLAY 40.11 76 61 7 None []
+PICK 46.96 8 学霸笔记
+PICK 51.16 9 知识笔
+EVENT {'id': 'seminar', 'name': '临时学术报告', 'at': 53.46801800000106, 'result': '触发'}
+PICK 58.1 10 夺命跑鞋
+PLAY 60.09 70 96 10 None []
+PICK 67.21 11 学霸笔记
+PICK 70.6 12 夺命跑鞋
+PICK 72.41 13 奶茶续命
+PICK 78.96 14 粉笔闪电
+PLAY 80.02 92 156 14 None ['orbit']
+EVENT {'id': 'chalkpop', 'name': '粉笔仓库爆了', 'at': 87.25618800000676, 'result': '完成'}
+PICK 89.43 15 知识笔
+PLAY 100.07 92 216 15 None ['orbit']
+PICK 104.16 16 学霸激光
+PICK 109.09 17 学霸激光
+PICK 115.09 18 学霸笔记
+PLAY 120.01 92 281 18 None ['orbit']
+PICK 120.95 19 养生枸杞
+EVENT {'id': 'exchange', 'name': '舍友代取快递', 'at': 121.56259800001446, 'result': '选择：考前资料包'}
+PICK 138.38 20 学霸激光
+PLAY 140.01 92 353 20 None ['orbit']
+PICK 141.44 21 学霸激光
+EVENT {'id': 'tournament', 'name': '文具消灭赛', 'at': 154.30852000002142, 'result': '触发'}
+PICK 159.02 22 夺命跑鞋
+PLAY 160.02 92 445 22 None ['orbit']
+PICK 176.34 23 学霸激光
+END win 180.01 kills 516 Lv 23 coins 215 dashes 20 ulti 26

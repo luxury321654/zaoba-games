@@ -1,7 +1,7 @@
 function syncBonus(){
   var b=blessById(blessPick);
   $('bonusCourse').textContent=currentCourse().name;
-  $('bonusBless').textContent=b?'待生效 · '+b.name:'祝福未选';
+  $('bonusBless').textContent=b?b.name:'祝福未选';
 }
 function showBonus(tab){
   var host=$('bonusList'),b=blessById(blessPick);
@@ -47,19 +47,18 @@ function showBonus(tab){
   }else{
     TALENTS.forEach(function(x){row(x.id,x.name,x.desc,'Lv.'+(meta[x.id]||0)+' / '+x.max);});
   }
-  $('bonusNote').textContent=tab==='course'?'课程会记住，换课免费。':tab==='bless'?'仅下一局生效，确认后付款。更多祝福可在图鉴解锁。':'永久天赋每局生效，可在「更多」中升级。';
+  $('bonusNote').textContent=tab==='course'?'课程会记住，换课免费。':tab==='bless'?'仅下一局生效，确认后付款。更多祝福可在图鉴解锁。':'永久天赋每局生效，可从首页直接升级。';
   host.scrollTop=0;
 }
 function skillPreview(item,g){
   var id=item.id;
   if(skillTab!=='weapon')return item.desc+'<br>'+passiveDelta(item,g);
-  var lv=previewLevel,one=weaponStats({id:id,lv:lv},g),two=weaponStats({id:id,lv:lv+1},g);
-  var out=['伤害 '+prettyNum(one.dmg*g.dmgMul)+'→'+prettyNum(two.dmg*g.dmgMul)];
-  [['range',id==='ruler'?'总程':'射程'],['count','数量'],['radius','半径'],['chains','跳跃'],['cd','间隔']].forEach(function(pair){
-    var k=pair[0];
-    if(one[k]&&one[k]!==two[k]&&out.length<3)out.push(pair[1]+' '+ecRound(one[k])+'→'+ecRound(two[k])+(k==='cd'?'s':''));
-  });
-  return weaponHints[id]+'<br>Lv.'+lv+' → '+(lv+1)+'<br>'+out.join('<br>');
+
+  var lv=previewLevel,one=weaponStats({id:id,lv:lv},g),two=weaponStats({id:id,lv:lv+1},g),q=FORMS8[id];
+  var out=(weaponHints[id]||'')+'<br>Lv.'+lv+' → '+(lv+1)+'<br>'+evoNumbers8(one,two,id,g.dmgMul);
+  if(!q)return out;
+  return out+'<br><b>进化 · '+q.names[0]+'</b> — '+q.descs[0]+'<br>'+evoCondition8({id:id},1)+
+    '<br><b>觉醒 · '+q.names[1]+'</b> — '+q.descs[1]+'<br>'+evoCondition8({id:id},2);
 }
 function passiveDelta(item,g){
   var after=Object.assign({},g,{player:Object.assign({},g.player)});
@@ -73,3 +72,5 @@ function passiveDelta(item,g){
   return '当前 '+val(g)+' → '+val(after);
 }
 
+
+/* EVO8_WIRED */

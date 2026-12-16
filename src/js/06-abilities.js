@@ -87,6 +87,7 @@ var EVO={
  drone:{name:'蜂群协议',ico:'🐝',dmg:1.7,count:2,rate:.7},
  storm:{name:'课表绞肉机',ico:'🌪️',dmg:1.8,count:3,radius:1.2}
 };
+installForms8();
 function weaponStats(w,context){
   var run=context||G;
   var capL=Math.min(w.lv,WEAPON_MAX);
@@ -114,15 +115,23 @@ function weaponStats(w,context){
     if(run.projMul&&s.speed)s.speed*=run.projMul;
     if(run.pierceBonus)s.pierce=(s.pierce||0)+run.pierceBonus;
     if(s.cd){
-      var rm=run.rateMul||1;
+      var rm=(run.rateMul||1)*actionMul8('rate',run);
       if(run.furyMul&&run.combo>=10)rm*=1+Math.min(.3,Math.floor(run.combo/10)*run.furyMul);
       s.cd=Math.max(.06,s.cd/rm);
     }
   }
+  applyAwakeStats8(w,s);
   if(s.range){
-    s.range=Math.round(s.range*((run&&run.areaMul)||1));
+    s.range=Math.round(s.range*((run&&run.areaMul)||1)*((run&&run.rangeMul)||1));
     if(w.id==='ruler'){s.turn=s.range;s.range*=2;}
   }
+  if(run&&run.styles8){
+    if(w.id==='bolt'&&run.styles8.storm)s.chains=(s.chains||2)+1;
+    if(w.id==='turret'&&run.styles8.automation)s.fireCd*=.85;
+    if(w.id==='drone'&&run.styles8.automation)s.rate*=.87;
+    if(w.id==='frost'&&run.styles8.frost)s.slow*=1.35;
+  }
+  if(!['turret','drone','laser','emp','projector'].includes(w.id))s.dmg*=actionMul8('traditional',run);
   return s;
 }
 /* ============ 元素与元素反应 ============ */
@@ -423,3 +432,5 @@ function cancelBlessPurchase(){
 renderBlessShop();rollBlessings();
 
 /* ============ 敌人 ============ */
+
+/* EVO8_WIRED */

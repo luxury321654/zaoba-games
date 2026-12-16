@@ -8,7 +8,7 @@ function entryDistance(x,y,ux,uy,len,target,r){
   return along+half<0||along-half>len?Infinity:Math.max(0,along-half);
 }
 function fadeShot(b){
-  G.fx.push({kind:'ring',x:b.x,y:b.y,r:1,maxR:7,life:.12,max:.12,color:'#8ceeff',w:1});
+  G.fx.push({kind:'ring',x:b.x,y:b.y,r:1,maxR:7,life:.12,max:.12,color:'#8ceeff',w:1});fxBurst8(b.x,b.y,2,'#9fdef8',null,3,45);
 }
 function clearShots(){
   G.bullets.length=G.ebullets.length=G.inkshots.length=0;
@@ -38,13 +38,14 @@ function advanceShot(b,dt){
     var limit=b.phase==='out'?b.turn:b.range;
     var len=Math.min(dt*v,limit-b.traveled,catchAt);
     var contacts=[];
-    for(var j=0;j<G.enemies.length;j++){
-      var e=G.enemies[j];
+    var list=bulletCandidates8(b.x,b.y,ux,uy,len,b.r);
+    for(var j=0;j<list.length;j++){
+      var e=list[j];
       if(e.dead||b.hits.includes(e.id))continue;
       var at=entryDistance(b.x,b.y,ux,uy,len,e,b.r+e.r);
       if(at!==Infinity)contacts.push({at:at,e:e});
     }
-    contacts.sort(function(a,b){return a.at-b.at;});
+    contacts.sort(function(a,b){return a.at-b.at||(a.e.renderOrder8||0)-(b.e.renderOrder8||0);});
     for(var i=0;i<contacts.length;i++){
       var hit=contacts[i],enemy=hit.e;
       if(enemy.dead)continue;
@@ -52,7 +53,7 @@ function advanceShot(b,dt){
       damageEnemy(enemy,b.dmg,b.crit,ux*10,uy*10,b.color,WEP_ELEM[b.wid]||null);
       b.hits.push(enemy.id);
       if(b.slow)enemy.slow=Math.max(enemy.slow||0,b.slow);
-      var angle=Math.atan2(uy,ux);
+      var angle=Math.atan2(uy,ux);directHit8(b,x,y,angle,WEP_ELEM[b.wid]);
       G.fx.push({kind:'slash',x:x,y:y,r:b.crit?13:7,a0:angle-1.2,a1:angle+1.2,life:.11,max:.11,color:b.crit?'#ffdc57':'#9efaff',w:2});
       if(!b.boom&&b.pierce--<=0)return true;
     }

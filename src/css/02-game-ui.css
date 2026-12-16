@@ -615,3 +615,17 @@ body #shareWrap img{max-height:min(calc(100dvh - var(--st) - var(--sb) - 132px),
 #stage #skillPanel .previewLevel{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:14px;color:var(--mint)}
 #stage #skillPanel .previewLevel button{width:38px;height:34px;border:2px solid #496199;background:#172e58;color:var(--sun);font:20px var(--pixel);padding:0}
 #stage #skillPanel .previewLevel button:disabled{opacity:.45}
+
+.draft-note8{font:11px/1.27 var(--book);color:#8cddde;white-space:normal;overflow-wrap:anywhere}
+#stage .draft-card[data-kind=awake]{--tone:#baf8f1;background:#244354}
+#stage .wicon.awake8{outline:2px solid #96f0e3}
+#stage .draft-card .draft-stats{font-size:clamp(10.5px,1.58dvh,13px)}
+@media (orientation:landscape) and (max-height:510px){
+  #stage .draft-card .draft-stats{min-height:0;line-height:1.25}
+  #stage .draft-card .draft-note8{font-size:10px}
+}
+@media (orientation:landscape) and (max-width:549px){
+  #stage .draft-card .draft-note8{grid-column:1/-1}
+}
+
+/* EVO8_WIRED */

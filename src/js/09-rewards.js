@@ -1,13 +1,15 @@
 function damageEnemy(e,dmg,crit,kx,ky,col,elem){
   if(e.dead)return;
+  dmg*=actionMul8('dmg');
   var mult=1;
   if(e.charge>0)mult*=1.18;
   if(e.marked>0)mult*=1.12;
-  dmg*=mult;
+  dmg*=mult;if(crit&&hasStyle8("precision"))dmg*=1.22;
   if(!/^boss/.test(e.kind)){
     if(G.comboMul>0)dmg*=1+Math.min(100,G.combo||0)*G.comboMul;
     if(G.execPct&&e.hp<e.maxHp*G.execPct){killEnemy(e);return;}
   }
+  if(hasStyle8("pressure")&&G.player.hp<G.player.maxHp*.35)dmg*=1.18;
   if(G.rageMul>0&&G.player.hp<G.player.maxHp*.35)dmg*=1+G.rageMul;
   if(G.bossMul>0&&(e.kind==='boss'||e.kind==='boss2'||e.kind==='boss3'||e.kind==='boss4'))dmg*=1+G.bossMul;
   if(G.elemMul>1&&elem)dmg*=G.elemMul;
@@ -21,7 +23,12 @@ function damageEnemy(e,dmg,crit,kx,ky,col,elem){
 }
 function killEnemy(e){
   if(e.dead)return;
-  e.dead=true;G.kills++;
+  actionKill8(e);e.dead=true;G.kills++;deadArt8(e);
+  if(hasStyle8('pressure')&&G.player.hp<G.player.maxHp*.35&&G.kills%4===0)G.player.hp=Math.min(G.player.maxHp,G.player.hp+2);
+  if(e.boss)G.campusBosses=(G.campusBosses||0)+1;
+  var tallies8=G.report8Tallies||(G.report8Tallies={});
+  if(e.boss)tallies8.bosses=(tallies8.bosses||0)+1;
+  else if(e.elite)tallies8.elites=(tallies8.elites||0)+1;
   questAdd('kill',1);
   G.combo=(G.combo||0)+1;G.comboT=2.2;
   G.bestCombo=Math.max(G.bestCombo||0,G.combo);
@@ -45,7 +52,7 @@ function killEnemy(e){
   if(G.lifesteal>0){var p=G.player;p.hp=Math.min(p.maxHp,p.hp+G.lifesteal);}
   if(e.boss){
     G.boss=null;G.player.hp=Math.min(G.player.maxHp,G.player.hp+30);
-    banner('击败期末周！回复30','#7cfc9a');
+    banner('击败 '+TYPES[e.kind].name+' · 回复 30','#7cfc9a');
     beep(990,.25,'triangle',.06);
   }
 }
@@ -53,6 +60,7 @@ function killEnemy(e){
 function settleCredit(){
   if(G.creditAdded)return;G.creditAdded=true;
   G.creditGain=Math.floor(G.kills/8+G.time/15);
+  G.creditGain+=(G.eventBonusCredit8||0);
   meta.credit+=G.creditGain;saveMeta();
   coins+=G.coins;saveCoins();updateCoinMenu();
   stats.kills+=G.kills;stats.credits+=G.creditGain;stats.runs++;
@@ -63,7 +71,8 @@ function settleCredit(){
 function endGame(win,title){
   if(G.state==='ending'||G.state==='win'||G.state==='over')return;
   // 先播放胜利 / 倒地动画，再弹结算面板
-  clearShots();
+  clearShots();if(G.boss)G.boss.wind=null;
+  clearAction8();
   G.state='ending';G.endT=win?1.7:1.4;G.endWin=win;G.endTitle=title;
   if(win){G.winT=1;fireConfetti(true);beep(660,.4,'triangle',.06);}
   else{G.player.hp=0;G.shake=10;beep(160,.4,'sawtooth',.06);}
@@ -73,7 +82,7 @@ function endGame(win,title){
 function tickFxOnly(dt){
   var i,f,q,t;
   for(i=G.fx.length-1;i>=0;i--){f=G.fx[i];f.life-=dt;if(f.life<=0)G.fx.splice(i,1);}
-  for(i=G.parts.length-1;i>=0;i--){q=G.parts[i];q.life-=dt;q.x+=(q.vx||0)*dt;q.y+=(q.vy||0)*dt;if(q.life<=0)G.parts.splice(i,1);}
+  for(i=G.parts.length-1;i>=0;i--){q=G.parts[i];q.life-=dt;q.x+=(q.vx||0)*dt;q.y+=(q.vy||0)*dt;if(q.life<=0)retireFx8(G.parts,i);}
   for(i=G.texts.length-1;i>=0;i--){t=G.texts[i];t.life-=dt;t.y-=14*dt;if(t.life<=0)G.texts.splice(i,1);}
   if(G.shake>0)G.shake=Math.max(0,G.shake-dt*22);
   if(G.banner){G.banner.life-=dt;if(G.banner.life<=0)G.banner=null;}
@@ -83,6 +92,7 @@ function finishGame(win,title){  settleCredit();
   blessPick=null;blessDraft=null;saveBlessPick();
   G.state=win?'win':'over';
   if(win&&!G.winCounted){G.winCounted=true;stats.wins++;saveStats();updateLifeStats();}
+  rewardsCampus8(win);semesterReward8(win);campusResult8();
   var sec=win&&!G.endless?180:Math.floor(G.time);
   if(sec>best){best=sec;try{localStorage.setItem('zaoba_best',String(best));}catch(e){}}
   addRank({t:sec,lv:G.level,kills:G.kills,char:charId,date:todayStr(),daily:!!G.daily});
@@ -112,5 +122,6 @@ function finishGame(win,title){  settleCredit();
   $('endlessBtn').classList.toggle('hidden',!win);
   $('over').classList.remove('hidden');$('hud').classList.add('hidden');
   G.share={sec:sec,kills:G.kills,lv:G.level,grade:grade,map:curMap().name,char:((CHARS.filter(function(c){return c.id===charId;})[0]||{}).name||'卷王'),coins:G.coins,credit:G.creditGain,best:best,win:!!win};
+  writeReport8();
   beep(win?660:160,.4,win?'triangle':'sawtooth',.06);
 }

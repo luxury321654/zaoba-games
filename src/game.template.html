@@ -18,9 +18,10 @@
 <link rel="icon" type="image/png" href="data:image/png;base64,{{asset:../icon.png}}">
 <link rel="apple-touch-icon" href="data:image/png;base64,{{asset:../icon.png}}">
 <script>if(location.protocol==='https:'||location.protocol==='http:'){var link=document.createElement('link');link.rel='manifest';link.href='./zaoba-manifest.webmanifest';document.head.appendChild(link);}</script>
-<title>早八割草 · EARLY CLASS v7.0</title>
+<title>早八割草 · EARLY CLASS v8.0</title>
 <style>{{part:css/01-base.css}}</style>
-<style id="bell-rush">{{part:css/02-game-ui.css}}</style>
+<style id="bell-rush">{{part:css/02-game-ui.css}}{{part:css/04-actions8.css}}{{part:css/03-campus.css}}</style>
+<style>{{part:css/05-results8.css}}</style>
 </head>
 <body>
   <div class="side-rail" id="railLeft"></div>
@@ -29,13 +30,21 @@
     <canvas id="game" width="480" height="270"></canvas>
 
     <div id="hud" class="hidden">
+      <div id="eventToast8"><small>校园事件</small><div><b id="eventName8"></b><span id="eventTimer8"></span></div><span id="eventDesc8"></span></div>
+      <div id="actionsDock8" aria-label="战斗动作">
+        <button id="actionDash8" type="button" aria-label="冲刺 Shift 或 Q"><kbd>Q</kbd><span data-pix="speed"></span><strong id="dashLabel8">冲刺</strong></button>
+        <button id="actionUlt8" type="button" aria-label="大招 E"><kbd>E</kbd><span id="ultIcon8" data-pix="nova"></span><strong id="ultLabel8">15%</strong><i id="ultBar8"></i></button>
+        <button id="actionAuto8" type="button" aria-pressed="false" title="R 切换大招释放方式">大招：手动</button>
+      </div>
       <div id="xpwrap"><div id="xpbar"></div></div>
       <div class="hudrow">
-        <div class="hudbox" id="hpbox"><span>HP</span><div class="bar"><i id="hpbar"></i></div></div>
+        <div class="hudbox" id="hpbox"><canvas id="headPic8" width="36" height="36" aria-hidden="true"></canvas><div class="vital8"><div><b>Lv.<i id="lv">1</i></b><span id="ward8"></span></div><div class="bar"><i id="hpbar"></i></div></div></div>
         <div id="centerTop"><div id="timer">03:00</div><div id="wave">第 1 波</div></div>
-        <div class="hudbox" id="lvbox"><span>LV</span><b id="lv">1</b><span id="kills">击杀0</span><span id="coinHud" style="color:#ffd84d"><i class="coin-ico"></i>0</span></div>
+        <div class="hudbox" id="lvbox"><span id="kills">击杀0</span><span id="coinHud" style="color:#ffd84d"><i class="coin-ico"></i>0</span></div>
       </div>
-      <div id="bosswrap" class="hidden"><span id="bossName">期末周 · Boss</span><div class="bar"><i id="bossbar"></i></div></div>
+      <div id="bosswrap" class="hidden"><span id="bossSeal8">考</span><div class="bossRead8"><span id="bossName">期末周 · Boss</span><div class="bar"><i id="bossbar"></i><i id="bossSegments8"></i></div></div></div>
+    <div id="bossToast8" class="threat8" role="status"><small id="bossKicker8"></small><b id="bossTitle8"></b></div>
+    <div id="combo8" aria-live="off"></div><div id="combatBuild8"></div>
       <div id="weaponBar"></div>
       <div id="hint">拖动走位 · 自动攻击 · 捡绿晶升级</div>
       <canvas id="minimap" width="120" height="84"></canvas>
@@ -43,6 +52,10 @@
     </div>
 
     <div id="joy"><div id="joyKnob"></div></div>
+    <div id="campusChoice8" class="hidden" role="dialog" aria-modal="true" aria-labelledby="campusChoiceTitle8">
+      <article><header><b>校园事件</b><small>选择时战斗暂停</small></header><h2 id="campusChoiceTitle8"></h2>
+      <p id="campusChoiceDesc8"></p><div id="campusChoiceList8"></div></article>
+    </div>
 
     <div id="menu" class="overlay">
       <div id="titleView" class="menu-view">
@@ -50,31 +63,49 @@
     <img id="keyArt" alt="" src="data:image/webp;base64,{{asset:media/campus.webp}}" decoding="sync" fetchpriority="high">
     <div class="ec-embers"></div>
   </div>
-  <header class="ec-top">
-    <div class="ec-money"><span data-pix="coin"></span><b id="coinMenu">0</b></div>
-    <div class="ec-tools">
-      <button id="openHelp" type="button" aria-label="玩法说明"><span id="helpIco"></span></button>
-      <button id="soundBtn" type="button" aria-label="切换音效"><span id="soundIco"></span></button>
-    </div>
+  <header class="passport8">
+    <button type="button" id="toCharBtn" aria-label="选择角色"><canvas id="ecActor" width="64" height="64" aria-hidden="true"></canvas><span><b id="heroName">卷王</b><small id="passLv8">培养 Lv.1</small></span></button>
+    <div class="balance8" aria-label="金币与学分"><span data-pix="coin"></span><b id="coinMenu">0</b><span data-pix="credit"></span><b id="homeCredit8">0</b></div>
+    <button type="button" id="topSet8" aria-label="设置和更多"><span class="ec-four" aria-hidden="true"></span></button>
   </header>
   <main class="ec-launch">
-    <div class="ec-mark"><h1 aria-label="早八割草"><span>早八</span><span>割草</span></h1><div class="ec-ribbon">EARLY CLASS</div></div>
+    <div class="ec-mark"><h1 aria-label="早八割草"><span>早八</span><span>割草</span></h1><div class="ec-ribbon">AFTER HOURS</div></div>
+    <div class="floor-tag8"><i></i><b>校园异变</b><em>08 / REMASTERED</em></div>
     <div class="ec-console">
-      <div class="ec-select">
-        <button type="button" id="toCharBtn" aria-label="选择角色"><canvas id="ecActor" width="40" height="44"></canvas><span><small>出战角色</small><b id="heroName">卷王</b></span><i></i></button>
-        <button type="button" id="ecMap" aria-label="选择地图和课程"><span data-pix="map_teach" id="ecMapPix"></span><span><small id="ecCourse">高等数学</small><b id="ecStage">第一教学楼</b></span><i></i></button>
-      </div>
-      <button type="button" id="bonusOpen"><b>本局加成</b><span id="bonusCourse"></span><span id="bonusBless"></span></button>
-      <button type="button" id="quickStart" class="ec-run"><span class="ec-speed" aria-hidden="true"></span><strong>开始上课</strong><em>03:00</em></button>
-      <nav class="ec-nav" aria-label="校园功能">
-        <button id="openSkills" type="button"><span data-pix="pen"></span>技能库</button>
-        <button id="ecTasks" type="button"><span data-pix="quest"></span>每日</button>
-        <button id="openSkin" type="button"><span data-pix="skin"></span>装扮</button>
-        <button id="ecMore" type="button"><span class="ec-four" aria-hidden="true"></span>更多</button>
-      </nav>
+     <div class="tiles8">
+      <button id="campTrain8" class="tile8" type="button"><span data-pix="up"></span><span><b>角色培养</b><small id="metaRole8">卷王 Lv.1</small></span><i></i></button>
+      <button id="campTalent8" class="tile8" type="button"><span data-pix="credit"></span><span><b>永久天赋</b><small id="metaTalent8">0 学分</small></span><i></i></button>
+      <button id="campGear8" class="tile8" type="button"><span data-pix="bag"></span><span><b>装备强化</b><small id="metaGear8">未装备</small></span><i></i></button>
+      <button id="ecMap" class="tile8" type="button" aria-label="选择地图和课程"><span data-pix="map_teach" id="ecMapPix"></span><span><b id="ecStage">第一教学楼</b><small id="metaMap8">普通 · 第 1 章</small></span><span id="ecCourse" class="sr8"></span><i></i></button>
+     </div>
+     <button type="button" id="bonusOpen" class="bonus-port8"><span data-pix="dice"></span><b>本局加成</b><span id="bonusCourse"></span><span id="bonusBless"></span><i>›</i></button>
+     <button type="button" id="quickStart" class="ec-run"><span class="ec-speed" aria-hidden="true"></span><strong>开始上课</strong><em>03:00</em></button>
+     <nav class="ec-nav" aria-label="校园功能">
+      <button id="openSkills" type="button"><span data-pix="pen"></span><b>技能</b><small id="metaSkills8">3/24</small></button>
+      <button id="shop8" type="button"><span data-pix="chest"></span><b>商店</b><small id="metaShop8">查看</small></button>
+      <button id="ecTasks" type="button"><span data-pix="quest"></span><b>任务</b><small id="metaDaily8">0 可领</small></button>
+      <button id="ach8" type="button"><span data-pix="trophy"></span><b>成就</b><small id="metaAch8">0 可领</small></button>
+      <button id="ecMore" type="button"><span class="ec-four" aria-hidden="true"></span><b>更多</b><small>设置 / 存档</small></button>
+     </nav>
     </div>
   </main>
   <span id="soundSummary" class="hidden"></span><span id="skillSummary" class="hidden"></span><span id="skinSummary" class="hidden"></span>
+</div>
+<div id="growth8" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="growthTitle8">
+ <div class="growthShell8">
+   <header class="grownHeader8"><button type="button" id="growthBack8" aria-label="返回首页">←</button><div><span id="growthKicker8"></span><h2 id="growthTitle8"></h2></div><div id="growthWallet8"></div></header>
+   <div id="growthBody8"></div>
+ </div>
+</div>
+<div id="semester8" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="semesterTitle8">
+      <h2 id="semesterTitle8"></h2><div id="semesterBody8"></div><button class="btn ghost" id="semesterBack8" type="button">返回任务</button>
+    </div><div id="registrarArchive8" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="archiveTitle8">
+ <div class="archiveCard8">
+  <header><h2 id="archiveTitle8">毕业收藏册</h2><span>REGISTRAR / TROPHIES</span></header>
+  <div class="archiveInfo8"><b id="archiveCount8"></b><span>完成各类对局，给称号盖章。</span></div>
+  <div id="archiveTitles8"></div>
+  <button type="button" id="archiveBack8">返回首页</button>
+ </div>
 </div>
 <div id="bonusPanel" class="overlay hidden" role="dialog" aria-label="本局加成">
  <section id="bonusBox">
@@ -93,6 +124,8 @@
         <button id="openQuests"><i data-pix="quest"></i><b>每日任务</b><small id="questSummary"></small></button>
         <button id="openDaily"><i data-pix="calendar"></i><b>每日挑战</b><small id="dailySummary"></small></button>
         <button id="checkinBtn"><i data-pix="gift"></i><b>每日签到</b><small id="checkinSummary"></small></button>
+        <button id="weekExam8" type="button"><i data-pix="credit"></i><b>本周考试</b><small id="weekSummary8">加载中</small></button>
+        <button id="freshman8" type="button"><i data-pix="calendar"></i><b>七日入学</b><small id="freshSummary8">0 / 7</small></button>
         <button id="openChest"><i data-pix="chest"></i><b>幸运宝箱</b><small id="chestSummary"></small></button>
       </div>
     </section>
@@ -105,10 +138,16 @@
         <button id="openAch"><i data-pix="trophy"></i><b>成就殿堂</b><small id="achSummary"></small></button>
         <button id="openRank"><i data-pix="rank"></i><b>本机排行</b><small id="rankSummary"></small></button>
         <button id="openStats"><i data-pix="stats"></i><b>战绩统计</b><small id="statsSummary"></small></button>
+        <button id="openSkin" type="button"><i data-pix="skin"></i><b>装扮衣柜</b><small>更换角色装扮</small></button>
+        <button id="openHelp" type="button"><i id="helpIco"></i><b>操作说明</b><small>移动、升级、射程</small></button>
+        <button id="soundBtn" type="button"><i id="soundIco"></i><b>切换音效</b><small id="homeSound8">音效开启</small></button>
+        <button id="styleBook8" type="button"><i data-pix="codex"></i><b>构筑指南</b><small>8 条联动路线</small></button>
+        <button id="gfx8" type="button"><i data-pix="stats"></i><b>性能模式</b><small id="gfxMode8">自动适配</small></button>
+        <button id="archiveOpen8" type="button"><i data-pix="trophy"></i><b>毕业收藏册</b><small>本局称号印记</small></button>
         <button id="openChronicle"><i data-pix="nova"></i><b>校园档案</b><small id="chronicleSummary"></small></button>
         <button id="openSave"><i id="saveIco"></i><b>存档管理</b><small>导入 / 导出</small></button>
       </div>
-      <div class="ec-last"><span>最佳 <b id="bestMenu">0</b> 秒</span><span>v7.1.0</span><a href="./waimai-runner.html" id="hallLink">外卖侠 ›</a></div>
+      <div class="ec-last"><span>最佳 <b id="bestMenu">0</b> 秒</span><span>v8.0.0</span><a href="./waimai-runner.html" id="hallLink">外卖侠 ›</a></div>
     </section>
   </div>
 </div>
@@ -132,7 +171,7 @@
           <div><b>专属武器</b><span id="charWeapon">知识笔</span></div>
           <div><b>被动</b><span id="charPassive">伤害 +10%</span></div>
         </div>
-        <div class="cv-roster" id="charRow"></div>
+        <div class="cv-roster" id="charRow"></div><button class="btn ghost" id="charTrain8" type="button">培养当前角色</button>
         <div class="cv-foot"><button class="btn ghost" id="toMapBtn" type="button">地图 / 课程</button><button type="button" class="btn" id="ecCharPlay">开始上课</button></div>
       </div>
 
@@ -313,26 +352,32 @@
     </div>
 
     <div id="over" class="overlay hidden">
-      <div class="res-panel">
-        <div class="res-head">
-          <div class="res-rank" id="overRank">S</div>
-          <div class="res-tt"><b id="overTitle">撑到下课铃！</b><span id="overSub">第一教学楼 · 卷王</span></div>
+      <div class="res-panel registrar8">
+        <header class="regHead8"><div><h2>早八大学教务处</h2><span>OFFICE OF THE REGISTRAR</span></div><span class="regId8" id="reportSerial8"></span></header>
+        <div class="regLabel8"><b>本学期成绩报告</b><span id="reportOutcome8"></span></div>
+        <div class="student8">
+          <canvas id="reportAvatar8" width="64" height="64" aria-hidden="true"></canvas>
+          <div class="subject8"><strong id="overTitle"></strong><small id="overSub"></small></div>
+          <div class="stamp8"><b id="overRank">S</b><span>GPA <i id="gpa8"></i></span></div>
         </div>
-        <div class="res-grid" id="overStats"></div>
-        <div class="res-best">历史最佳 <b id="bestOver">0</b> 秒</div>
-        <button class="share-btn" id="shareCardBtn" type="button">保存战绩卡</button>
-        <div class="res-actions">
-          <button class="btn big" id="restartBtn2" type="button">再来一局</button>
-          <button class="btn green hidden" id="endlessBtn" type="button">继续无尽模式</button>
+        <div id="overStats" aria-label="本局数据"></div>
+        <div class="regHonor8"><small>本局授予称号</small><b id="reportHonor8"></b></div>
+        <div class="regFoot8"><div id="campusResult8"></div><span>最佳纪录 <b id="bestOver">0</b> 秒</span></div>
+        <div class="report-actions8">
+          <button class="btn" id="shareCardBtn" type="button">保存成绩单</button>
+          <button class="btn" id="restartBtn2" type="button">再来一局</button>
+          <button class="btn green hidden" id="endlessBtn" type="button">继续无尽</button>
           <button class="btn ghost" id="lobbyBtn" type="button">返回首页</button>
         </div>
       </div>
     </div>
 
   </div>
-  <p class="foot">EARLY CLASS · 校园生存幻想 · 数据仅保存在本机 · v7.1.0 · <a href="waimai-runner.html">外卖侠</a></p>
+  <p class="foot">EARLY CLASS · 校园生存幻想 · 数据仅保存在本机 · v8.0.0 · <a href="waimai-runner.html">外卖侠</a></p>
 
 <script>{{part:vendor/canvas-confetti.min.js}}</script>
-<script>{{part:js/01-engine.js}}{{part:js/02-cast.js}}{{part:js/03-enemies.js}}{{part:js/bonus.js}}{{part:js/04-home.js}}{{part:js/05-progression.js}}{{part:js/06-abilities.js}}{{part:js/07-world.js}}{{part:js/08-draft.js}}{{part:js/09-rewards.js}}{{part:js/10-share.js}}{{part:js/flight.js}}{{part:js/11-combat.js}}{{part:js/12-map-rendering.js}}{{part:js/13-hud-and-input.js}}</script>
+<script>{{part:js/01-engine.js}}{{part:art/pixels.js}}{{part:art/students.js}}{{part:art/anomalies.js}}{{part:js/03-enemies.js}}{{part:js/bonus.js}}{{part:js/04-home.js}}{{part:js/evolution8.js}}{{part:js/08-campus-life.js}}{{part:js/05-progression.js}}{{part:js/06-abilities.js}}{{part:js/07-world.js}}{{part:js/08-styles.js}}{{part:js/08-draft.js}}{{part:js/09-rewards.js}}{{part:js/10-results8.js}}{{part:js/flight.js}}{{part:js/11-combat.js}}{{part:js/12-map-rendering.js}}{{part:js/performance8.js}}{{part:art/furniture.js}}{{part:art/campus.js}}{{part:art/effects.js}}{{part:js/11-bosses.js}}{{part:js/semester8.js}}{{part:js/08-interface.js}}{{part:js/event-actions8.js}}{{part:js/campus-events8.js}}{{part:js/13-hud-and-input.js}}</script>
 </body>
 </html>
+
+<!-- /* EVO8_WIRED */ -->

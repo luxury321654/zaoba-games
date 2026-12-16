@@ -1,11 +1,12 @@
 function updateHUD(){
+  syncActionHud8();
   if(!G)return;var p=G.player;
   $('hpbar').style.width=Math.max(0,p.hp/p.maxHp*100)+'%';
   $('xpbar').style.width=Math.min(100,G.xp/G.xpNext*100)+'%';
   $('timer').textContent=G.endless?'∞ '+fmtTime(G.time):fmtTime(Math.ceil(180-G.time));
-  $('wave').textContent='第 '+G.wave+' 波';
-  $('lv').textContent=G.level;$('kills').textContent='击杀'+G.kills+(G.combo>=3?' · 连杀x'+G.combo:'');
-  var ch=$('coinHud');if(ch)ch.innerHTML='<i class="coin-ico"></i>'+G.coins;
+  label8('wave','第 '+G.wave+' 波');miniHud8();
+  $('lv').textContent=G.level;label8('kills','击杀 '+G.kills);
+  var ch=$('coinHud');if(ch&&ch.dataset.n!==String(G.coins)){ch.dataset.n=G.coins;ch.innerHTML='<i class="coin-ico"></i>'+G.coins;}
   if(G.boss&&G.boss.hp>0){
     $('bosswrap').classList.remove('hidden');
     $('bossbar').style.width=Math.max(0,G.boss.hp/G.boss.maxHp*100)+'%';
@@ -30,6 +31,7 @@ function startGame(){
   lobbyBgStop();
   if(G.course)banner(G.course.name+'  /  坚持 03:00','#ffdc41');
   if(G.daily)banner('每日挑战 · '+G.daily.name,'#ffd84d');
+  if(G.weekly)banner('周考 · '+G.weekly.name,'#ffd84d');pendingWeekly8=false;
   pendingDaily=false;
   $('menu').classList.add('hidden');$('over').classList.add('hidden');
   $('pauseMenu').classList.add('hidden');$('levelup').classList.add('hidden');
@@ -49,9 +51,9 @@ function renderPause(){
   G.weapons.forEach(function(w){
     var evo=w.evolved&&EVO[w.id],def=WEAPONS[w.id],shotStats=weaponStats(w);
     var row=document.createElement('div');row.className='ps-chip'+(evo?' evo':'');
-    row.innerHTML='<span class="ico">'+ecPic(evo?'evo_'+w.id:w.id==='gold'?'coin':w.id)+'</span>'+
-      '<span>'+(evo?EVO[w.id].name:def.name)+'</span>'+
-      '<span class="lv">Lv.'+w.lv+(evo?' · 超武':'')+(shotStats.range?' · '+(w.id==='ruler'?'折返'+shotStats.turn+' / 总程':'射程')+shotStats.range:'')+'</span>';
+    row.innerHTML='<span class="ico">'+ecPic(evoIcon8(w))+'</span>'+
+      '<span>'+evoTitle8(w)+'</span>'+
+      '<span class="lv">Lv.'+w.lv+(w.awakened?' · 觉醒':evo?' · 超武':'')+(shotStats.range?' · '+(w.id==='ruler'?'折返'+shotStats.turn+' / 总程':'射程')+shotStats.range:'')+'</span>';
     box.appendChild(row);
   });
   var pg=document.createElement('div');pg.className='ps-group';pg.textContent='被动天赋';box.appendChild(pg);
@@ -71,7 +73,7 @@ function togglePause(){joyEnd();keys.clear();
 }
 $('startBtn').addEventListener('click',function(e){e.currentTarget.blur();startGame();});
 $('rerollBless').addEventListener('click',function(e){e.currentTarget.blur();rollBlessings();});
-var SUB_PANELS=['bonusPanel','ecSheet','savePanel','blessPickPanel','skinPanel','codexPanel','helpPanel','skillPanel','talent','questPanel','achPanel','chestPanel','rankPanel','lorePanel'];
+var SUB_PANELS=['registrarArchive8','growth8','semester8','bonusPanel','ecSheet','savePanel','blessPickPanel','skinPanel','codexPanel','helpPanel','skillPanel','talent','questPanel','achPanel','chestPanel','rankPanel','lorePanel'];
 function closePanels(){if(typeof CHARS!=='undefined'&&CHARS&&typeof MAPS!=='undefined'&&MAPS)ecSync();SUB_PANELS.forEach(function(id){var el=$(id);if(el)el.classList.add('hidden');});}
 function openPanel(id){
   closePanels();
@@ -87,8 +89,9 @@ function openPanel(id){
   $(id).classList.remove('hidden');$(id).scrollTop=0;
 }
 function openCharView(){
-  $('ecCharPlay').textContent=pendingDaily?'开始挑战':'开始上课';
-  $('dailyRules').hidden=!pendingDaily;
+  $('ecCharPlay').textContent=pendingWeekly8?'开始周考':pendingDaily?'开始挑战':'开始上课';
+  $('dailyRules').hidden=!pendingDaily&&!pendingWeekly8;
+  if(pendingWeekly8)$('dailyRules').textContent=weeklySpec8().name+' · '+weeklySpec8().detail;
   if(pendingDaily)$('dailyRules').textContent=dailyMod().name+' · '+dailyMod().desc+' / 首通 +300 金币、30 学分';
   closePanels();
   $('titleView').classList.add('hidden');
@@ -111,6 +114,7 @@ function openMapView(){
   renderCourseDeck();
 }
 function openTitleView(){
+  pendingWeekly8=false;
   pendingDaily=false;
   closePanels();
   charIdleStop();
@@ -257,6 +261,7 @@ $('endlessBtn').addEventListener('click',function(e){e.currentTarget.blur();cont
 
 window.addEventListener('keydown',function(e){
   var k=e.key.toLowerCase();
+  if(actionKey8(e,k)){e.preventDefault();return;}
   if($('shareWrap'))return;
   if(G&&G.state==='levelup'){
     if(k==='tab'){
@@ -319,25 +324,26 @@ cv.addEventListener('pointerup',function(e){if(e.pointerType==='touch')return;jo
 cv.addEventListener('pointercancel',function(e){if(e.pointerType==='touch')return;joyEnd(e.pointerId);});
 // 原生触摸兜底：阻止页面滚动/下拉刷新，保证摇杆连续
 cv.addEventListener('touchstart',function(e){
-  if(e.touches&&e.touches.length){var t=e.touches[0];joyStart(t.clientX,t.clientY,'t'+t.identifier);}
+  if(!joy&&e.changedTouches&&e.changedTouches.length){var t=e.changedTouches[0];joyStart(t.clientX,t.clientY,'t'+t.identifier);}
 },{passive:false});
 cv.addEventListener('touchmove',function(e){
   if(!joy)return;
   e.preventDefault();
-  var t=e.touches&&e.touches[0];if(t)joyMove(t.clientX,t.clientY);
+  var t=Array.from(e.touches||[]).find(function(x){return 't'+x.identifier===joy.id;});if(t)joyMove(t.clientX,t.clientY);
 },{passive:false});
-function touchEnd(e){if(!joy)return;if(!e.touches||e.touches.length===0)joyEnd();}
+function touchEnd(e){if(!joy)return;if(!Array.from(e.touches||[]).some(function(x){return 't'+x.identifier===joy.id;}))joyEnd();}
 cv.addEventListener('touchend',touchEnd);
 cv.addEventListener('touchcancel',touchEnd);
 cv.addEventListener('contextmenu',function(e){e.preventDefault();});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&G&&G.state==='playing')togglePause();});
 
-ecInit();newGame();G.state='menu';renderTalents();updateCoinMenu();renderCourseDeck();renderChronicle();
+ecInit();setupActionControls8();newGame();G.state='menu';renderTalents();updateCoinMenu();renderCourseDeck();renderChronicle();
 drawLogoMark();paintLobbyIcons();renderSoundBtn();renderCharStrip();updateLobbyProgress();animateHeroShow();questResetIfNew();updateQuestSummary();updateAchSummary();updateChestSummary();lobbyBgStart();
 updateDailySummary();updateRankSummary();
 checkAchievements(true);
 var last=performance.now();
 function frame(now){
+  observeFrame8(now);
   var dt=Math.min(.033,(now-last)/1000);last=now;
   if(G.state==='playing'){
     try{
@@ -358,7 +364,12 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 /* 调试 / 素材导出接口：供美术验收、截图与后续素材替换使用 */
-window.__EC={version:'7.1.0',COURSES:COURSES,courseId:function(){return courseId;},PAL:PAL,CHARS:CHARS,SKINS:SKINS,TYPES:TYPES,MAPS:MAPS,WEAPONS:WEAPONS,PASSIVES:PASSIVES,
+$('archiveOpen8').addEventListener('click',function(){openArchive8();});
+$('archiveBack8').addEventListener('click',function(){closePanels();$('ecMore').focus({preventScroll:true});});
+window.__EC={mapCanvas:mapCanvas,advanceShot:advanceShot,advanceEnemyShots:advanceEnemyShots,exportProp:prop8,campus:()=>prof8,builds:BUILDS8,frames:HERO_CADENCE,planBoss:planExam8,version:'8.0.0',COURSES:COURSES,courseId:function(){return courseId;},PAL:PAL,CHARS:CHARS,SKINS:SKINS,TYPES:TYPES,MAPS:MAPS,WEAPONS:WEAPONS,PASSIVES:PASSIVES,
   heroSprite:heroSprite,monSprite:monSprite,drawHero:drawHero,drawMon:drawMon,iconURL:iconURL,iconCanvas:iconCanvas,ICONS:ICONS,
   state:function(){return G;},spawn:spawnEnemy,gainXp:gainXp,openLevelUp:openLevelUp,hurtPlayer:hurtPlayer,meta:function(){return _mapMeta;}};
+window.__EC.actionTest8={dash:dashAction8,ultimate:ultimateAction8,registry:CAMPUS_EVENTS_V8.map(function(e){return e.id;}),trigger:function(id){return launchCampusEvent8(CAMPUS_EVENTS_V8.find(function(i){return i.id===id;}));}};
 })();
+
+/* EVO8_WIRED */

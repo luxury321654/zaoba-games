@@ -16,9 +16,9 @@ var TYPES={
  e_librarian:{name:'图书管理员',hp:210,speed:22,dmg:15,xp:18,r:11,color:'#9fd8ff',dark:'#3a6b8f',shape:'elite',eliteKind:true,skill:'bookrain',ranged:true},
  e_cook:{name:'食堂大妈',hp:260,speed:26,dmg:16,xp:19,r:12,color:'#ffd9b3',dark:'#b03030',shape:'elite',eliteKind:true,skill:'charge'},
  e_coach:{name:'体育老师',hp:230,speed:44,dmg:17,xp:20,r:11,color:'#ff6b6b',dark:'#8f1d33',shape:'elite',eliteKind:true,skill:'whistle'},
- boss:{name:'期末周·主考官',hp:1900,speed:24,dmg:19,xp:80,r:20,color:'#ff4d6d',dark:'#8f1d33',shape:'boss',boss:true},
- boss2:{name:'静默管理员',hp:2300,speed:20,dmg:21,xp:95,r:21,color:'#7ad1ff',dark:'#2a5c8f',shape:'boss',boss:true},
- boss3:{name:'暴走厨师长',hp:2600,speed:28,dmg:23,xp:110,r:22,color:'#ffb347',dark:'#8f5a1d',shape:'boss',boss:true}
+ boss:{name:'期末周 · 监考主宰',hp:1900,speed:24,dmg:19,xp:80,r:20,color:'#ff4d6d',dark:'#8f1d33',shape:'boss',boss:true},
+ boss2:{name:'禁书管理员',hp:2300,speed:20,dmg:21,xp:95,r:21,color:'#7ad1ff',dark:'#2a5c8f',shape:'boss',boss:true},
+ boss3:{name:'终极打饭阿姨',hp:2600,speed:28,dmg:23,xp:110,r:22,color:'#ffb347',dark:'#8f5a1d',shape:'boss',boss:true}
 };
 /* ============ 地图（世界观的校园异变区域） ============ */
 var MAPS=[
@@ -166,12 +166,15 @@ function openingStats(){
   }
   G.course=courseId==='none'?null:{id:currentCourse().id,name:currentCourse().name};
   currentCourse().apply(G);
+  applyCampus8(G,c.id);
+  weekOpening8(G);
   G.startWeapon=c.start;
   return G;
 }
 function newGame(){
   G=openingStats();
-  addWeapon(G.startWeapon,true);
+  initAction8(G);
+  addWeapon(G.startWeapon,true);syncBuilds8(false);
   if(meta.startLv){
     meta.startLv=clamp(Math.floor(meta.startLv),0,100);
     for(var sl=0;sl<meta.startLv;sl++){G.level++;G.xpNext=xpNeed(G.level);}
@@ -191,39 +194,18 @@ function renderWeapons(){
   var bar=$('weaponBar');bar.innerHTML='';
   G.weapons.forEach(function(w){
     var def=WEAPONS[w.id],d=document.createElement('div');
-    d.className='wicon'+(w.evolved?' evo':'');
+    d.className='wicon'+(w.awakened?' evo awake8':w.evolved?' evo':'');
     var pips='';var pipN=8,filled=Math.round(Math.min(1,w.lv/def.max)*pipN);
     for(var i=0;i<pipN;i++)pips+='<i class="'+(i<filled?'on':'')+'"></i>';
     var ico=w.evolved?EVO[w.id].ico:def.ico;
-    var nm=w.evolved?EVO[w.id].name:def.name;
-    d.innerHTML=ecPic(w.evolved?'evo_'+w.id:w.id==='gold'?'coin':w.id)+'<span class="pip">'+pips+'</span>'+(w.evolved?'':'<span class="lvnum">'+w.lv+'</span>');
-    d.title=nm+' Lv.'+w.lv+(w.evolved?'（超武）':'');
+    var nm=evoTitle8(w);
+    d.innerHTML=ecPic(evoIcon8(w))+'<span class="pip">'+pips+'</span>'+(w.evolved?'':'<span class="lvnum">'+w.lv+'</span>');
+    d.title=nm+' Lv.'+w.lv+(w.awakened?'（觉醒）':w.evolved?'（超武）':'');
     bar.appendChild(d);
   });
 }
 
 /* ============ 校园随机事件（真实影响战斗） ============ */
-var CAMPUS_EVENTS=[
- {id:'bell',name:'早八铃声',txt:'铃声响起，走廊里的闹钟集体苏醒',color:'#ffd84d',
-  run:function(){var n=6+Math.min(10,Math.floor(G.wave*1.6));for(var i=0;i<n;i++)spawnEnemy('alarm');G.shake=Math.max(G.shake,4);beep(880,.3,'square',.05);}},
- {id:'exam',name:'突发考试',txt:'监考老师提前入场，精英插队',color:'#ff6b7a',
-  run:function(){var pool=(G.map&&G.map.elites)||['e_monitor'];spawnEnemy(pool[Math.floor(Math.random()*pool.length)]);beep(300,.35,'sawtooth',.06);G.shake=Math.max(G.shake,5);}},
- {id:'coffee',name:'食堂免费咖啡',txt:'一杯下肚，手不抖了：回血 25，拾取范围扩大',color:'#7cfc9a',
-  run:function(){var p=G.player;p.hp=Math.min(p.maxHp,p.hp+25);G.buffT=12;G.magnetBoost=1.7;spark(p.x,p.y,'#7cfc9a',16,90);beep(1040,.2,'triangle',.05);}},
- {id:'blackout',name:'校园停电',txt:'灯全灭了，但地上的金币在发光',color:'#9fd8ff',
-  run:function(){G.darkT=10;G.coinBoost=2;beep(180,.4,'sine',.05);}}
-];
-function maybeCampusEvent(dt){
-  if(G.time<20)return;
-  G.evT=(G.evT===undefined?18+Math.random()*10:G.evT)-dt;
-  if(G.evT>0)return;
-  G.evT=20+Math.random()*12;
-  var ev=CAMPUS_EVENTS[Math.floor(Math.random()*CAMPUS_EVENTS.length)];
-  eventBanner(ev.name,ev.txt,ev.color);
-  G.lastEvent=ev.id;
-  ev.run();
-  if(stats){stats.events=(stats.events||0)+1;}
-}
 function spawnEnemy(kind,elite,entry){
   var p=G.player,a=entry?entry.a:Math.random()*Math.PI*2,d=entry?entry.d:235+Math.random()*55;
   var x=clamp(p.x+Math.cos(a)*d,12,WORLD_W-12),y=clamp(p.y+Math.sin(a)*d,12,WORLD_H-12);
@@ -233,6 +215,7 @@ function spawnEnemy(kind,elite,entry){
     a+=0.9;x=clamp(p.x+Math.cos(a)*d,12,WORLD_W-12);y=clamp(p.y+Math.sin(a)*d,12,WORLD_H-12);
   }
   var t=TYPES[kind]||TYPES.alarm;
+  if(insideSolid(x,y)||guard>=8){var xy={x:x,y:y};resolveSolids(xy,9);x=clamp(xy.x,12,WORLD_W-12);y=clamp(xy.y,12,WORLD_H-12);}
   if(t.eliteKind)elite=true;
   var M=G.map||MAPS[0];
   // 血量曲线：前期保持爽快，中后期指数抬升，避免被高等级武器一路秒穿
@@ -248,7 +231,11 @@ function spawnEnemy(kind,elite,entry){
     armored:!!t.armored,dash:!!t.dash,suicide:!!t.suicide,ranged:!!t.ranged,boss:!!t.boss,
     bossPhase:0,dashCd:1.2+Math.random()*1.5,tele:null,invuln:0});
 }
-function addText(x,y,txt,color,size){G.texts.push({x:x,y:y,txt:txt,color:color||'#fff',size:size||8,life:.9,max:.9,vx:(Math.random()-.5)*16,pop:0});}
+function addText(x,y,txt,color,size){
+  if(!visible8(x-G.cam.x,y-G.cam.y,16))return;
+  if(G.texts.length>90&&size<10)return;
+  if(G.texts.length>=115)G.texts.splice(0,1);
+  G.texts.push({x:x,y:y,txt:txt,color:color||'#fff',size:size||8,life:.9,max:.9,vx:(Math.random()-.5)*16,pop:0});}
 function burst(x,y,color,n,spd){
   for(var i=0;i<(n||6);i++){var a=Math.random()*6.28,sp=(spd||55)*(0.4+Math.random());
     G.parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.35+Math.random()*.3,max:.65,color:color,size:1+Math.random()*2.2});}
@@ -336,3 +323,5 @@ function damageArea(x,y,radius,dmg,color){
 }
 
 /* ============ 升级 ============ */
+
+/* EVO8_WIRED */

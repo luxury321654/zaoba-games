@@ -1,5 +1,6 @@
 function xpNeed(lv){return Math.round(7+(lv-1)*4.5+lv*lv*1.15);}
 function gainXp(raw){
+  raw=actionXp8(raw);
   G.xp+=raw;
   var n=0;
   while(G.xp>=G.xpNext){
@@ -19,7 +20,7 @@ function buildChoices(){
     var def=WEAPONS[w.id];
     if(w.lv<def.max)ups.push({kind:'wup',id:w.id,lv:w.lv+1});
     else ups.push({kind:'wup',id:w.id,lv:w.lv+1,over:true});
-    if(w.lv>=5&&!w.evolved&&EVO_REQ[w.id]&&(G.pass[EVO_REQ[w.id]]||0)>=3)evos.push({kind:'evo',id:w.id});
+    if(evoReach8(w,G))evos.push({kind:w.evolved?'awake':'evo',id:w.id});
   });
   if(G.weapons.length<6){
     Object.keys(WEAPONS).forEach(function(id){
@@ -31,7 +32,7 @@ function buildChoices(){
   var picks=[];
   // Rotate acquisition, advancement and synergy opportunities. No copied cards.
   G.choicesMade=G.choicesMade||0;
-  var linked=pas.findIndex(function(k){return (G.pass[k.id]||0)<3&&G.weapons.some(function(w){return !w.evolved&&EVO_REQ[w.id]===k.id;});});
+  var linked=pas.findIndex(function(k){return G.weapons.some(function(w){return !w.awakened&&EVO_REQ[w.id]===k.id&&(G.pass[k.id]||0)<(w.evolved?5:3);});});
   if(evos.length){
     var first=evos.shift();picks.push(first);
     ups=ups.filter(function(up){return up.id!==first.id;});
@@ -95,44 +96,45 @@ function draftInfo(o){
     if(p.id==='armor')d.desc='受伤减免 +'+ecRound(Math.min(.06,.5-G.armor)*100)+'%，上限 50%';
     if(p.id==='exec')d.desc='生命低于 '+Math.round(100*Math.min(.34,(G.execPct||0)+.18))+'% 时处决（不含首领）';
     d.level=oldLv?'Lv.'+oldLv+' → '+newLv:'Lv.1';
-    var linked=G.weapons.find(function(x){return !x.evolved&&EVO_REQ[x.id]===p.id;});
+    var linked=G.weapons.find(function(x){return !x.awakened&&EVO_REQ[x.id]===p.id;});
     d.stats=linked?(newLv<=3?'联动 '+WEAPONS[linked.id].name+' · '+newLv+'/3':'整局生效 · 可叠加'):'整局生效 · 可叠加';
     d.stats=passiveDelta(p,G);
+    if(linked){var mark=linked.evolved?5:3;d.note='联动 '+evoTitle8(linked)+' · '+Math.min(mark,newLv)+' / '+mark;}
     if(p.id==='area'){
       var gun=G.weapons.find(function(x){return weaponStats(x).range;});
       if(gun)d.stats=(gun.id==='ruler'?'总程 ':'射程 ')+weaponStats(gun).range+'→'+weaponStats(gun,Object.assign({},G,{areaMul:G.areaMul*1.1})).range;
     }
     return d;
   }
-  var def=WEAPONS[o.id],ev=EVO[o.id],evolving=o.kind==='evo';
+
+  var def=WEAPONS[o.id], evolving=o.kind==='evo'||o.kind==='awake',
+      phase=o.kind==='awake'?2:o.kind==='evo'?1:evoPhase8(w),form=FORMS8[o.id];
   oldLv=w?w.lv:0;newLv=evolving?oldLv:oldLv+1;
-  var enhanced=!!(w&&w.evolved)||evolving;
-  d.key=enhanced?'evo_'+o.id:o.id;
+  var preview={id:o.id,lv:newLv,evolved:!!phase,awakened:phase===2};
+  d.key=evoIcon8(preview);
   if(!ICONS[d.key])d.key=o.id==='gold'?'coin':'pen';
-  d.title=enhanced?ev.name:def.name;
-  d.type=evolving?'超武进化':(o.over?'武器超限':(w?'武器升级':'新武器'));
+  d.title=evoTitle8(preview);
+  d.type=evolving?(phase===2?'最终觉醒':'超武进化'):(o.over?'武器超限':w?'武器升级':'新武器');
   d.color=evolving?'gold':o.over?'red':w?'sky':'mint';
-  d.quality=evolving?'传说':o.over?'超限':enhanced?'传说':(def.price?'进阶':'基础');
-  d.level=evolving?'Lv.'+oldLv+' 进化':oldLv?'Lv.'+oldLv+' → '+newLv:'Lv.1';
-  d.desc=evolving?def.name+'进化 · '+weaponHints[o.id]:weaponHints[o.id];
+  d.quality=phase===2?'觉醒':phase===1?'传说':o.over?'超限':def.price?'进阶':'基础';
+  d.level=evolving?'Lv.'+oldLv+(phase===2?' 觉醒':' 进化'):oldLv?'Lv.'+oldLv+' → '+newLv:'Lv.1';
+  d.desc=phase&&form?form.descs[phase-1]:weaponHints[o.id];
+  if(form&&phase<2)d.note=evoCondition8(preview,phase+1);
+  var style=evoLinkedBuild8(o.id);
+  if(style)d.note=(d.note?d.note+' · ':'')+style;
+  if(form&&evolving)d.desc+=' · 每 '+form.period[phase-1]+'s';
   now=w?weaponStats(w):null;
-  next=weaponStats({id:o.id,lv:newLv,evolved:enhanced});
-  var vals=['伤害 '+(now?prettyNum(now.dmg*G.dmgMul)+'→':'')+prettyNum(next.dmg*G.dmgMul)];
-  var met=[['range',o.id==='ruler'?'总程':'射程'],['count','数量'],['chains','跳跃'],['radius','半径'],['pierce','穿透'],['cd','间隔'],['duration','持续']];
-  for(var j=0;j<met.length;j++){
-    var key=met[j][0],lbl=met[j][1],v=next[key],t=now&&now[key];
-    if(!v||(now&&ecRound(v)===ecRound(t)))continue;
-    var time=key==='cd'||key==='duration';
-    vals.push(lbl+' '+(now?(time?ecRound(t||0):Math.round(t||0))+'→':'')+(time?ecRound(v)+'s':Math.round(v)));break;
-  }
-  d.stats=vals.join('  ·  ');return d;
+  next=weaponStats(preview);
+  d.stats=evoNumbers8(now,next,o.id,G.dmgMul);
+  return d;
+
 }
 function openLevelUp(){
   if(!G||G.state!=='playing'&&G.state!=='levelup')return;
   if(G.state==='levelup'&&draftKeySelect)return;
   if(!(G.pending>0))G.pending=1;
   $('ecPicked').classList.remove('on');
-  joyEnd();keys.clear();G.state='levelup';
+  joyEnd();keys.clear();G.state='levelup';G.player.levelT=.48;
   var run=G,ticket=++draftSeq,committed=false,choices=buildChoices(),box=$('cards');
   var target=Math.max(2,G.level-G.pending+1);
   $('lvlTag').textContent='Lv.'+(target-1)+' → '+target;
@@ -152,17 +154,17 @@ function openLevelUp(){
       hotTimer=setTimeout(function(){$('ecPicked').classList.remove('on');},1550);
       G.player.invuln=Math.max(G.player.invuln||0,.35);updateHUD();
     }
-    beep(o.kind==='evo'?1040:740,.105,'triangle',.035);
+    beep(o.kind==='awake'?1310:o.kind==='evo'?1040:740,.105,'triangle',.035);
   }
   draftKeySelect=take;
   choices.forEach(function(o,i){
     var d=draftInfo(o),button=document.createElement('button');button.type='button';
     button.className='draft-card tint-'+d.color;
     button.dataset.kind=o.kind;button.dataset.id=o.id||'heal';button.dataset.slot=i+1;
-    button.setAttribute('aria-label',(i+1)+' '+d.type+' '+d.title+' '+d.level+' '+d.desc+' '+d.stats);
+    button.setAttribute('aria-label',(i+1)+' '+d.type+' '+d.title+' '+d.level+' '+d.desc+' '+d.stats+(d.note?' '+d.note:''));
     button.innerHTML='<span class="draft-icon">'+ecPic(d.key)+'<em>'+(i+1)+'</em></span>'+
       '<span class="draft-copy"><span class="draft-line"><span class="draft-type">'+d.type+'</span><span class="draft-grade">'+d.quality+'</span><span class="draft-level">'+d.level+'</span></span>'+
-      '<span class="draft-name">'+d.title+'</span><span class="draft-desc">'+d.desc+'</span><span class="draft-stats">'+d.stats+'</span></span>';
+      '<span class="draft-name">'+d.title+'</span><span class="draft-desc">'+d.desc+'</span><span class="draft-stats">'+d.stats+'</span>'+(d.note?'<span class="draft-note8">'+d.note+'</span>':'')+'</span>';
     button.addEventListener('click',function(e){e.stopPropagation();take(i);});
     box.appendChild(button);
   });
@@ -177,15 +179,10 @@ function choose(o){
   else if(o.kind==='pas'){
     var p=PASSIVES.filter(function(x){return x.id===o.id;})[0];
     p.apply(G);G.pass[p.id]=(G.pass[p.id]||0)+1;
-  }else if(o.kind==='evo'){
-    var ew=G.weapons.filter(function(x){return x.id===o.id;})[0];
-    ew.evolved=true;
-    stats.evos=(stats.evos||0)+1;saveStats();
-    G.fx.push({kind:'ring',x:G.player.x,y:G.player.y,r:12,maxR:120,life:.6,max:.6,color:'#ffd84d',w:4});
-    burst(G.player.x,G.player.y,'#ffd84d',26,110);
-    banner('进化！'+EVO[o.id].name,'#ffd84d');
-    beep(1200,.22,'triangle',.06);
-    renderWeapons();
+
+  }else if(o.kind==='evo'||o.kind==='awake'){
+    var ew=G.weapons.find(function(x){return x.id===o.id;});
+    if(ew)commitEvo8(ew,o.kind==='awake'?2:1);
   }else{
     var w=G.weapons.filter(function(x){return x.id===o.id;})[0];
     if(o.kind==='new'){addWeapon(o.id);}
@@ -199,6 +196,7 @@ function choose(o){
     }
     renderWeapons();
   }
+  syncBuilds8(true);
   $('levelup').classList.add('hidden');
   G.choicesMade=(G.choicesMade||0)+1;
   G.pending=Math.max(0,(G.pending||0)-1);
@@ -207,3 +205,5 @@ function choose(o){
 }
 
 /* ============ 伤害 / 击杀 ============ */
+
+/* EVO8_WIRED */

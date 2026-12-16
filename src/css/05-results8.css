@@ -1,0 +1,87 @@
+/* Full-year transcript, two-colour desktop printer theme. */
+#stage #over.overlay{z-index:42;padding:calc(var(--st,0px) + 8px) max(var(--sx,8px),8px) calc(var(--sb,0px) + 8px)!important;background:#0a142cfa!important;overscroll-behavior:contain;align-items:center;justify-content:safe center;flex-direction:column;overflow:auto}
+#stage #over .registrar8{--stamp:#a33840;--paper8:#fff0d4;--print8:#162541;--line8:#deccac;--faint8:#605146;width:min(100%,483px);padding:0;background:var(--paper8)!important;border:0!important;box-shadow:0 0 0 2px #2b3a55,0 7px #090d21!important;color:var(--print8);font-family:var(--pixel);position:relative;min-height:max-content}
+#over .regHead8{height:55px;background:#172746;border-bottom:3px solid #e8b756;display:flex;align-items:center;justify-content:space-between;color:#fff2d8;padding:8px 14px;gap:10px;text-align:left}
+#over .regHead8 h2{margin:0;color:#fff1d5!important;font:22px/1.05 var(--pixel);letter-spacing:.06em;text-shadow:none}
+#over .regHead8 span{font:9px/1.2 monospace;color:#bacde6;letter-spacing:.11em}
+#over .regId8{color:#eac985!important;white-space:nowrap}
+#over .regLabel8{padding:10px 12px 4px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#over .regLabel8 b{font:20px/1.1 var(--pixel);color:#1c2b48}
+#over .regLabel8 span{font:12px/1 var(--pixel);color:var(--stamp)}
+#over .student8{display:grid;grid-template-columns:60px 1fr auto;align-items:center;text-align:left;gap:9px;margin:0 12px;padding:7px 0 8px;border-top:1px solid var(--line8)}
+#over #reportAvatar8{height:54px;width:54px;background:#253855;border-bottom:3px solid #e8b756;image-rendering:pixelated}
+#over .student8 :is(strong,b){display:block;font:21px/1.05 var(--pixel);color:var(--print8)}
+#over .student8 .subject8 small{font:12px/1.1 var(--pixel);color:var(--faint8);display:block;margin-top:4px}
+#over .stamp8{border:3px double var(--stamp);color:var(--stamp);transform:rotate(-4deg);text-align:center;padding:3px 5px;min-width:61px;margin:0 2px 0 0}
+#over .stamp8 #overRank{display:block;background:none!important;color:var(--stamp)!important;font:31px/.87 var(--pixel)!important;width:auto;min-width:0;height:auto;margin:0 0 5px;padding:0;border:0!important;box-shadow:none!important;transform:none}
+#over .stamp8 span{font:9px/1.1 monospace;color:var(--stamp);white-space:nowrap}
+#over #overStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 6px;margin:0 12px;padding:7px 0;border-top:1px solid var(--line8);border-bottom:1px solid var(--line8)}
+#over .score-row8{background:#f0e0c2;display:flex;justify-content:space-between;align-items:center;gap:3px;height:23px;padding:2px 6px}
+#over .score-row8:nth-child(4n+3),#over .score-row8:nth-child(4n+4){background:#f9ead0}
+#over .score-row8 span{font:11px/1 var(--pixel);color:#594b4a;white-space:nowrap}
+#over .score-row8 strong{font:14px/1 var(--pixel);color:var(--print8);white-space:nowrap}
+#over .regHonor8{margin:7px 12px 0;background:#a33c45;color:#fff4db;display:flex;align-items:center;justify-content:space-between;padding:7px 9px;gap:6px;min-height:36px}
+#over .regHonor8 small{color:#ffe0b2;font:11px/1 var(--pixel);white-space:nowrap}
+#over .regHonor8 b{font:20px/1.1 var(--pixel);text-align:right}
+#over .regFoot8{display:flex;justify-content:space-between;gap:5px;color:#695746;padding:6px 12px;font:10px/1.2 var(--pixel)}
+#over #campusResult8{color:#685241;line-height:1.15;text-align:left}
+#over .report-actions8{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;background:#223759;padding:8px 10px}
+#over .report-actions8 button{width:100%!important;min-width:0!important;min-height:35px;padding:5px 1px!important;white-space:nowrap;font-size:14px!important}
+#over #shareCardBtn{margin:0;background:#f7c355!important;color:#1b2944!important}
+#over .report-actions8 #lobbyBtn{background:#364e73!important;color:#fce5c6!important}
+#over .report-actions8 #restartBtn2{background:#f0dcae!important;color:#1b2944!important}
+#over #endlessBtn{background:#284f50!important;color:#daf4ca!important}
+#over .report-actions8 #lobbyBtn:nth-last-child(1):nth-child(4){grid-column:auto}
+#shareWrap.shareSheet8{position:fixed;inset:0;z-index:10010;background:#091426f7;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:clamp(7px,2vw,28px);padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+#shareWrap .sheetPreview8{display:block;max-height:100%;flex:0 1 auto;min-width:0;min-height:0;line-height:0}
+#shareWrap .sheetPreview8 img{display:block;width:auto;height:auto;max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-width:100%;margin:0 auto;border:1px solid #596686;image-rendering:auto;box-shadow:0 5px #080813}
+#shareWrap .sheetTools8{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;width:min(230px,42vw);max-width:268px;padding:13px;background:#172948;border:1px solid #536080;text-align:left;min-width:170px}
+#shareWrap .sheetTools8 h2{grid-column:1/-1;font:20px/1.16 var(--pixel);color:#fff1cf;margin:0}
+#shareWrap .sheetTools8 p{grid-column:1/-1;font:12px/1.3 var(--pixel);color:#bac8de;margin:0 0 3px}
+#shareWrap .sheetTools8 :is(a,button){width:100%;display:block;min-height:37px;padding:8px 7px;margin:0;border:0;font:15px/1.1 var(--pixel);text-align:center;text-decoration:none;cursor:pointer;color:#fff;
+ grid-column:auto;background:#284468;box-shadow:inset 0 -2px #0a1729;white-space:nowrap}
+#shareWrap .sheetTools8 .reportSave8{background:#f4c25d;color:#192b46;box-shadow:inset 0 -2px #ab703a}
+#stage #registrarArchive8{padding:10px;align-items:center;justify-content:center}
+.archiveCard8{width:min(100%,570px);max-height:100%;background:#ffefce;color:#29334a;display:flex;flex-direction:column;border:1px solid #6f6150;box-shadow:0 5px #0b172e}
+.archiveCard8 header{padding:10px 14px;background:#1c3052;border-bottom:3px solid #dbac57;color:#fff0ce}
+#stage .archiveCard8 header h2{margin:0;font:23px/1.2 var(--pixel)!important;color:#fff0ce!important;text-align:left!important}
+.archiveCard8 header span{font:10px/1.4 monospace;letter-spacing:.1em}
+.archiveInfo8{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;padding:9px 11px;border-bottom:1px solid #dec8a9;font:13px/1.12 var(--pixel)}
+.archiveInfo8 b{color:#a33c45}
+#archiveTitles8{overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:7px}
+#archiveTitles8 article{background:#eedab7;color:#5b5652;padding:7px 5px;min-height:44px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#archiveTitles8 article strong{font:14px/1.2 var(--pixel)}
+#archiveTitles8 article span{font:11px/1 var(--pixel)}
+#archiveTitles8 article.stamped8{outline:1px solid #a33c45;outline-offset:-2px;color:#813544;background:#f6ddba}
+#archiveBack8{padding:7px 5px;border:2px solid #243852;background:#f7bf55;color:#1a2f50;font:16px/1.2 var(--pixel);cursor:pointer}
+#shareWrap .sheetTools8 :is(a,button):focus-visible,#over .report-actions8 button:focus-visible{outline:2px solid #fff1cd;outline-offset:2px}
+/* Flashes from legacy achievements must not cover a poster being saved. */
+body.report-share-open8 .global-toast{display:none!important}
+@media (orientation:portrait){
+ #shareWrap.shareSheet8{flex-direction:column}
+ #shareWrap .sheetPreview8 img{max-height:calc(100dvh - 155px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ #shareWrap .sheetTools8{width:min(100%,400px);max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));padding:7px;gap:5px}
+ #shareWrap .sheetTools8 h2,#shareWrap .sheetTools8 p{grid-column:1/-1}
+ #shareWrap .sheetTools8 h2{font-size:17px}
+ #shareWrap .sheetTools8 .reportNative8~.reportClose8{grid-column:1/-1}
+}
+@media (orientation:landscape) and (max-height:480px){
+ #stage #over .registrar8{width:min(100%,690px);display:grid;align-items:center;grid-template-rows:auto auto auto auto;grid-template-columns:1fr 1fr}
+ #over .regHead8,#over .report-actions8{grid-column:1/-1}
+ #over .regHead8{height:41px}
+ #over .regLabel8{grid-row:2;grid-column:1}
+ #over .student8{grid-row:3;grid-column:1;padding:4px 0;margin:0 7px}
+ #over #overStats{grid-row:2/4;grid-column:2;border:0;margin:0 7px;padding:4px 0}
+ #over .regHonor8{grid-row:4;grid-column:1;margin:4px 7px}
+ #over .regFoot8{grid-row:4;grid-column:2}
+ #over .report-actions8{grid-template-columns:repeat(4,minmax(0,1fr));padding:5px}
+ #over .score-row8{height:20px;padding-inline:4px}
+}
+@media (max-width:345px){
+ #over .regHead8 h2{font-size:18px}
+ #over .regHead8 span{font-size:8px}
+ #over .regLabel8 b{font-size:17px}
+ #over .regHonor8 b{font-size:17px}
+ #over .score-row8 strong{font-size:13px}
+ body:has(#over:not(.hidden)) .global-toast{visibility:hidden}
+}
