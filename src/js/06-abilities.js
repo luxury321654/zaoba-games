@@ -12,13 +12,13 @@ var WEAPONS={
    stats:function(L){return{dmg:17*Math.pow(1.29,L-1),cd:2.6*Math.pow(.94,L-1),radius:68+L*10};},
    desc:function(L){var s=this.stats(L);return'范围冲击波，伤害'+Math.round(s.dmg)+'，半径'+Math.round(s.radius);}},
  ink:{name:'墨水瓶',ico:'🖋️',max:WEAPON_MAX,price:1500,color:'#7a8cff',
-   stats:function(L){return{dmg:14*Math.pow(1.31,L-1),cd:2.1*Math.pow(.94,L-1),radius:48+L*10,duration:2.2+L*.25,tick:.35,speed:350};},
+   stats:function(L){return{range:400+(L-1)*5,dmg:14*Math.pow(1.31,L-1),cd:2.1*Math.pow(.94,L-1),radius:48+L*10,duration:2.2+L*.25,tick:.35,speed:350};},
    desc:function(L){var s=this.stats(L);return'扔出墨瓶追踪爆炸，范围伤害'+Math.round(s.dmg)+'，墨池更大更久，持续灼烧';}},
  dart:{name:'刺客飞镖',ico:'🗡️',max:WEAPON_MAX,price:1800,color:'#ff9bb0',
-   stats:function(L){return{dmg:10*Math.pow(1.29,L-1),cd:.55*Math.pow(.94,L-1),count:2+Math.floor(L/2),speed:390,pierce:L>=8?2:(L>=4?1:0),spread:.1,r:2.5};},
+   stats:function(L){return{range:260+(L-1)*6,dmg:10*Math.pow(1.29,L-1),cd:.55*Math.pow(.94,L-1),count:2+Math.floor(L/2),speed:390,pierce:L>=8?2:(L>=4?1:0),spread:.1,r:2.5};},
    desc:function(L){var s=this.stats(L);return'高速飞镖，伤害'+Math.round(s.dmg)+'，弹道'+s.count+(s.pierce?'，可穿透':'');}},
  gold:{name:'招财弹幕',ico:'💰',max:WEAPON_MAX,price:2000,color:'#ffd84d',
-   stats:function(L){return{dmg:9*Math.pow(1.28,L-1),cd:1.05*Math.pow(.93,L-1),count:3+L,speed:250,pierce:0,spread:.5,r:3};},
+   stats:function(L){return{range:210+(L-1)*5,dmg:9*Math.pow(1.28,L-1),cd:1.05*Math.pow(.93,L-1),count:3+L,speed:250,pierce:0,spread:.5,r:3};},
    desc:function(L){var s=this.stats(L);return'扇形金币弹幕，伤害'+Math.round(s.dmg)+'，一次发射'+s.count+'枚';}},
  shield:{name:'铁壁冲击',ico:'🛡️',max:WEAPON_MAX,price:2200,color:'#9fd0ff',
    stats:function(L){return{dmg:20*Math.pow(1.29,L-1),cd:2.2*Math.pow(.94,L-1),radius:60+L*9};},
@@ -30,17 +30,17 @@ var WEAPONS={
    stats:function(L){return{dmg:26*Math.pow(1.31,L-1),cd:1.65*Math.pow(.94,L-1),count:1+(L>=5?1:0)+(L>=10?1:0)+(L>=15?1:0)};},
    desc:function(L){var s=this.stats(L);return'锁定最强目标的穿透激光，伤害'+Math.round(s.dmg)+'，光束'+s.count+'道';}},
  frost:{name:'冰冻粉笔',ico:'❄️',max:WEAPON_MAX,price:1900,color:'#9fd8ff',
-   stats:function(L){return{dmg:9*Math.pow(1.28,L-1),cd:.62*Math.pow(.94,L-1),count:1+Math.floor(L/2),speed:340,pierce:L>=5?2:1,slow:1.6,r:3};},
+   stats:function(L){return{range:245+(L-1)*6,dmg:9*Math.pow(1.28,L-1),cd:.62*Math.pow(.94,L-1),count:1+Math.floor(L/2),speed:340,pierce:L>=5?2:1,slow:1.6,r:3};},
    desc:function(L){var s=this.stats(L);return'寒冰粉笔，伤害'+Math.round(s.dmg)+'，弹道'+s.count+'，命中减速';}},
  fire:{name:'爆裂火球',ico:'🔥',max:WEAPON_MAX,price:1300,color:'#ff9a3d',
-   stats:function(L){return{dmg:28*Math.pow(1.31,L-1),cd:2.0*Math.pow(.94,L-1),radius:56+L*8,speed:310};},
+   stats:function(L){return{range:400+(L-1)*5,dmg:28*Math.pow(1.31,L-1),cd:2.0*Math.pow(.94,L-1),radius:56+L*8,speed:310};},
    desc:function(L){var s=this.stats(L);return'抛出火球猛烈爆炸，范围伤害'+Math.round(s.dmg)+'，半径'+Math.round(s.radius)+'，强击退';}},
  turret:{name:'自动炮台',ico:'🔧',max:WEAPON_MAX,price:1400,color:'#ffd84d',
-   stats:function(L){return{dmg:8*Math.pow(1.27,L-1),cd:2.4*Math.pow(.93,L-1),count:1+(L>=4?1:0)+(L>=9?1:0),
+   stats:function(L){return{range:230+(L-1)*6,dmg:8*Math.pow(1.27,L-1),cd:2.4*Math.pow(.93,L-1),count:1+(L>=4?1:0)+(L>=9?1:0),
      life:7+L*.7,fireCd:Math.max(.16,.42-L*.02),speed:330,pierce:L>=7?1:0};},
    desc:function(L){var s=this.stats(L);return'放下'+s.count+'座自动炮台（存活'+Math.round(s.life)+'秒），自动索敌射击，单发'+Math.round(s.dmg);}},
  drone:{name:'无人机',ico:'🛸',max:WEAPON_MAX,price:1600,color:'#8fd0ff',
-   stats:function(L){return{dmg:7*Math.pow(1.28,L-1),cd:1.5*Math.pow(.94,L-1),count:1+Math.floor(L/3),
+   stats:function(L){return{range:300+(L-1)*7,dmg:7*Math.pow(1.28,L-1),cd:1.5*Math.pow(.94,L-1),count:1+Math.floor(L/3),
      rate:Math.max(.2,.75-L*.03),speed:300};},
    desc:function(L){var s=this.stats(L);return'放出'+s.count+'架无人机环绕，持续发射追踪弹，单发'+Math.round(s.dmg);}},
  storm:{name:'课程表风暴',ico:'📅',max:WEAPON_MAX,price:1650,color:'#c77dff',
@@ -60,7 +60,7 @@ var WEAPONS={
    stats:function(L){return{dmg:7*Math.pow(1.26,L-1),cd:.5*Math.pow(.95,L-1),count:2+Math.floor(L/3),speed:420,pierce:L>=6?2:1,spread:.26,r:2.2,range:170+L*4};},
    desc:function(L){var s=this.stats(L);return'近距离高速订书钉，伤害'+Math.round(s.dmg)+'，一次'+s.count+'发，穿透'+s.pierce;}},
  beaker:{name:'烧杯酸液',ico:'🧪',max:WEAPON_MAX,price:2750,color:'#9dff8a',
-   stats:function(L){return{dmg:16*Math.pow(1.29,L-1),cd:2.2*Math.pow(.94,L-1),radius:44+L*9,duration:2.6+L*.3,tick:.4,speed:330};},
+   stats:function(L){return{range:400+(L-1)*5,dmg:16*Math.pow(1.29,L-1),cd:2.2*Math.pow(.94,L-1),radius:44+L*9,duration:2.6+L*.3,tick:.4,speed:330};},
    desc:function(L){var s=this.stats(L);return'抛出腐蚀酸液，爆炸'+Math.round(s.dmg)+'，留下'+s.duration.toFixed(1)+'秒酸池';}},
  projector:{name:'投影光束',ico:'📽️',max:WEAPON_MAX,price:2900,color:'#8fd0ff',
    stats:function(L){return{dmg:22*Math.pow(1.30,L-1),cd:1.9*Math.pow(.94,L-1),count:1+(L>=6?1:0)+(L>=12?1:0)};},
@@ -72,7 +72,7 @@ var WEAPONS={
    stats:function(L){return{dmg:14*Math.pow(1.28,L-1),cd:1.4*Math.pow(.94,L-1),radius:54+L*7,count:2+Math.floor(L/2),spin:6};},
    desc:function(L){var s=this.stats(L);return'拖把水花环绕切割，伤害'+Math.round(s.dmg)+'，水花'+s.count+'团';}},
  printer:{name:'打印机风暴',ico:'🖨️',max:WEAPON_MAX,price:3400,color:'#f2ead0',
-   stats:function(L){return{dmg:8*Math.pow(1.27,L-1),cd:.9*Math.pow(.94,L-1),count:4+L,speed:280,pierce:0,spread:.7,r:2.6};},
+   stats:function(L){return{range:190+(L-1)*5,dmg:8*Math.pow(1.27,L-1),cd:.9*Math.pow(.94,L-1),count:4+L,speed:280,pierce:0,spread:.7,r:2.6};},
    desc:function(L){var s=this.stats(L);return'疯狂吐出试卷，伤害'+Math.round(s.dmg)+'，一次'+s.count+'张扇形覆盖';}}
 };
 /* 超武进化：武器达到5级 + 对应被动达到3级 */
@@ -87,7 +87,8 @@ var EVO={
  drone:{name:'蜂群协议',ico:'🐝',dmg:1.7,count:2,rate:.7},
  storm:{name:'课表绞肉机',ico:'🌪️',dmg:1.8,count:3,radius:1.2}
 };
-function weaponStats(w){
+function weaponStats(w,context){
+  var run=context||G;
   var capL=Math.min(w.lv,WEAPON_MAX);
   var s=WEAPONS[w.id].stats(capL);
   if(w.lv>WEAPON_MAX){
@@ -108,15 +109,19 @@ function weaponStats(w){
       else s[k]=s[k]*e[k];
     }
   }
-  if(typeof G!=='undefined'&&G){
-    if(G.areaMul&&s.radius)s.radius*=G.areaMul;
-    if(G.projMul&&s.speed)s.speed*=G.projMul;
-    if(G.pierceBonus)s.pierce=(s.pierce||0)+G.pierceBonus;
+  if(typeof run!=='undefined'&&run){
+    if(run.areaMul&&s.radius)s.radius*=run.areaMul;
+    if(run.projMul&&s.speed)s.speed*=run.projMul;
+    if(run.pierceBonus)s.pierce=(s.pierce||0)+run.pierceBonus;
     if(s.cd){
-      var rm=G.rateMul||1;
-      if(G.furyMul&&G.combo>=10)rm*=1+Math.min(.3,Math.floor(G.combo/10)*G.furyMul);
+      var rm=run.rateMul||1;
+      if(run.furyMul&&run.combo>=10)rm*=1+Math.min(.3,Math.floor(run.combo/10)*run.furyMul);
       s.cd=Math.max(.06,s.cd/rm);
     }
+  }
+  if(s.range){
+    s.range=Math.round(s.range*((run&&run.areaMul)||1));
+    if(w.id==='ruler'){s.turn=s.range;s.range*=2;}
   }
   return s;
 }
@@ -142,7 +147,7 @@ var REACTIONS=[
   desc:'火焰+雷电：在目标处引爆范围伤害'},
  {a:'ice',b:'energy',id:'freeze',name:'冰封领域',color:'#9fd8ff',
   desc:'冰霜+能量：生成冻结领域，持续伤害并减速'},
- {a:'knowledge',b:'energy',id:'homing',name:'追踪飞弹',color:'#c77dff',
+ {a:'knowledge',b:'energy',id:'homing',range:260,name:'追踪飞弹',color:'#c77dff',
   desc:'知识+能量：发射自动追踪的学分飞弹'},
  {a:'chaos',b:'fire',id:'chain',name:'混沌连锁',color:'#ff6b9d',
   desc:'混沌+火焰：随机连锁爆炸，波及周围敌人'}
@@ -208,6 +213,7 @@ function isSkillOwned(id){return !!(ownedSkills&&ownedSkills[id]);}
 function saveOwnedSkills(){try{localStorage.setItem(SKILL_OWN_KEY,JSON.stringify(ownedSkills));}catch(e){}}
 var skillTab='weapon',skillNeedTop=false;
 function scrollSkillTop(){var sp=$('skillPanel');if(sp)sp.scrollTop=0;}
+var previewLevel=1;
 function renderSkillShop(){
   var box=$('skillShop');if(!box)return;box.innerHTML='';
   var wList=Object.keys(WEAPONS).map(function(k){return Object.assign({id:k},WEAPONS[k]);});
@@ -225,11 +231,19 @@ function renderSkillShop(){
   var hint=document.createElement('div');
   hint.className='skill-group-title';
   hint.textContent=skillTab==='weapon'?'武器（解锁后进入局内升级池，付费角色需先解锁专属武器）':'✨ 被动技能（解锁后进入局内升级池，可无限叠加）';
+  if(skillTab==='weapon'){
+    hint.className+=' previewLevel';
+    hint.innerHTML='<button type="button" aria-label="降低预览等级">−</button><span>开局属性 · Lv.'+previewLevel+' → '+(previewLevel+1)+'</span><button type="button" aria-label="提高预览等级">+</button>';
+    hint.firstChild.disabled=previewLevel===1;
+    hint.firstChild.onclick=function(){previewLevel--;renderSkillShop();};
+    hint.lastChild.onclick=function(){previewLevel++;renderSkillShop();};
+  }
   box.appendChild(hint);
   var grid=document.createElement('div');grid.className='skill-grid';
+  var preview=openingStats();
   list.forEach(function(item){
     var owned=isSkillOwned(item.id),price=item.price||0;
-    var descText=typeof item.desc==='function'?item.desc(1):(item.desc||'');
+    var descText=skillPreview(item,preview);
     var d=document.createElement('button');d.type='button';d.setAttribute('aria-disabled',owned?'true':'false');
     d.className='skill-card'+(owned?' owned':'');
     d.innerHTML='<div class="si">'+(ICONS[item.id]?ecPic(item.id):IC(item.ico,'lg'))+'</div><div class="sn">'+item.name+'</div>'+
@@ -256,7 +270,7 @@ document.querySelectorAll('#skillPanel .stab').forEach(function(t){
     renderSkillShop();
   });
 });
-renderSkillShop();
+// Preview is built on panel open, after maps and courses initialize.
 renderChars();
 renderCheckin();
 renderSoundBtn();
@@ -270,7 +284,7 @@ var BLESSINGS=[
  {id:'hp',ico:'❤️',name:'满血开局',price:400,desc:'生命上限 +22 并回满',apply:function(g){g.player.maxHp+=22;g.player.hp=g.player.maxHp;}},
  {id:'crit',ico:'🎯',name:'暴击直觉',price:400,desc:'暴击率 +15%',apply:function(g){g.player.crit+=.15;}},
  {id:'magnet',ico:'🧲',name:'吸金体质',price:400,desc:'拾取范围 +40%',apply:function(g){g.player.magnet*=1.4;}},
- {id:'luck',ico:'🍀',name:'欧皇附体',price:400,desc:'宝箱掉落概率提升',apply:function(g){g.luck+=.12;}},
+ {id:'luck',ico:'🍀',name:'欧皇附体',price:400,desc:'宝箱掉落概率 +12%',apply:function(g){g.luck+=.12;}},
  {id:'regen',ico:'🍵',name:'养生局',price:400,desc:'每秒回复 +1.5',apply:function(g){g.player.regen+=1.5;}},
  {id:'critdmg',ico:'💥',name:'暴击精通',price:400,desc:'暴击伤害 +50%',apply:function(g){g.player.critMul+=.5;}},
  {id:'armor',ico:'🛡️',name:'厚脸皮',price:400,desc:'受伤减免 +10%（上限50%）',apply:function(g){g.armor=Math.min(.5,g.armor+.1);}},

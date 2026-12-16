@@ -63,6 +63,7 @@ function settleCredit(){
 function endGame(win,title){
   if(G.state==='ending'||G.state==='win'||G.state==='over')return;
   // 先播放胜利 / 倒地动画，再弹结算面板
+  clearShots();
   G.state='ending';G.endT=win?1.7:1.4;G.endWin=win;G.endTitle=title;
   if(win){G.winT=1;fireConfetti(true);beep(660,.4,'triangle',.06);}
   else{G.player.hp=0;G.shake=10;beep(160,.4,'sawtooth',.06);}

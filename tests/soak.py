@@ -1,7 +1,7 @@
 """Fresh save, wall-clock session. Reads public UI/game state and presses real keys.
 No writes to the game state, simulated clock or XP. Outputs a frame every 30s."""
 from pathlib import Path
-exec((Path(__file__).resolve().parent/'verify.py').read_text().split('for i,size in enumerate(dims):')[0])
+exec((Path(__file__).resolve().parent/'verify.py').read_text(encoding='utf8').split('for i,size in enumerate(dims):')[0])
 size='390x844';t=make(size)
 click('#soundBtn');click('#quickStart')
 held=set();start=time.time();last=-1;lastpick=0

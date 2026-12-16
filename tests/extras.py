@@ -1,6 +1,6 @@
 """Extended navigation, storage, account-state and content checks, independent contexts."""
 from pathlib import Path
-exec((Path(__file__).resolve().parent/'verify.py').read_text().split('for i,size in enumerate(dims):')[0])
+exec((Path(__file__).resolve().parent/'verify.py').read_text(encoding='utf8').split('for i,size in enumerate(dims):')[0])
 from tempfile import TemporaryDirectory
 def report(q):
     err=t.evaluate("""id=>{let q=document.querySelector(id),b=q.getBoundingClientRect(),
@@ -52,7 +52,7 @@ for size in sys.argv[1:] or ['320x568','390x844','568x320']:
         with TemporaryDirectory() as temp:
             with t.expect_download() as dl:click('#saveExport')
             dest=Path(temp)/'test.json';dl.value.save_as(dest)
-            data=json.loads(dest.read_text())
+            data=json.loads(dest.read_text(encoding='utf8'))
             check(data['store']['zaoba_char']=='sport' and 'zaoba_muted_v1' not in data['store'],'save export')
             t.evaluate("""()=>{localStorage.zaoba_char='juan';localStorage.zaoba_coins_v1='1'}""")
             with t.expect_navigation(timeout=6500):

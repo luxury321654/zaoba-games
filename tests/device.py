@@ -1,6 +1,6 @@
 """Resize a single in-progress game; exercise notch and gesture bar insets."""
 from pathlib import Path
-exec((Path(__file__).resolve().parent/'verify.py').read_text().split('for i,size in enumerate(dims):')[0])
+exec((Path(__file__).resolve().parent/'verify.py').read_text(encoding='utf8').split('for i,size in enumerate(dims):')[0])
 size='390x844';t=make(size)
 tests=[(390,844,47,34,0),(375,667,20,0,0),(320,568,20,0,0),(393,852,59,34,0),(844,390,0,21,47),(667,375,0,0,0),(915,412,0,26,40),(768,1024,24,20,0)]
 def resize(w,h,st,sb,sx):

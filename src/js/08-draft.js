@@ -69,7 +69,7 @@ function dsHTML(main,stats){
    tooltip level. All five paths share the same DOM and input handler. */
 var draftSeq=0,lastDraftAt=-Infinity,draftKeySelect=null,hotTimer=0;
 var weaponHints={
- pen:'追踪最近目标',orbit:'环绕护身，命中击退',bolt:'闪电跳向附近的敌人',nova:'震退周围敌人',ink:'爆炸后留下灼烧墨池',dart:'向最近目标高速连发',
+ pen:'朝最近目标直射',orbit:'环绕护身，命中击退',bolt:'闪电跳向附近的敌人',nova:'震退周围敌人',ink:'爆炸后留下灼烧墨池',dart:'向最近目标高速连发',
  gold:'扇形散射金币',shield:'近身爆发并击退',ruler:'飞出后回旋切割',laser:'穿透最强目标',frost:'穿透并减速敌人',fire:'爆炸并强力击退',turret:'放置自动索敌装置',
  drone:'跟随你持续攻击',storm:'旋转纸页环绕切割',alarm:'扩散音波并强力击退',emp:'脉冲减速范围内的敌人',halo:'持续灼烧周围敌人',staple:'近距离连续穿透',beaker:'爆炸后留下持续酸池',projector:'锁定目标发射光束',bell:'扩散铃声震退敌人',mopspin:'环绕水花持续切割',printer:'扇形喷射试卷'
 };
@@ -97,7 +97,11 @@ function draftInfo(o){
     d.level=oldLv?'Lv.'+oldLv+' → '+newLv:'Lv.1';
     var linked=G.weapons.find(function(x){return !x.evolved&&EVO_REQ[x.id]===p.id;});
     d.stats=linked?(newLv<=3?'联动 '+WEAPONS[linked.id].name+' · '+newLv+'/3':'整局生效 · 可叠加'):'整局生效 · 可叠加';
-    if(p.id==='heal')d.stats='即时生效';
+    d.stats=passiveDelta(p,G);
+    if(p.id==='area'){
+      var gun=G.weapons.find(function(x){return weaponStats(x).range;});
+      if(gun)d.stats=(gun.id==='ruler'?'总程 ':'射程 ')+weaponStats(gun).range+'→'+weaponStats(gun,Object.assign({},G,{areaMul:G.areaMul*1.1})).range;
+    }
     return d;
   }
   var def=WEAPONS[o.id],ev=EVO[o.id],evolving=o.kind==='evo';
@@ -114,7 +118,7 @@ function draftInfo(o){
   now=w?weaponStats(w):null;
   next=weaponStats({id:o.id,lv:newLv,evolved:enhanced});
   var vals=['伤害 '+(now?prettyNum(now.dmg*G.dmgMul)+'→':'')+prettyNum(next.dmg*G.dmgMul)];
-  var met=[['count','数量'],['chains','跳跃'],['radius','半径'],['pierce','穿透'],['cd','间隔'],['duration','持续']];
+  var met=[['range',o.id==='ruler'?'总程':'射程'],['count','数量'],['chains','跳跃'],['radius','半径'],['pierce','穿透'],['cd','间隔'],['duration','持续']];
   for(var j=0;j<met.length;j++){
     var key=met[j][0],lbl=met[j][1],v=next[key],t=now&&now[key];
     if(!v||(now&&ecRound(v)===ecRound(t)))continue;

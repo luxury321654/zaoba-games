@@ -64,6 +64,7 @@
         <button type="button" id="toCharBtn" aria-label="选择角色"><canvas id="ecActor" width="40" height="44"></canvas><span><small>出战角色</small><b id="heroName">卷王</b></span><i></i></button>
         <button type="button" id="ecMap" aria-label="选择地图和课程"><span data-pix="map_teach" id="ecMapPix"></span><span><small id="ecCourse">高等数学</small><b id="ecStage">第一教学楼</b></span><i></i></button>
       </div>
+      <button type="button" id="bonusOpen"><b>本局加成</b><span id="bonusCourse"></span><span id="bonusBless"></span></button>
       <button type="button" id="quickStart" class="ec-run"><span class="ec-speed" aria-hidden="true"></span><strong>开始上课</strong><em>03:00</em></button>
       <nav class="ec-nav" aria-label="校园功能">
         <button id="openSkills" type="button"><span data-pix="pen"></span>技能库</button>
@@ -74,6 +75,14 @@
     </div>
   </main>
   <span id="soundSummary" class="hidden"></span><span id="skillSummary" class="hidden"></span><span id="skinSummary" class="hidden"></span>
+</div>
+<div id="bonusPanel" class="overlay hidden" role="dialog" aria-label="本局加成">
+ <section id="bonusBox">
+  <header><b>本局加成</b><span id="bonusTotal"></span><button id="bonusClose">返回</button></header>
+  <div id="bonusSummary"></div>
+  <div id="bonusTabs"><button data-tab="course">常用课程</button><button data-tab="bless">下局祝福</button><button data-tab="talent">永久天赋</button></div>
+  <div id="bonusList"></div><div id="bonusNote"></div>
+ </section>
 </div>
 <div id="ecSheet" class="overlay hidden" role="dialog" aria-labelledby="ecSheetTitle">
   <div class="ec-dir">
@@ -99,7 +108,7 @@
         <button id="openChronicle"><i data-pix="nova"></i><b>校园档案</b><small id="chronicleSummary"></small></button>
         <button id="openSave"><i id="saveIco"></i><b>存档管理</b><small>导入 / 导出</small></button>
       </div>
-      <div class="ec-last"><span>最佳 <b id="bestMenu">0</b> 秒</span><span>v7.0.0</span><a href="./waimai-runner.html" id="hallLink">外卖侠 ›</a></div>
+      <div class="ec-last"><span>最佳 <b id="bestMenu">0</b> 秒</span><span>v7.1.0</span><a href="./waimai-runner.html" id="hallLink">外卖侠 ›</a></div>
     </section>
   </div>
 </div>
@@ -321,9 +330,9 @@
     </div>
 
   </div>
-  <p class="foot">EARLY CLASS · 校园生存幻想 · 数据仅保存在本机 · v7.0.0 · <a href="waimai-runner.html">外卖侠</a></p>
+  <p class="foot">EARLY CLASS · 校园生存幻想 · 数据仅保存在本机 · v7.1.0 · <a href="waimai-runner.html">外卖侠</a></p>
 
 <script>{{part:vendor/canvas-confetti.min.js}}</script>
-<script>{{part:js/01-engine.js}}{{part:js/02-cast.js}}{{part:js/03-enemies.js}}{{part:js/04-home.js}}{{part:js/05-progression.js}}{{part:js/06-abilities.js}}{{part:js/07-world.js}}{{part:js/08-draft.js}}{{part:js/09-rewards.js}}{{part:js/10-share.js}}{{part:js/11-combat.js}}{{part:js/12-map-rendering.js}}{{part:js/13-hud-and-input.js}}</script>
+<script>{{part:js/01-engine.js}}{{part:js/02-cast.js}}{{part:js/03-enemies.js}}{{part:js/bonus.js}}{{part:js/04-home.js}}{{part:js/05-progression.js}}{{part:js/06-abilities.js}}{{part:js/07-world.js}}{{part:js/08-draft.js}}{{part:js/09-rewards.js}}{{part:js/10-share.js}}{{part:js/flight.js}}{{part:js/11-combat.js}}{{part:js/12-map-rendering.js}}{{part:js/13-hud-and-input.js}}</script>
 </body>
 </html>

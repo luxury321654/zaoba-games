@@ -9,7 +9,7 @@ function nearestEnemy(x,y,maxD,preferBoss){
   var bestE=null,bd=(maxD?maxD*maxD:1e36),bossE=null,bdBoss=(maxD?Math.min(380,maxD):380)*(maxD?Math.min(380,maxD):380);
   for(var i=0;i<G.enemies.length;i++){var e=G.enemies[i];if(e.dead)continue;
     var d=dist2(x,y,e.x,e.y);
-    if(d<bd){bd=d;bestE=e;}
+    if(d<=bd){bd=d;bestE=e;}
     if(preferBoss&&e.boss&&d<bdBoss){bdBoss=d;bossE=e;}
   }
   return bossE||bestE;
@@ -18,7 +18,7 @@ function bossShoot(e){
   var p=G.player,base=Math.atan2(p.y-e.y,p.x-e.x);
   for(var i=-2;i<=2;i++){
     var a=base+i*.22;
-    G.ebullets.push({x:e.x,y:e.y,vx:Math.cos(a)*96,vy:Math.sin(a)*96,r:4.5,life:4,dmg:e.dmg||18,color:'#ff5d6c'});
+    G.ebullets.push({x:e.x,y:e.y,vx:Math.cos(a)*96,vy:Math.sin(a)*96,r:4.5,dmg:e.dmg||18,color:'#ff5d6c'});
   }
   G.fx.push({kind:'ring',x:e.x,y:e.y,r:3,maxR:18,life:.22,max:.22,color:'#ff6b6b',w:2});
   beep(200,.14,'sawtooth',.03);
@@ -31,20 +31,20 @@ function enemyShoot(e,opt){
   for(var i=0;i<n;i++){
     var a=base+(i-(n-1)/2)*spread;
     G.ebullets.push({x:e.x,y:e.y,vx:Math.cos(a)*(opt.speed||100),vy:Math.sin(a)*(opt.speed||100),
-      r:4.5,life:3.4,dmg:opt.dmg||(e.dmg*.7),color:opt.color||'#ff5d6c'});
+      r:4.5,dmg:opt.dmg||(e.dmg*.7),color:opt.color||'#ff5d6c'});
   }
   G.fx.push({kind:'ring',x:e.x,y:e.y,r:2,maxR:13,life:.18,max:.18,color:'#ff8a5c',w:2});
   beep(230,.07,'square',.018);
 }
 function firePen(w,s){
-  var p=G.player,t=nearestEnemy(p.x,p.y,s.range||240,true);
+  var p=G.player,t=nearestEnemy(p.x,p.y-3,s.range,true);
   if(!t){w.cd=.1;return;}
-  var base=Math.atan2(t.y-p.y,t.x-p.x),spread=s.spread||.16;
+  var base=Math.atan2(t.y-(p.y-3),t.x-p.x),spread=s.spread||.16;
   var col=(WEAPONS[w.id]&&WEAPONS[w.id].color)||'#ffe9a8';
   for(var i=0;i<s.count;i++){
     var ang=base+(i-(s.count-1)/2)*spread,crit=Math.random()<p.crit;
     G.bullets.push({x:p.x,y:p.y-3,vx:Math.cos(ang)*s.speed,vy:Math.sin(ang)*s.speed,
-      dmg:s.dmg*G.dmgMul*(crit?p.critMul:1),crit:crit,r:s.r||3,life:.82,pierce:s.pierce,hits:[],color:col,
+      dmg:s.dmg*G.dmgMul*(crit?p.critMul:1),crit:crit,r:s.r||3,range:s.range,traveled:0,pierce:s.pierce||0,hits:[],color:col,
       slow:s.slow||0,wid:w.id});
   }
   muzzle(p.x,p.y-3,base,col);
@@ -52,13 +52,13 @@ function firePen(w,s){
 }
 // 回旋直尺：飞到最大距离后折返，来回都有伤害（同一把尺对同一只怪每趟只命中一次）
 function fireRuler(w,s){
-  var p=G.player,t=nearestEnemy(p.x,p.y,s.range||250,true);
+  var p=G.player,t=nearestEnemy(p.x,p.y-3,s.turn,true);
   if(!t){w.cd=.12;return;}
-  var base=Math.atan2(t.y-p.y,t.x-p.x),col=WEAPONS.ruler.color;
+  var base=Math.atan2(t.y-(p.y-3),t.x-p.x),col=WEAPONS.ruler.color;
   for(var i=0;i<s.count;i++){
     var ang=base+(i-(s.count-1)/2)*.22,crit=Math.random()<p.crit;
     G.bullets.push({x:p.x,y:p.y-3,vx:Math.cos(ang)*s.speed,vy:Math.sin(ang)*s.speed,
-      dmg:s.dmg*G.dmgMul*(crit?p.critMul:1),crit:crit,r:5,life:3.2,pierce:99,hits:[],color:col,
+      dmg:s.dmg*G.dmgMul*(crit?p.critMul:1),crit:crit,r:5,wid:w.id,turn:s.turn,traveled:0,pierce:99,hits:[],color:col,
       boom:true,phase:'out',range:s.range,speed:s.speed,spin:0});
   }
   beep(520,.06,'triangle',.02);
@@ -111,11 +111,11 @@ function fireNova(w,s){
   beep(isShield?420:300,.15,'triangle',.03);
 }
 function fireLob(w,s){
-  var p=G.player,t=nearestEnemy(p.x,p.y,400,true);
+  var p=G.player,t=nearestEnemy(p.x,p.y-4,s.range,true);
   if(!t){w.cd=.2;return;}
   var isFire=w.id==='fire';
   G.inkshots.push({x:p.x,y:p.y-4,tx:t.x,ty:t.y,target:t.id,speed:s.speed,
-    dmg:s.dmg,radius:s.radius,duration:isFire?0:s.duration,tick:s.tick||.35,life:2.2,spin:0,
+    dmg:s.dmg,radius:s.radius,duration:isFire?0:s.duration,tick:s.tick||.35,range:s.range,traveled:0,spin:0,
     color:isFire?'#ff9a3d':'#9fb0ff',knock:isFire?44:24,fire:isFire});
   muzzle(p.x,p.y-4,Math.atan2(t.y-p.y,t.x-p.x),isFire?'#ffb066':'#aebcff');
   beep(isFire?240:300,.1,'sine',.025);
@@ -239,16 +239,17 @@ function updateTurrets(dt){
     t.life-=dt;t.cd-=dt;
     if(t.life<=0){G.turrets.splice(i,1);continue;}
     if(t.cd>0)continue;
-    var best=null,bd=230*230;
+    var statsNow=weaponStats(G.weapons.find(function(w){return w.id===t.wid;}));
+    var best=null,bd=statsNow.range*statsNow.range;
     for(var j=0;j<G.enemies.length;j++){
       var e=G.enemies[j];if(e.dead)continue;
-      var d=dist2(t.x,t.y,e.x,e.y);if(d<bd){bd=d;best=e;}
+      var d=dist2(t.x,t.y,e.x,e.y);if(d<=bd){bd=d;best=e;}
     }
     if(!best){t.cd=.15;continue;}
     t.cd=t.fireCd;
     var a=Math.atan2(best.y-t.y,best.x-t.x);
     G.bullets.push({x:t.x,y:t.y,vx:Math.cos(a)*t.speed,vy:Math.sin(a)*t.speed,dmg:t.dmg*G.dmgMul,
-      crit:Math.random()<p.crit,r:3,life:2,pierce:t.pierce,hits:[],color:'#ffd84d',wid:'turret'});
+      crit:Math.random()<p.crit,r:3,range:statsNow.range,traveled:0,pierce:statsNow.pierce||0,hits:[],color:'#ffd84d',wid:'turret'});
     muzzle(t.x,t.y,a,'#ffd84d');
     beep(520,.04,'square',.014);
   }
@@ -261,16 +262,17 @@ function updateDrones(dt){
     var ox=p.x+Math.cos(d.ang)*d.rad,oy=p.y+Math.sin(d.ang)*d.rad;
     d.x=ox;d.y=oy;d.cd-=dt;
     if(d.cd>0)continue;
-    var best=null,bd=300*300;
+    var statsNow=weaponStats(G.weapons.find(function(w){return w.id===d.wid;}));
+    var best=null,bd=statsNow.range*statsNow.range;
     for(var j=0;j<G.enemies.length;j++){
       var e=G.enemies[j];if(e.dead)continue;
-      var dd=dist2(ox,oy,e.x,e.y);if(dd<bd){bd=dd;best=e;}
+      var dd=dist2(ox,oy,e.x,e.y);if(dd<=bd){bd=dd;best=e;}
     }
     if(!best){d.cd=.2;continue;}
     d.cd=d.rate;
     var a=Math.atan2(best.y-oy,best.x-ox);
     G.bullets.push({x:ox,y:oy,vx:Math.cos(a)*d.speed,vy:Math.sin(a)*d.speed,dmg:d.dmg*G.dmgMul,
-      crit:Math.random()<p.crit,r:2.6,life:2.4,pierce:0,hits:[],color:'#8fd0ff',wid:'drone',home:true});
+      crit:Math.random()<p.crit,r:2.6,range:statsNow.range,traveled:0,pierce:statsNow.pierce||0,hits:[],color:'#8fd0ff',wid:'drone',home:true});
     muzzle(ox,oy,a,'#8fd0ff');
   }
 }
@@ -321,7 +323,7 @@ function hurtPlayer(raw){
   }
   if(dmg<=0){p.invuln=.5;return;}
   p.hp-=dmg;p.invuln=.9;G.shake=7;G.hurt=.35;G.hitstop=.06;p.hurtT=.32;
-  var ang=Math.atan2(p.y-(G.lastEx||p.y-1),p.x-(G.lastEy||p.x));
+  var ang=Math.atan2(p.y-(G.lastEy??p.y-1),p.x-(G.lastEx??p.x));
   p.x+=Math.cos(ang)*14;p.y+=Math.sin(ang)*14;
   burst(p.x,p.y,'#ff5d6c',8);
   if(Math.random()<.4)addText(p.x,p.y-14,pick(COMPLAINTS),'#ff9f9f',8);
@@ -417,7 +419,7 @@ function updateEnemy(e,dt){
     if(e.shootCd<=0&&dd<range&&dd>34){
       enemyShoot(e,{speed:e.ranged?112:96,dmg:e.dmg*(e.ranged?.8:.65),color:TYPES[e.kind].color});
       e.atkT=.3;
-      e.shootCd=Math.max(1.4,2.8-G.time/520)*(0.85+Math.random()*.3);
+      e.shootCd=Math.max(1.4,2.8-G.time/520+Math.min(1.4,G.ebullets.length*.007))*(0.85+Math.random()*.3);
     }
   }
   // 自爆怪
@@ -454,7 +456,7 @@ function eliteSkill(e,skill,dd,nx,ny){
   }else if(skill==='bookrain'){ // 图书管理员：扇形书页弹幕
     var base=Math.atan2(p.y-e.y,p.x-e.x);
     for(var i=0;i<7;i++){var a=base+(i-3)*.26;
-      G.ebullets.push({x:e.x,y:e.y,vx:Math.cos(a)*104,vy:Math.sin(a)*104,r:4.2,dmg:e.dmg*.75,life:4.5,color:'#9fd8ff',book:true});}
+      G.ebullets.push({x:e.x,y:e.y,vx:Math.cos(a)*104,vy:Math.sin(a)*104,r:4.2,dmg:e.dmg*.75,color:'#9fd8ff',book:true});}
     for(var k=0;k<4;k++)G.fx.push({kind:'page',x:e.x+(Math.random()-.5)*14,y:e.y-8,life:.6,max:.6,a:Math.random()*6});
     beep(520,.1,'triangle',.04);
   }else if(skill==='charge'){ // 食堂大妈：直线冲撞
@@ -494,13 +496,13 @@ function updateBoss(e,dt,dd,nx,ny){
   var base=Math.atan2(p.y-e.y,p.x-e.x),spread=e.bossPhase===2?.28:.2;
   for(var i=0;i<n;i++){
     var a=base+(i-(n-1)/2)*spread;
-    G.ebullets.push({x:e.x,y:e.y,vx:Math.cos(a)*96,vy:Math.sin(a)*96,r:4.6,dmg:e.dmg*.8,life:5,color:'#ff6b7a',boss:true});
+    G.ebullets.push({x:e.x,y:e.y,vx:Math.cos(a)*96,vy:Math.sin(a)*96,r:4.6,dmg:e.dmg*.8,color:'#ff6b7a',boss:true});
   }
   if(e.bossPhase===2){
     e.spiral=(e.spiral||0)+.5;
     for(var j=0;j<5;j++){
       var aa=e.spiral+j*1.256;
-      G.ebullets.push({x:e.x,y:e.y,vx:Math.cos(aa)*72,vy:Math.sin(aa)*72,r:3.6,dmg:e.dmg*.5,life:6,color:'#c77dff',boss:true});
+      G.ebullets.push({x:e.x,y:e.y,vx:Math.cos(aa)*72,vy:Math.sin(aa)*72,r:3.6,dmg:e.dmg*.5,color:'#c77dff',boss:true});
     }
   }
   e.shootCd=e.bossPhase===2?1.0:(e.bossPhase===1?1.4:1.9);
@@ -602,80 +604,21 @@ function update(dt){
   updateTurrets(dt);
   updateDrones(dt);
 
-  // 子弹
   for(var bi=G.bullets.length-1;bi>=0;bi--){
-    var bu=G.bullets[bi];
-    if(bu.boom){
-      // 回旋类：外飞达到射程后折返，回到玩家身边消失
-      bu.spin=(bu.spin||0)+dt*14;
-      var bdx,bdy,bd;
-      if(bu.phase==='out'){
-        bu.traveled=(bu.traveled||0)+Math.hypot(bu.vx,bu.vy)*dt;
-        bu.x+=bu.vx*dt;bu.y+=bu.vy*dt;
-        if(bu.traveled>=bu.range){bu.phase='back';bu.hits=[];}
-      }else{
-        bdx=p.x-bu.x;bdy=p.y-bu.y;bd=Math.hypot(bdx,bdy)||1;
-        if(bd<16){bu.life=0;}
-        else{var bsp=bu.speed*1.15;bu.vx=bdx/bd*bsp;bu.vy=bdy/bd*bsp;bu.x+=bu.vx*dt;bu.y+=bu.vy*dt;}
-      }
-    }else{
-      if(bu.home){
-        var hb=null,hd=260*260;
-        for(var hj=0;hj<G.enemies.length;hj++){
-          var he=G.enemies[hj];if(he.dead)continue;
-          var hdist=dist2(bu.x,bu.y,he.x,he.y);
-          if(hdist<hd){hd=hdist;hb=he;}
-        }
-        if(hb){
-          var ha=Math.atan2(hb.y-bu.y,hb.x-bu.x);
-          var hcur=Math.atan2(bu.vy,bu.vx);
-          var hdiff=Math.atan2(Math.sin(ha-hcur),Math.cos(ha-hcur));
-          var hsp=Math.hypot(bu.vx,bu.vy);
-          hcur+=clamp(hdiff,-6*dt,6*dt);
-          bu.vx=Math.cos(hcur)*hsp;bu.vy=Math.sin(hcur)*hsp;
-        }
-      }
-      bu.x+=bu.vx*dt;bu.y+=bu.vy*dt;
-    }
-    var dead=false;
-    if(bu.boom){
-      // 回旋类保留寿命，折返到玩家身边才消失
-      bu.life-=dt;
-      if(bu.life<=0)dead=true;
-    }else{
-      // 普通弹道不再因飞行时间消失：命中敌人后才销毁，飞出世界边界外才清理
-      if(bu.x<-260||bu.x>WORLD_W+260||bu.y<-260||bu.y>WORLD_H+260)dead=true;
-    }
-    if(!dead){
-      for(var ei=G.enemies.length-1;ei>=0;ei--){
-        var en=G.enemies[ei];if(en.dead||bu.hits.indexOf(en.id)>=0)continue;
-        if(dist2(bu.x,bu.y,en.x,en.y)<(en.r+bu.r)*(en.r+bu.r)){
-          var ka=Math.atan2(bu.vy,bu.vx);
-          damageEnemy(en,bu.dmg,bu.crit,Math.cos(ka)*10,Math.sin(ka)*10,bu.color,WEP_ELEM[bu.wid]||null);
-          if(bu.slow){en.slow=Math.max(en.slow||0,bu.slow);spark(bu.x,bu.y,'#bfe6ff',4,70);}
-          bu.hits.push(en.id);
-          if(bu.boom){
-            G.fx.push({kind:'slash',x:bu.x,y:bu.y,r:11,a0:ka-1.15,a1:ka+1.15,life:.15,max:.15,color:bu.color,w:3});
-          }else{
-            burst(bu.x,bu.y,bu.slow?'#bfe6ff':'#ffe9a8',3);
-            if(bu.pierce>0)bu.pierce--;else dead=true;
-          }
-          break;
-        }
-      }
-    }
-    if(dead)G.bullets.splice(bi,1);
+    if(advanceShot(G.bullets[bi],dt))G.bullets.splice(bi,1);
   }
 
   // 墨瓶投掷
   for(var isi=G.inkshots.length-1;isi>=0;isi--){
-    var sh=G.inkshots[isi];sh.life-=dt;sh.spin+=dt*14;
+    var sh=G.inkshots[isi];sh.spin+=dt*14;
     var tg=null;
     if(sh.target){for(var te=0;te<G.enemies.length;te++){var en0=G.enemies[te];if(!en0.dead&&en0.id===sh.target){tg=en0;break;}}}
     if(tg){sh.tx=tg.x;sh.ty=tg.y;}
     var sdx=sh.tx-sh.x,sdy=sh.ty-sh.y,sd=Math.hypot(sdx,sdy);
-    if(sd>1){var step=Math.min(sd,sh.speed*dt);sh.x+=sdx/sd*step;sh.y+=sdy/sd*step;}
-    if(sd<12||sh.life<=0){explodeInk(sh);G.inkshots.splice(isi,1);}
+    var step=Math.min(sd,sh.speed*dt,sh.range-sh.traveled);
+    if(sd>0){sh.x+=sdx/sd*step;sh.y+=sdy/sd*step;sh.traveled+=step;}
+    if(step>=sd){explodeInk(sh);G.inkshots.splice(isi,1);}
+    else if(sh.traveled>=sh.range-1e-7){fadeShot(sh);G.inkshots.splice(isi,1);}
   }
 
   // 墨池
@@ -717,19 +660,8 @@ function update(dt){
     if(G.state!=='playing')return;
   }
 
-  // Boss 弹幕
-  for(var eb=G.ebullets.length-1;eb>=0;eb--){
-    var b=G.ebullets[eb];
-    b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
-    var bdead=b.life<=0||b.x<0||b.y<0||b.x>WORLD_W||b.y>WORLD_H;
-    if(!bdead&&p.invuln<=0&&dist2(p.x,p.y,b.x,b.y)<(p.r+b.r)*(p.r+b.r)){
-      bdead=true;
-      p.hp-=(b.dmg||18)*(1-G.armor)*(G.daily&&G.daily.glass?1.5:1);p.invuln=.9;G.shake=7;G.hurt=.35;G.hitstop=.06;
-      burst(p.x,p.y,'#ff5d6c',8);beep(150,.18,'sawtooth',.05);
-      if(p.hp<=0){p.hp=0;endGame(false,'挂科了…');return;}
-    }
-    if(bdead)G.ebullets.splice(eb,1);
-  }
+  advanceEnemyShots(dt);
+  if(G.state!=='playing')return;
 
   // 经验：仅在磁吸范围内吸附，越近越快；出生极短延迟避免刚掉落就瞬移
   for(var gi=G.gems.length-1;gi>=0;gi--){

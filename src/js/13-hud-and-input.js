@@ -22,6 +22,7 @@ function startGame(){
   document.querySelectorAll('.global-toast').forEach(function(el){el.remove();});
   draftKeySelect=null;lastDraftAt=-Infinity;charIdleStop();joyEnd();keys.clear();$('ecPicked').classList.remove('on');closePanels();
   newGame();
+  blessPick=null;blessDraft=null;saveBlessPick();
   mapCanvas(G.map);
   G.cam.x=clamp(G.player.x-W/2,0,Math.max(0,WORLD_W-W));
   G.cam.y=clamp(G.player.y-H/2,0,Math.max(0,WORLD_H-H));
@@ -46,11 +47,11 @@ function renderPause(){
   var box=$('pauseSkills');if(!box)return;box.innerHTML='';
   var wg=document.createElement('div');wg.className='ps-group';wg.textContent='武器 / 技能';box.appendChild(wg);
   G.weapons.forEach(function(w){
-    var evo=w.evolved&&EVO[w.id],def=WEAPONS[w.id];
+    var evo=w.evolved&&EVO[w.id],def=WEAPONS[w.id],shotStats=weaponStats(w);
     var row=document.createElement('div');row.className='ps-chip'+(evo?' evo':'');
     row.innerHTML='<span class="ico">'+ecPic(evo?'evo_'+w.id:w.id==='gold'?'coin':w.id)+'</span>'+
       '<span>'+(evo?EVO[w.id].name:def.name)+'</span>'+
-      '<span class="lv">Lv.'+w.lv+(evo?' · 超武':'')+'</span>';
+      '<span class="lv">Lv.'+w.lv+(evo?' · 超武':'')+(shotStats.range?' · '+(w.id==='ruler'?'折返'+shotStats.turn+' / 总程':'射程')+shotStats.range:'')+'</span>';
     box.appendChild(row);
   });
   var pg=document.createElement('div');pg.className='ps-group';pg.textContent='被动天赋';box.appendChild(pg);
@@ -70,14 +71,14 @@ function togglePause(){joyEnd();keys.clear();
 }
 $('startBtn').addEventListener('click',function(e){e.currentTarget.blur();startGame();});
 $('rerollBless').addEventListener('click',function(e){e.currentTarget.blur();rollBlessings();});
-var SUB_PANELS=['ecSheet','savePanel','blessPickPanel','skinPanel','codexPanel','helpPanel','skillPanel','talent','questPanel','achPanel','chestPanel','rankPanel','lorePanel'];
+var SUB_PANELS=['bonusPanel','ecSheet','savePanel','blessPickPanel','skinPanel','codexPanel','helpPanel','skillPanel','talent','questPanel','achPanel','chestPanel','rankPanel','lorePanel'];
 function closePanels(){if(typeof CHARS!=='undefined'&&CHARS&&typeof MAPS!=='undefined'&&MAPS)ecSync();SUB_PANELS.forEach(function(id){var el=$(id);if(el)el.classList.add('hidden');});}
 function openPanel(id){
   closePanels();
   if(id==='blessPickPanel'){if(!blessChoices.length)rollBlessings();else renderBlessings();}
   if(id==='skinPanel')renderSkins();
   if(id==='codexPanel')renderBlessShop();
-  if(id==='skillPanel'){skillTab='weapon';skillNeedTop=true;renderSkillShop();}
+  if(id==='skillPanel'){previewLevel=1;skillTab='weapon';skillNeedTop=true;renderSkillShop();}
   if(id==='questPanel'){questResetIfNew();renderQuests();updateQuestSummary();}
   if(id==='achPanel'){checkAchievements(true);renderAch();updateAchSummary();}
   if(id==='chestPanel'){updateChestSummary();}
@@ -153,7 +154,7 @@ $('openSave').addEventListener('click',function(e){
 $('saveBack').addEventListener('click',function(e){e.currentTarget.blur();closePanels();});
 $('saveExport').addEventListener('click',function(e){
   e.currentTarget.blur();
-  var data={v:'7.0.0',at:new Date().toISOString(),store:{}};
+  var data={v:'7.1.0',at:new Date().toISOString(),store:{}};
   try{
     for(var i=0;i<localStorage.length;i++){
       var k=localStorage.key(i);
@@ -231,6 +232,7 @@ $('codexBack').addEventListener('click',function(e){e.currentTarget.blur();close
 $('helpBack').addEventListener('click',function(e){e.currentTarget.blur();closePanels();});
 $('skillBack').addEventListener('click',function(e){e.currentTarget.blur();closePanels();});
 function goLobby(){
+  clearShots();
   $('over').classList.add('hidden');
   $('pauseMenu').classList.add('hidden');
   $('levelup').classList.add('hidden');
@@ -356,7 +358,7 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 /* 调试 / 素材导出接口：供美术验收、截图与后续素材替换使用 */
-window.__EC={version:'7.0.0',COURSES:COURSES,courseId:function(){return courseId;},PAL:PAL,CHARS:CHARS,SKINS:SKINS,TYPES:TYPES,MAPS:MAPS,WEAPONS:WEAPONS,PASSIVES:PASSIVES,
+window.__EC={version:'7.1.0',COURSES:COURSES,courseId:function(){return courseId;},PAL:PAL,CHARS:CHARS,SKINS:SKINS,TYPES:TYPES,MAPS:MAPS,WEAPONS:WEAPONS,PASSIVES:PASSIVES,
   heroSprite:heroSprite,monSprite:monSprite,drawHero:drawHero,drawMon:drawMon,iconURL:iconURL,iconCanvas:iconCanvas,ICONS:ICONS,
   state:function(){return G;},spawn:spawnEnemy,gainXp:gainXp,openLevelUp:openLevelUp,hurtPlayer:hurtPlayer,meta:function(){return _mapMeta;}};
 })();

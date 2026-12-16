@@ -7,9 +7,10 @@ function ecSync(){
   if(!$('ecActor')||!CHARS||!MAPS)return;
   if(!isMapUnlocked(curMap())||!MAPS.some(function(m){return m.id===mapId;})){mapId='teach';saveMap();}
   var c=CHARS.find(function(x){return x.id===charId;})||CHARS[0], m=curMap(), co=currentCourse();
+  syncBonus();
   $('heroName').textContent=c.name;
   $('ecStage').textContent=m.name;
-  $('ecCourse').textContent=co.name;
+  $('ecCourse').textContent=co.id==='none'?'选择地图':co.name;
   $('ecMapPix').innerHTML=ecPic('map_'+m.id);
   $('ecMap').setAttribute('aria-label',m.name+' · '+co.name+'，更改地图和课程');
   $('toCharBtn').setAttribute('aria-label',c.name+'，更改出战角色');
@@ -69,6 +70,8 @@ function ecInit(){
     var e=document.createElement('i');
     e.style.cssText='--x:'+((i*37)%100)+'%;--s:'+(4+(i*13)%6)+'s;--d:-'+(i*.83)+'s';particles.appendChild(e);
   }
+  $('bonusOpen').onclick=function(){openPanel('bonusPanel');showBonus('course');};
+  $('bonusClose').onclick=function(){closePanels();};
   $('quickStart').onclick=function(){this.blur();pendingDaily=false;startGame();};
   $('ecTasks').onclick=function(){ecOpenNav(true);};
   $('ecMore').onclick=function(){ecOpenNav(false);};

@@ -77,15 +77,16 @@ var COURSE_KEY='zaoba_course_v1';
 var COURSES=[
  {id:'math',name:'高等数学',en:'ADVANCED MATH',sig:'∑',tone:'gold',desc:'精确计算，放大关键一击。',effect:'暴击率 +8% · 暴击伤害 +25% · 移速 -4%',apply:function(g){g.player.crit+=.08;g.player.critMul+=.25;g.speedMul*=.96;}},
  {id:'sport',name:'体育课',en:'PHYSICAL ED.',sig:'跑',tone:'green',desc:'保持移动，用速度掌控战场。',effect:'移动速度 +14% · 最大生命 -5%',apply:function(g){g.speedMul*=1.14;g.player.maxHp*=.95;g.player.hp*=.95;}},
- {id:'chem',name:'化学实验',en:'CHEMISTRY LAB',sig:'⚗',tone:'orange',desc:'扩大实验反应，让范围技能更危险。',effect:'武器范围 +14% · 伤害 -3%',apply:function(g){g.areaMul*=1.14;g.dmgMul*=.97;}},
+ {id:'chem',name:'化学实验',en:'CHEMISTRY LAB',sig:'⚗',tone:'orange',desc:'扩大实验反应，让范围技能更危险。',effect:'半径和射程 +14% · 伤害 -3%',apply:function(g){g.areaMul*=1.14;g.dmgMul*=.97;}},
  {id:'cs',name:'计算机课',en:'COMPUTER SCIENCE',sig:'01',tone:'cyan',desc:'优化自动武器，让攻击节奏更密集。',effect:'攻击速度 +11% · 最大生命 -4%',apply:function(g){g.rateMul*=1.11;g.player.maxHp*=.96;g.player.hp*=.96;}},
  {id:'english',name:'英语课',en:'ENGLISH',sig:'A+',tone:'pink',desc:'强化远程弹道与追踪效率。',effect:'弹道速度 +16% · 经验获取 -5%',apply:function(g){g.projMul*=1.16;g.xpMul*=.95;}},
  {id:'library',name:'图书馆自习',en:'LIBRARY STUDY',sig:'书',tone:'blue',desc:'沉下心积累知识，更快完成构筑。',effect:'经验获取 +18% · 伤害 -4%',apply:function(g){g.xpMul*=1.18;g.dmgMul*=.96;}}
 ];
-var courseId='math';
-try{courseId=localStorage.getItem(COURSE_KEY)||'math';}catch(e){}
-if(!COURSES.some(function(c){return c.id===courseId;}))courseId='math';
-function currentCourse(){return COURSES.filter(function(c){return c.id===courseId;})[0]||COURSES[0];}
+var NO_COURSE={id:'none',name:'课程未选',effect:'不带课程加成或减益',apply:function(){}};
+var courseId='none';
+try{courseId=localStorage.getItem(COURSE_KEY)||'none';}catch(e){}
+if(!COURSES.some(function(c){return c.id===courseId;}))courseId='none';
+function currentCourse(){return COURSES.filter(function(c){return c.id===courseId;})[0]||NO_COURSE;}
 function renderCourseDeck(){
  var box=$('courseDeck');if(!box)return;ecKit();
  box.innerHTML='';
@@ -126,7 +127,8 @@ var best=0;
 try{best=parseInt(localStorage.getItem('zaoba_best')||'0',10)||0;}catch(e){}
 $('bestMenu').textContent=best;
 
-function newGame(){
+function openingStats(){
+  var G;
   var c=CHARS.filter(function(x){return x.id===charId&&isCharOwned(x.id);})[0]||CHARS[0];
   var hp0=76*c.hp+meta.hp*15;
   var M=curMap();
@@ -162,9 +164,14 @@ function newGame(){
       BLESSINGS[bi].apply(G);break;
     }
   }
-  G.course={id:currentCourse().id,name:currentCourse().name};
+  G.course=courseId==='none'?null:{id:currentCourse().id,name:currentCourse().name};
   currentCourse().apply(G);
-  addWeapon(c.start,true);
+  G.startWeapon=c.start;
+  return G;
+}
+function newGame(){
+  G=openingStats();
+  addWeapon(G.startWeapon,true);
   if(meta.startLv){
     meta.startLv=clamp(Math.floor(meta.startLv),0,100);
     for(var sl=0;sl<meta.startLv;sl++){G.level++;G.xpNext=xpNeed(G.level);}
@@ -302,7 +309,7 @@ function triggerReaction(e,r,dmg){
       if(!t2||t2.dead)continue;
       var a=Math.atan2(t2.y-e.y,t2.x-e.x);
       G.bullets.push({x:e.x,y:e.y,vx:Math.cos(a)*260,vy:Math.sin(a)*260,dmg:dmg*.6,crit:false,r:3,
-        life:2.2,pierce:1,hits:[],color:'#c77dff',home:true,wid:'halo'});
+        range:Math.round(r.range*G.areaMul),traveled:0,pierce:1,hits:[],color:'#c77dff',home:true,wid:'halo'});
     }
   }else if(r.id==='chain'){
     var hitN=0;

@@ -256,7 +256,7 @@ function drawPlayer(){
   ctx.beginPath();ctx.arc(sx,sy,p.magnet,0,Math.PI*2);ctx.stroke();
   ctx.setLineDash([]);
   ctx.restore();
-  if(p.invuln>0&&Math.floor(G.time*18)%2===0&&p.hp>0)return;
+  var blinking=p.invuln>0&&Math.floor(G.time*18)%2===0&&p.hp>0;
   var st='idle';
   if(p.hp<=0)st='dead';
   else if(p.hurtT>0)st='hurt';
@@ -268,6 +268,7 @@ function drawPlayer(){
   var sc=1.35,w=32,h=32;
   ctx.save();
   ctx.translate(sx,sy);
+  if(blinking)ctx.globalAlpha=.72;
   if(p.face<0)ctx.scale(-1,1);
   if(st==='dead'){ctx.translate(0,6);ctx.rotate(-1.2);}
   ctx.drawImage(spr,-Math.round(w/2),-h+Math.round(16*sc*.5),w,h);
@@ -485,7 +486,23 @@ function render(){
   ctx.globalCompositeOperation='lighter';
   ctx.lineCap='round';
   for(var eb2=0;eb2<G.ebullets.length;eb2++){var bb=G.ebullets[eb2];
-    var bbx=bb.x-G.cam.x,bby=bb.y-G.cam.y,bc=bb.color||'#ff5d6c';
+    var bbx=bb.x-G.cam.x,bby=bb.y-G.cam.y,bc='#ff365d';
+    if(bbx<0||bbx>W||bby<0||bby>H){
+      // Warn only for rounds projected to enter the view within 0.45 seconds.
+      var px=bbx+bb.vx*.45,py=bby+bb.vy*.45;
+      if(px>=0&&px<=W&&py>=0&&py<=H){
+        ctx.save();ctx.globalCompositeOperation='source-over';
+        ctx.translate(clamp(bbx,9,W-9),clamp(bby,9,H-9));
+        ctx.rotate(Math.atan2(bb.vy,bb.vx));
+        ctx.fillStyle='#490d34';ctx.fillRect(-5,-6,10,12);
+        ctx.fillStyle='#ff5271';
+        for(var n=0;n<5;n++)ctx.fillRect(1-n,n-4,3,9-2*n);
+        ctx.restore();
+      }
+      if(bbx< -14||bbx>W+14||bby< -14||bby>H+14)continue;
+    }
+    ctx.globalCompositeOperation='source-over';
+    ctx.fillStyle='#430d30';ctx.beginPath();ctx.arc(bbx,bby,6,0,6.29);ctx.fill();
     var pulse=1+0.18*Math.sin(G.time*12+bb.x*0.13);
     ctx.strokeStyle=bc+'99';ctx.lineWidth=3;
     ctx.beginPath();ctx.moveTo(bbx,bby);ctx.lineTo(bbx-bb.vx*.05,bby-bb.vy*.05);ctx.stroke();
@@ -501,6 +518,7 @@ function render(){
   // 子弹（带拖尾+发光）
   ctx.globalCompositeOperation='lighter';
   for(var b=0;b<G.bullets.length;b++){var bu=G.bullets[b],bx=bu.x-G.cam.x,by=bu.y-G.cam.y;
+    if(bx< -24||by< -24||bx>W+24||by>H+24)continue;
     if(bu.boom){
       ctx.save();ctx.translate(bx,by);ctx.rotate(Math.atan2(bu.vy,bu.vx)+(bu.spin||0));
       ctx.shadowColor=bu.color||'#7fe0c8';ctx.shadowBlur=7;
@@ -509,7 +527,7 @@ function render(){
       ctx.fillStyle='#1f5c54';for(var rt=-4;rt<=4;rt+=3)ctx.fillRect(rt,-2,1,2);
       ctx.restore();
     }else{
-      var bc=bu.crit?'#ffd84d':(bu.slow?'#bfe6ff':(bu.color||'#ffe9a8'));
+      var bc=bu.crit?'#ffd84d':(bu.slow?'#bfe6ff':'#77e9ff');
       ctx.strokeStyle=bc+'55';ctx.lineWidth=2.5;ctx.lineCap='round';
       ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx-bu.vx*.045,by-bu.vy*.045);ctx.stroke();
       if(bu.wid==='dart'){
