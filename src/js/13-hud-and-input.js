@@ -163,7 +163,7 @@ $('saveExport').addEventListener('click',function(e){
   try{
     for(var i=0;i<localStorage.length;i++){
       var k=localStorage.key(i);
-      if(k&&k.indexOf('zaoba_')===0&&k!=='zaoba_muted_v1')data.store[k]=localStorage.getItem(k);
+      if(k&&k.indexOf('zaoba_cheat_')===0&&k!=='zaoba_cheat_muted_v1')data.store[k]=localStorage.getItem(k);
     }
     var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
     var a=document.createElement('a');
@@ -183,7 +183,7 @@ $('saveFile').addEventListener('change',function(ev){
       var obj=JSON.parse(String(rd.result));
       var store=obj&&obj.store?obj.store:obj;
       if(!store||typeof store!=='object')throw new Error('bad');
-      var keys=Object.keys(store).filter(function(k){return /^zaoba_[a-z0-9_]+$/.test(k);});
+      var keys=Object.keys(store).filter(function(k){return /^zaoba_cheat_[a-z0-9_]+$/.test(k);});
       if(!keys.length||keys.length>80)throw new Error('missing save');
       var n=keys.length,old=Object.create(null),vals=Object.create(null);
       keys.forEach(function(k){
@@ -191,7 +191,7 @@ $('saveFile').addEventListener('change',function(ev){
         if(typeof s!=='string'&&typeof s!=='number')throw new Error('invalid record');
         s=String(s);
         if(/^\s*[\[{]/.test(s))JSON.parse(s);
-        if(k==='zaoba_meta_v3'){var value=JSON.parse(s);if(!value||typeof value!=='object'||(value.startLv||0)>100||(value.startLv||0)<0)throw new Error('invalid progress');}
+        if(k==='zaoba_cheat_meta_v3'){var value=JSON.parse(s);if(!value||typeof value!=='object'||(value.startLv||0)>100||(value.startLv||0)<0)throw new Error('invalid progress');}
         vals[k]=s;old[k]=localStorage.getItem(k);
       });
       if(!confirm('导入存档会替换其中 '+n+' 项本机进度。建议先导出当前存档，确定继续？'))return;
@@ -208,7 +208,7 @@ $('saveReset').addEventListener('click',function(e){
   if(!confirm('确定清空全部本地进度？此操作不可恢复，建议先导出存档。'))return;
   try{
     var del=[];
-    for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('zaoba_')===0)del.push(k);}
+    for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('zaoba_cheat_')===0)del.push(k);}
     del.forEach(function(k){localStorage.removeItem(k);});
   }catch(err){}
   toast('已重置，正在重载…','🧹');
@@ -338,8 +338,8 @@ cv.addEventListener('touchcancel',touchEnd);
 cv.addEventListener('contextmenu',function(e){e.preventDefault();});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&G&&G.state==='playing')togglePause();});
 
-{{part:js/14-campus9.js}}{{part:js/15-course-centre14.js}}{{part:js/16-store14.js}}
-ecInit();installCampus9();installUnified14();setupActionControls8();newGame();G.state='menu';renderTalents();updateCoinMenu();renderCourseDeck();renderChronicle();
+{{part:js/14-campus9.js}}{{part:js/15-course-centre14.js}}{{part:js/16-store14.js}}{{part:js/17-cheat14.js}}
+ecInit();installCampus9();installUnified14();installCheat14();setupActionControls8();newGame();G.state='menu';renderTalents();updateCoinMenu();renderCourseDeck();renderChronicle();
 drawLogoMark();paintLobbyIcons();renderSoundBtn();renderCharStrip();updateLobbyProgress();animateHeroShow();questResetIfNew();updateQuestSummary();updateAchSummary();updateChestSummary();lobbyBgStart();
 updateDailySummary();updateRankSummary();
 checkAchievements(true);

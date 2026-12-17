@@ -2,7 +2,7 @@
    only; do not equate emulated window size with actual handset performance. */
 var perf8={mode:'auto',visual:2,avg:16.66,count:0,frames:0,last:0,switched:0};
 try{
-  var q8=localStorage.getItem('zaoba_graphics_v8');
+  var q8=localStorage.getItem('zaoba_cheat_graphics_v8');
   if(['auto','quality','lite'].includes(q8))perf8.mode=q8;
 }catch(ignore){}
 if(perf8.mode==='lite')perf8.visual=1;
@@ -25,7 +25,7 @@ function gfxLabel8(){
 }
 function cycleQuality8(){
   perf8.mode={auto:'lite',lite:'quality',quality:'auto'}[perf8.mode];perf8.visual=perf8.mode==='lite'?1:2;
-  try{localStorage.setItem('zaoba_graphics_v8',perf8.mode);}catch(ignore){}
+  try{localStorage.setItem('zaoba_cheat_graphics_v8',perf8.mode);}catch(ignore){}
   gfxLabel8();toast('画质：'+({auto:'自动适配',quality:'精细',lite:'轻量'}[perf8.mode]),'help');
 }
 var indexed8=false,spatial8=new Map(),spares8=[],segmentFind8=[];

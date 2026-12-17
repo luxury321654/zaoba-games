@@ -221,7 +221,7 @@ var PASSIVES=[
 var HEAL={id:'heal',ico:'🍱',name:'干饭回血',desc:'回复 32 点生命',max:99,apply:function(g){g.player.hp=Math.min(g.player.maxHp,g.player.hp+32);}};
 
 /* 技能库解锁：免费三角色的初始武器 + 免费被动默认拥有；其余金币购买 */
-var SKILL_OWN_KEY='zaoba_owned_skills_v1';
+var SKILL_OWN_KEY='zaoba_cheat_owned_skills_v1';
 var ownedSkills=null;
 try{ownedSkills=JSON.parse(localStorage.getItem(SKILL_OWN_KEY)||'null');}catch(e){ownedSkills=null;}
 if(!ownedSkills||typeof ownedSkills!=='object'){ownedSkills={};}
@@ -230,8 +230,8 @@ if(!ownedSkills||typeof ownedSkills!=='object'){ownedSkills={};}
 PASSIVES.forEach(function(p){if(!p.price&&!ownedSkills[p.id])ownedSkills[p.id]=true;});
 // 技能存档版本：v2 起爆裂火球改为金币购买，回收上一版误自动发放的火球
 try{
-  var SKILL_VER=2,sv=parseInt(localStorage.getItem('zaoba_skill_ver')||'1',10)||1;
-  if(sv<SKILL_VER){delete ownedSkills.fire;localStorage.setItem('zaoba_skill_ver',String(SKILL_VER));}
+  var SKILL_VER=2,sv=parseInt(localStorage.getItem('zaoba_cheat_skill_ver')||'1',10)||1;
+  if(sv<SKILL_VER){delete ownedSkills.fire;localStorage.setItem('zaoba_cheat_skill_ver',String(SKILL_VER));}
 }catch(e){}
 try{localStorage.setItem(SKILL_OWN_KEY,JSON.stringify(ownedSkills));}catch(e){}
 function isSkillOwned(id){return !!(ownedSkills&&ownedSkills[id]);}
@@ -319,7 +319,7 @@ var BLESSINGS=[
  {id:'pierce',ico:'🎯',name:'穿透强化',price:600,desc:'所有弹道额外穿透 1 个敌人',apply:function(g){g.pierceBonus+=1;}},
  {id:'proj',ico:'💨',name:'弹道加速',price:400,desc:'弹道速度 +20%',apply:function(g){g.projMul*=1.2;}}
 ];
-var BLESS_OWN_KEY='zaoba_bless_owned_v1';
+var BLESS_OWN_KEY='zaoba_cheat_bless_owned_v1';
 var blessOwned=null;
 try{blessOwned=JSON.parse(localStorage.getItem(BLESS_OWN_KEY)||'null');}catch(e){blessOwned=null;}
 if(!blessOwned){
@@ -328,7 +328,7 @@ if(!blessOwned){
   try{localStorage.setItem(BLESS_OWN_KEY,JSON.stringify(blessOwned));}catch(e){}
 }
 function saveBlessOwned(){try{localStorage.setItem(BLESS_OWN_KEY,JSON.stringify(blessOwned));}catch(e){}}
-var BLESS_PICK_KEY='zaoba_bless_pick_v1';
+var BLESS_PICK_KEY='zaoba_cheat_bless_pick_v1';
 var blessChoices=[],blessDraft=null,blessPick=null;
 try{blessPick=localStorage.getItem(BLESS_PICK_KEY)||null;}catch(e){blessPick=null;}
 if(blessPick&&!BLESSINGS.some(function(b){return b.id===blessPick;}))blessPick=null;

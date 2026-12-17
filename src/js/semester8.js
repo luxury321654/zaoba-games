@@ -1,6 +1,6 @@
 /* Calendar activities, semesters and role bonds. This is all local earned
    progression; there are no servers, timers while the page is closed or payments. */
-var TERM8_KEY='zaoba_term_v8',pendingWeekly8=false;
+var TERM8_KEY='zaoba_cheat_term_v8',pendingWeekly8=false;
 function weekStart8(){
   var d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');

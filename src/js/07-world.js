@@ -50,7 +50,7 @@ var MAP_EXTRA=[ /* 后续地图的数据规划，暂未开放 */
  {id:'under',name:'地下实验室',hint:'变异精英，掉落特殊收集品'},
  {id:'core',name:'终极异变区域',hint:'最终 BOSS，多阶段剧情战'}
 ];
-var MAP_KEY='zaoba_map_v1';
+var MAP_KEY='zaoba_cheat_map_v1';
 var mapId='teach';
 try{mapId=localStorage.getItem(MAP_KEY)||'teach';}catch(e){}
 function curMap(){for(var i=0;i<MAPS.length;i++)if(MAPS[i].id===mapId)return MAPS[i];return MAPS[0];}
@@ -73,7 +73,7 @@ function saveMap(){try{localStorage.setItem(MAP_KEY,mapId);}catch(e){}}
 var COMPLAINTS=['我没玩手机！','老师我错了！','这题我会！','别点名我！','早八人不骗早八人'];
 
 /* ============ 选择一门课：EARLY CLASS 核心差异化系统 ============ */
-var COURSE_KEY='zaoba_course_v1';
+var COURSE_KEY='zaoba_cheat_course_v1';
 var COURSES=[
  {id:'math',name:'高等数学',en:'ADVANCED MATH',sig:'∑',tone:'gold',desc:'精确计算，放大关键一击。',effect:'暴击率 +8% · 暴击伤害 +25% · 移速 -4%',apply:function(g){g.player.crit+=.08;g.player.critMul+=.25;g.speedMul*=.96;}},
  {id:'sport',name:'体育课',en:'PHYSICAL ED.',sig:'跑',tone:'green',desc:'保持移动，用速度掌控战场。',effect:'移动速度 +14% · 最大生命 -5%',apply:function(g){g.speedMul*=1.14;g.player.maxHp*=.95;g.player.hp*=.95;}},
@@ -124,7 +124,7 @@ function renderChronicle(){
 /* ============ 状态 ============ */
 var G=null,keys=new Set(),joy=null,enemySeq=1;
 var best=0;
-try{best=parseInt(localStorage.getItem('zaoba_best')||'0',10)||0;}catch(e){}
+try{best=parseInt(localStorage.getItem('zaoba_cheat_best')||'0',10)||0;}catch(e){}
 $('bestMenu').textContent=best;
 
 function openingStats(){

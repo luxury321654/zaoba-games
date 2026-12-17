@@ -96,7 +96,7 @@ function finishGame(win,title){  settleCredit();
   if(win&&!G.winCounted){G.winCounted=true;stats.wins++;saveStats();updateLifeStats();}
   rewardsCampus8(win);semesterReward8(win);epilogue8(win);campusResult8();
   var sec=Math.max(0,Math.floor(G.time));
-  if(sec>best){best=sec;try{localStorage.setItem('zaoba_best',String(best));}catch(e){}}
+  if(sec>best){best=sec;try{localStorage.setItem('zaoba_cheat_best',String(best));}catch(e){}}
   addRank({runId:G.runId9,endless:!!G.endless,t:sec,lv:G.level,kills:G.kills,char:charId,date:todayStr(),daily:!!G.daily});
   if(G.daily){
     if(dailyData.date!==todayStr())dailyData={date:todayStr(),best:0,claimed:false};

@@ -58,7 +58,7 @@ function fireConfetti(big){
 }
 
 /* ============ 每日任务 ============ */
-var QUEST_KEY='zaoba_quest_v1';
+var QUEST_KEY='zaoba_cheat_quest_v1';
 var QUEST_DEFS=[
  {id:'kill',ico:'⚔️',name:'割草达人',desc:'今日累计击杀 200 个敌人',target:200,coin:120,credit:10},
  {id:'lv',ico:'📈',name:'升级不停',desc:'今日累计升级 15 次',target:15,coin:100,credit:10},
@@ -117,7 +117,7 @@ function renderQuests(){
 }
 
 /* ============ 成就殿堂（达成自动发奖） ============ */
-var ACH_KEY='zaoba_ach_v1';
+var ACH_KEY='zaoba_cheat_ach_v1';
 var achUnlocked={};
 try{var _ac=JSON.parse(localStorage.getItem(ACH_KEY)||'null');if(_ac)achUnlocked=_ac;}catch(e){}
 function saveAch(){try{localStorage.setItem(ACH_KEY,JSON.stringify(achUnlocked));}catch(e){}}
@@ -197,7 +197,7 @@ function renderAch(){
 }
 
 /* ============ 幸运宝箱（每日免费 + 金币抽奖 + 保底） ============ */
-var CHEST_KEY='zaoba_chest_v1';
+var CHEST_KEY='zaoba_cheat_chest_v1';
 var chestData={free:'',draws:0,pity:0};
 try{var _ch=JSON.parse(localStorage.getItem(CHEST_KEY)||'null');if(_ch)chestData=_ch;}catch(e){}
 function saveChest(){try{localStorage.setItem(CHEST_KEY,JSON.stringify(chestData));}catch(e){}}
@@ -275,7 +275,7 @@ function openChest(free){
 }
 
 /* ============ 每日挑战（按日期固定 modifier） ============ */
-var DAILY_KEY='zaoba_daily_v1';
+var DAILY_KEY='zaoba_cheat_daily_v1';
 var DAILY_MODS=[
  {id:'xp',ico:'📚',name:'学霸日',desc:'经验获取 +100%',xp:2},
  {id:'coin',ico:'💰',name:'财神日',desc:'金币掉落 +100%',coin:2},
@@ -300,7 +300,7 @@ function updateDailySummary(){
 var pendingDaily=false;
 
 /* ============ 本地排行榜 + 战绩 ============ */
-var RANK_KEY='zaoba_rank_v1';
+var RANK_KEY='zaoba_cheat_rank_v1';
 var ranks=[];
 try{var _rk=JSON.parse(localStorage.getItem(RANK_KEY)||'null');if(Array.isArray(_rk))ranks=_rk;}catch(e){}
 function saveRanks(){try{localStorage.setItem(RANK_KEY,JSON.stringify(ranks));}catch(e){}}
@@ -422,7 +422,7 @@ var CHARS=[
  {id:'liandan',name:'炼丹学长',ico:'⚗️',price:2100,req:'fire',desc:'伤害+15% 攻速+5% 暴击+8%<br>生命-10%·爆裂火球',dmg:1.15,rate:1.05,hp:.9,speed:1,xp:1,luck:0,crit:.08,start:'fire'}
 ];
 CHARS.push({id:'archivist',name:'毕业守门人',price:1,req:'projector',start:'projector',desc:'拾取范围 +18%<br>投影仪',dmg:1.1,hp:1.04,speed:1.03,xp:1,luck:.15,magnet:1.18});
-var OWN_CHAR_KEY='zaoba_owned_chars_v1';
+var OWN_CHAR_KEY='zaoba_cheat_owned_chars_v1';
 var ownedChars=null;
 try{ownedChars=JSON.parse(localStorage.getItem(OWN_CHAR_KEY)||'null');}catch(e){ownedChars=null;}
 if(!ownedChars||typeof ownedChars!=='object'){ownedChars={juan:true,sport:true,rich:true};try{localStorage.setItem(OWN_CHAR_KEY,JSON.stringify(ownedChars));}catch(e){}}
@@ -430,12 +430,12 @@ if(!ownedChars||typeof ownedChars!=='object'){ownedChars={juan:true,sport:true,r
 function saveOwnedChars(){try{localStorage.setItem(OWN_CHAR_KEY,JSON.stringify(ownedChars));}catch(e){}}
 function isCharOwned(id){return !!ownedChars[id];}
 var charId='juan';
-try{charId=localStorage.getItem('zaoba_char')||'juan';}catch(e){}
+try{charId=localStorage.getItem('zaoba_cheat_char')||'juan';}catch(e){}
 if(!isCharOwned(charId)||!CHARS.some(function(c){return c.id===charId;}))charId='juan';
 
 /* ============ 皮肤（金币购买，永久拥有） ============ */
-var SKIN_KEY='zaoba_skin_v1';
-var OWN_SKIN_KEY='zaoba_owned_skins_v1';
+var SKIN_KEY='zaoba_cheat_skin_v1';
+var OWN_SKIN_KEY='zaoba_cheat_owned_skins_v1';
 var skinSel={},ownedSkins={};
 try{skinSel=JSON.parse(localStorage.getItem(SKIN_KEY)||'{}')||{};}catch(e){skinSel={};}
 try{ownedSkins=JSON.parse(localStorage.getItem(OWN_SKIN_KEY)||'{}')||{};}catch(e){ownedSkins={};}
@@ -671,7 +671,7 @@ function renderChars(){
     var b=document.createElement('b'); b.textContent=c.name;d.title=owned?c.name:'解锁需要 '+c.price+' 金币';d.setAttribute('aria-label',c.name+(owned?'':'，需 '+c.price+' 金币')); d.appendChild(b);
     d.addEventListener('click',function(){
       if(isCharOwned(c.id)){
-        charId=c.id; try{ localStorage.setItem('zaoba_char',charId); }catch(e){}
+        charId=c.id; try{ localStorage.setItem('zaoba_cheat_char',charId); }catch(e){}
         beep(660,.07,'triangle',.04);
         renderChars(); renderCharDetail(); renderCharStrip();
         var hn=$('heroName'); if(hn) hn.textContent=c.name;
@@ -682,7 +682,7 @@ function renderChars(){
       if(!confirm('花费 '+c.price+' 金币解锁'+c.name+'？'))return;
       coins-=c.price; saveCoins(); updateCoinMenu();
       ownedChars[c.id]=true; saveOwnedChars();
-      charId=c.id; try{ localStorage.setItem('zaoba_char',charId); }catch(e){}
+      charId=c.id; try{ localStorage.setItem('zaoba_cheat_char',charId); }catch(e){}
       beep(990,.12,'triangle',.06);
       renderChars(); renderCharDetail(); renderCharStrip();
     });

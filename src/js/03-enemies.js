@@ -70,13 +70,13 @@ Object.assign(EMOJI_ICON,{
 });
 
 /* ============ 局外天赋 ============ */
-var META_KEY='zaoba_meta_v3';
+var META_KEY='zaoba_cheat_meta_v3';
 var meta={credit:0,dmg:0,hp:0,speed:0,xp:0,rate:0,crit:0,armor:0,magnet:0,coin:0,luck:0,startLv:0};
 try{var sv=JSON.parse(localStorage.getItem(META_KEY)||'null');if(sv)for(var k in meta)if(typeof sv[k]==='number'&&isFinite(sv[k]))meta[k]=sv[k];}catch(e){}
 function saveMeta(){try{localStorage.setItem(META_KEY,JSON.stringify(meta));}catch(e){}}
 
 /* ============ 累计战绩（皮肤解锁用） ============ */
-var STATS_KEY='zaoba_stats_v1';
+var STATS_KEY='zaoba_cheat_stats_v1';
 var stats={kills:0,wins:0,runs:0,credits:0,earned:0,evos:0,bosses:0,maxCombo:0,maxLevel:0};
 try{var sv2=JSON.parse(localStorage.getItem(STATS_KEY)||'null');if(sv2)for(var sk in stats)if(typeof sv2[sk]==='number'&&isFinite(sv2[sk]))stats[sk]=sv2[sk];}catch(e){}
 function saveStats(){try{localStorage.setItem(STATS_KEY,JSON.stringify(stats));}catch(e){}}
@@ -85,7 +85,7 @@ function updateLifeStats(){
 }
 
 /* ============ 金币钱包（局内掉落，结算入账） ============ */
-var COIN_KEY='zaoba_coins_v1';
+var COIN_KEY='zaoba_cheat_coins_v1';
 var coins=0;
 try{coins=parseInt(localStorage.getItem(COIN_KEY)||'0',10)||0;}catch(e){}
 function saveCoins(){try{localStorage.setItem(COIN_KEY,String(coins));}catch(e){}}
@@ -95,7 +95,7 @@ function updateCoinMenu(){var el=$('coinMenu');if(el)el.textContent=coins;
 }
 
 /* ============ 每日签到（连续签到递增金币） ============ */
-var CHECKIN_KEY='zaoba_checkin_v1';
+var CHECKIN_KEY='zaoba_cheat_checkin_v1';
 var checkin={date:'',streak:0};
 try{checkin=JSON.parse(localStorage.getItem(CHECKIN_KEY)||'{"date":"","streak":0}')||checkin;}catch(e){}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}

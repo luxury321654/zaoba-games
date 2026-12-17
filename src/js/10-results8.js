@@ -60,7 +60,7 @@ var TITLES8=[
  ['试卷还没翻面',function(d){return d.sec>=10;}],
  ['刚进校门的新同学',function(){return true;}]
 ];
-var ARCHIVE8_KEY='zaoba_report_titles_v8';
+var ARCHIVE8_KEY='zaoba_cheat_report_titles_v8';
 function loadArchive8(){
   var clean=Object.create(null),saved;
   try{saved=JSON.parse(localStorage.getItem(ARCHIVE8_KEY)||'{}');}catch(ignore){}

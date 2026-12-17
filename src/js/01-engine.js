@@ -22,8 +22,8 @@ applyViewport();
 
 /* ============ 音效 ============ */
 var AC=null,muted=false;
-try{muted=localStorage.getItem('zaoba_muted_v1')==='1';}catch(e){}
-function saveMuted(){try{localStorage.setItem('zaoba_muted_v1',muted?'1':'0');}catch(e){}}
+try{muted=localStorage.getItem('zaoba_cheat_muted_v1')==='1';}catch(e){}
+function saveMuted(){try{localStorage.setItem('zaoba_cheat_muted_v1',muted?'1':'0');}catch(e){}}
 function beep(f,d,t,v){
   if(muted)return;
   try{

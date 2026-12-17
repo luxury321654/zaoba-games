@@ -14,7 +14,7 @@ var ACTION_U8={
  dongmian:{name:'永冻早八',tip:'冻结并削弱大片敌群',color:'#a8ddff',ico:'frost'},
  liandan:{name:'熬制大反应',tip:'制造三片持续灼烧的区域',color:'#ff9875',ico:'beaker'}
 };
-var ACTION_AUTO8='zaoba_auto_ultimate_v8', autoUltimate8=false;
+var ACTION_AUTO8='zaoba_cheat_auto_ultimate_v8', autoUltimate8=false;
 try{autoUltimate8=localStorage.getItem(ACTION_AUTO8)==='1';}catch(ignore){}
 function initAction8(g){
  g.action8={energy:15,perfect:0,ultUsed:0,dashUsed:0,dashCd:0,dashT:0,slow:0,charge:0,buffs:[],view:null,lx:0,ly:0,left:0,ghosts:[],hit:new Set(),ui:''};

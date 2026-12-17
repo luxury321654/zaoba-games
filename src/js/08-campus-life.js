@@ -1,6 +1,6 @@
 /* Campus file schema. Uses existing coins & credits; Practice is earned progress,
    not a spendable currency. Codex v7.1 save keys remain untouched. */
-var PROFILE8_KEY='zaoba_campus_v8';
+var PROFILE8_KEY='zaoba_cheat_campus_v8';
 var SLOT8=[
  {id:'bag',name:'书包',ico:'bag',stats:['magnet','ward'],items:['晨读双肩包','铁皮书箱']},
  {id:'pen',name:'文具',ico:'pen',stats:['dmg','range'],items:['珐琅水笔','特别加长尺']},

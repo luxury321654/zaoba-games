@@ -3,14 +3,14 @@ var LESSONS9=[];
 var lessonNames9=[['早八危机','迟到大逃亡','正确座位','点名突围','期末点名'],['借书风波','安静自习','归还禁书','管理员巡查','禁书之夜'],['抢饭行动','限量套餐','餐盘回收','后厨突围','打饭决战']];
 var lessonKinds9=[['collect','patrol','hold','elite','boss'],['hold','quiet','collect','elite','boss'],['collect','delivery','patrol','elite','boss']];
 for(var ch9=0;ch9<3;ch9++)for(var st9=0;st9<5;st9++)LESSONS9.push({id:ch9*5+st9,map:['teach','lib','canteen'][ch9],name:lessonNames9[ch9][st9],code:(ch9+1)+'-'+(st9+1),kind:lessonKinds9[ch9][st9],duration:[180,240,240,300,360][st9],goal:[5,4,3,3,1][st9]});
-var SAVE9='zaoba_checkpoint_v9',PROGRESS9='zaoba_lessons_v9',OPTIONS9='zaoba_options_v9',pendingLesson9=null;
+var SAVE9='zaoba_cheat_checkpoint_v9',PROGRESS9='zaoba_cheat_lessons_v9',OPTIONS9='zaoba_cheat_options_v9',pendingLesson9=null;
 function read9(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback;}catch(e){return fallback;}}
 var progress9=read9(PROGRESS9,{}),options9=Object.assign({numbers:true,shake:true,effects:true},read9(OPTIONS9,{}));
 var randomOriginal9=Math.random;
 Math.random=function(){if(!G||!G.rng9)return randomOriginal9();G.rng9=(Math.imul(G.rng9,1664525)+1013904223)>>>0;return G.rng9/4294967296;};
-var telemetry10=read9('zaoba_analytics_v9',[]).slice(-500),telemetryJob10=false;
+var telemetry10=read9('zaoba_cheat_analytics_v9',[]).slice(-500),telemetryJob10=false;
 var analyticsTransport10=null;
-function flushTelemetry10(){try{localStorage.setItem('zaoba_analytics_v9',JSON.stringify(telemetry10));}catch(e){}telemetryJob10=false;}
+function flushTelemetry10(){try{localStorage.setItem('zaoba_cheat_analytics_v9',JSON.stringify(telemetry10));}catch(e){}telemetryJob10=false;}
 function record9(type,data){
  var row={at:Date.now(),type:type,data:data||{}};telemetry10.push(row);if(telemetry10.length>500)telemetry10.shift();
  if(analyticsTransport10)try{analyticsTransport10(row);}catch(e){}
