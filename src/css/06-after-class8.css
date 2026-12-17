@@ -1,0 +1,71 @@
+/* Battle HUD: a single status row, borrowed from the same midnight-blue /
+   school-gold sign system as the title and draft. Portrait and landscape
+   share anchors, never add an overlay to the playfield centre. */
+#stage #hud{--battleInk:#131c3b;--battleGlass:#1a2847e8;--battleRule:#785f78;--battleGold:#ffcf6f;--battlePale:#fff1d1;--battleBlue:#86c8eb}
+#stage #hud .hudrow{inset:calc(var(--st) + 11px) var(--sr) auto var(--sx);height:54px;pointer-events:none;background:linear-gradient(180deg,#141f3bf0 0,#182744f3 72%,#1c2a45e2 100%);border:1px solid #7690ae96;border-bottom-color:#9a728d;box-shadow:0 5px 0 #110f2899,inset 0 1px #d8afc637;clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%)}
+#stage #hud .hudrow:before{content:"";position:absolute;left:1px;top:1px;width:21px;height:2px;background:#ffca65;box-shadow:4px 0 #dd886d}
+#stage #hud #hpbox{left:5px;top:3px;height:43px;gap:3px;padding:1px 3px 1px 1px;border:0;background:none;box-shadow:none;grid-template-columns:38px 1fr}
+#stage #hud #headPic8{align-self:center;width:36px;height:38px;background:linear-gradient(150deg,#576692,#283751 70%);border-radius:0;box-shadow:inset 0 -2px #141b39;outline:1px solid #bfa09a;outline-offset:-2px;image-rendering:pixelated}
+#stage #hud #hpbox .vital8{margin-left:2px;gap:5px;grid-template-rows:14px 6px}
+#stage #hud #hpbox .vital8>div:first-child{font:11px/1 var(--pixel);align-items:center;gap:3px}
+#stage #hud #hpbox .bar{width:clamp(33px,13vw,136px);height:6px;margin:0;background:#172843;box-shadow:inset 0 0 0 1px #e3a6a87a;border:0}
+#stage #hud #hpbar{background:linear-gradient(180deg,#f5adab 0 2px,#f87788 2px 5px,#b6537b 5px 100%)}
+#stage #hud #ward8{font:9px/1 var(--pixel);color:#a1e7ff}
+#stage #hud #centerTop{top:6px;left:50%;gap:0;transform:translateX(-50%);width:auto;min-width:65px;display:grid;justify-items:center;background:none}
+#stage #hud #timer,#stage #hud #wave{background:none;border:0;box-shadow:none;margin:0;color:var(--battlePale);padding:0;font-variant-numeric:tabular-nums}
+#stage #hud #timer{font-size:clamp(19px,3.8dvh,29px);font-family:var(--pixel);font-weight:700;color:var(--battleGold);line-height:.91;letter-spacing:.02em;text-shadow:0 2px #402838,0 3px #101c39}
+#stage #hud #wave{color:#d2dfed;font:11px/1.09 var(--pixel);margin-top:5px;white-space:nowrap}
+#stage #hud #lvbox{top:10px;left:auto;right:46px;gap:4px;min-height:28px;flex-direction:column;align-items:flex-end;justify-content:center;font:10px/1.07 var(--pixel);padding:0 2px;background:none;border:0;box-shadow:none;color:#d7e3f0;white-space:nowrap;max-width:91px}
+#stage #hud #coinHud{font-size:10px;display:flex;align-items:center;gap:2px}
+#stage #hud #coinHud .pico,#stage #hud #coinHud .coin-ico{width:11px;height:11px;display:inline-block;vertical-align:middle}
+#stage #hud #pauseBtn{top:calc(var(--st) + 16px);right:calc(var(--sr) + 5px);width:44px;height:44px;margin:0;color:var(--battleGold);background:#202d4b;box-shadow:inset 0 2px #314968,inset 0 -3px #141b38;border:1px solid #71819f;clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%)}
+#stage #hud #pauseBtn:active{transform:translateY(2px);background:#33446a}
+#stage #hud #xpwrap{height:calc(var(--st) + 5px);padding-top:var(--st);background:#261f3ae6;box-shadow:0 1px #1f2036;border:0}
+#stage #hud #xpbar{background:linear-gradient(180deg,#bdf3e4 0 1px,#4ebdc1 1px 3px,#65a6db 3px 100%);box-shadow:none}
+#stage #hud #weaponBar{left:var(--sx);right:auto;top:calc(var(--st) + 72px);bottom:auto;display:flex;flex-direction:row;flex-wrap:wrap;gap:3px;max-width:calc(100% - 2*var(--sx));pointer-events:none}
+#stage #hud .wicon{background:#192c4cdb;border:1px solid #546781;box-shadow:0 2px #121b32c9;border-radius:0!important;opacity:.94}
+#stage #hud .wicon:not(.evo):not(.awake8){width:26px;height:25px}
+#stage #hud .wicon .pico{width:17px;height:17px;position:relative;left:1px}
+#stage #hud .wicon b{background:#283759;color:#ffe1a5;font-size:9px}
+#stage #hud #bosswrap{top:calc(var(--st) + 104px);height:28px;width:min(67%,360px);background:#251e3b;box-shadow:inset 0 1px #ce806b,0 3px #191728}
+#stage #hud #bossSeal8{background:#e68979;color:#211b33;padding:2px 4px}
+#stage #hud #bossToast8{top:calc(var(--st) + 143px)}
+#stage #hud #actionsDock8{bottom:calc(var(--sb) + 14px);right:var(--sr);gap:5px}
+#stage #hud #actionsDock8 button:not(#actionAuto8){min-width:49px;min-height:53px;border-color:#6e909f;background:#1e354ce8;box-shadow:inset 0 -3px #0e2238,0 3px #192039b2;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+#stage #hud #actionsDock8 #actionDash8:enabled{border-color:#99d5d0;color:#c7fcdf}
+#stage #hud #actionsDock8 #actionUlt8{min-width:55px;border-color:#d6ad77;background:#283449e8}
+#stage #hud #actionsDock8 #actionUlt8:enabled{background:#f8c96f;box-shadow:inset 0 -5px #c97551;color:#1e283f}
+#stage #hud #actionsDock8 #actionAuto8{bottom:calc(100% + 6px);border:1px solid #59778f;background:#172846dd;min-height:24px;min-width:63px;padding:1px 4px;font-size:10px}
+#stage #hud #actionsDock8 #ultBar8{height:3px}
+#stage #hud #eventToast8{left:var(--sx);bottom:calc(var(--sb) + 14px);max-width:243px;width:max-content;max-inline-size:calc(100% - 142px);min-width:100px;padding:6px 8px;border:1px solid #8096aaa0;border-left:3px solid var(--event8,#dbbc85);background:#172847ed;box-shadow:0 3px #151c35bb}
+#stage #hud #eventToast8 small{display:none}
+#stage #hud #eventName8{font-size:12px}
+#stage #hud #eventDesc8{font-size:10px;line-height:1.35}
+#stage #hud #hint{bottom:calc(var(--sb) + 14px);background:#172847dc;border:1px solid #71849f;box-shadow:0 3px #18203b9c;padding:5px 7px;font-size:10px;color:#eef2f7}
+#stage #hud #combo8,#stage #hud #combatBuild8{border:1px solid #6e849e;box-shadow:0 2px #10182d9c;background:#1b2d4ad8}
+#stage #hud #combatBuild8{bottom:calc(var(--sb) + 82px);color:#bcf6db}
+#stage #hud #combo8{bottom:calc(var(--sb) + 103px);color:#ffe0a0}
+#stage #hud #minimap{bottom:calc(var(--sb) + 96px)}
+@media (orientation:landscape) and (max-height:485px){
+ #stage #hud .hudrow{height:45px}
+ #stage #hud #hpbox{height:36px;top:3px}
+ #stage #hud #headPic8{width:31px;height:32px}
+ #stage #hud #centerTop{top:5px}
+ #stage #hud #timer{font-size:20px}
+ #stage #hud #wave{font-size:9px;margin-top:4px}
+ #stage #hud #pauseBtn{top:calc(var(--st) + 12px);height:42px}
+ #stage #hud #lvbox{top:6px}
+ #stage #hud #weaponBar{top:calc(var(--st) + 61px)}
+ #stage #hud #bosswrap{top:calc(var(--st) + 61px);height:27px;width:min(37%,280px)}
+ #stage #hud #bossToast8{top:calc(var(--st) + 93px)}
+ #stage #hud #actionsDock8,#stage #hud #eventToast8,#stage #hud #hint{bottom:calc(var(--sb) + 8px)}
+ #stage #hud #minimap{bottom:calc(var(--sb) + 74px)}
+}
+@media (max-width:350px){
+ #stage #hud #hpbox{grid-template-columns:30px 1fr;padding-left:0;left:4px}
+ #stage #hud #headPic8{width:30px;height:34px}
+ #stage #hud #hpbox .vital8{margin-left:0}
+ #stage #hud #lvbox{max-width:59px;font-size:9px}
+ #stage #hud #actionsDock8 button:not(#actionAuto8){min-width:44px;min-height:49px}
+ #stage #hud #actionsDock8 #actionUlt8{min-width:49px}
+}

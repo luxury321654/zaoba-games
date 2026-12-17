@@ -166,23 +166,25 @@ function fireDrone(w,s){
   }
   beep(760,.06,'sine',.02);
 }
-function fireStorm(w,s){
+function fireStorm(w,s,dt){
   var p=G.player;
-  w.angle=(w.angle||0)+0;
+  var continuous=w.id==='storm';
+  if(continuous)w.angle=((w.angle||0)+s.spin*(dt||0))%(Math.PI*2);
+  else w.angle=w.angle||0;
   for(var i=0;i<s.count;i++){
     var a=(w.angle||0)+i*6.28/s.count;
     var ox=p.x+Math.cos(a)*s.radius,oy=p.y+Math.sin(a)*s.radius;
     for(var j=0;j<G.enemies.length;j++){
-      var e=G.enemies[j];if(e.dead||e.orbCd>0)continue;
+      var e=G.enemies[j];if(e.dead||(continuous?e.stormCd16>0:e.orbCd>0))continue;
       if(dist2(ox,oy,e.x,e.y)<(e.r+14)*(e.r+14)){
-        e.orbCd=.18;
+        if(continuous)e.stormCd16=.18;else e.orbCd=.18;
         var crit=Math.random()<p.crit;
         damageEnemy(e,s.dmg*G.dmgMul*(crit?p.critMul:1),crit,Math.cos(a)*20,Math.sin(a)*20,'#c77dff','knowledge');
         G.fx.push({kind:'slash',x:ox,y:oy,r:14,a0:a-1.1,a1:a+1.1,life:.14,max:.14,color:'#c77dff',w:3});
       }
     }
   }
-  w.angle=(w.angle||0)+s.spin*.18;
+  if(!continuous)w.angle=(w.angle||0)+s.spin*.18;
 }
 function fireAlarm(w,s){
   var p=G.player;
@@ -390,7 +392,7 @@ function updateEnemy(e,dt){
   }else{
     e.x+=nx*sp*dt;e.y+=ny*sp*dt;
   }
-  e.x+=e.kx*dt;e.y+=e.ky*dt;e.kx*=.88;e.ky*=.88;e.orbCd-=dt;
+  e.x+=e.kx*dt;e.y+=e.ky*dt;e.kx*=.88;e.ky*=.88;e.orbCd-=dt;if(e.stormCd16>0)e.stormCd16=Math.max(0,e.stormCd16-dt);
   e.x=clamp(e.x,8,WORLD_W-8);e.y=clamp(e.y,8,WORLD_H-8);
   if(!e.boss&&!e.elite)resolveSolids(e,Math.max(6,e.r*.7));
   if(e.hit>0)e.hit-=dt;
@@ -468,7 +470,7 @@ function eliteSkill(e,skill,dd,nx,ny){
 }
 function makeMinion(x,y,kind){
   var t=TYPES[kind]||TYPES.bug;
-  var hp=t.hp*(1+G.time/90);
+  var hp=t.hp*(1+G.time/90)*challengeHealth9(t,false,G.time,true);
   return {id:enemySeq++,kind:kind,elite:false,x:clamp(x,14,WORLD_W-14),y:clamp(y,14,WORLD_H-14),r:t.r,
     hp:hp,maxHp:hp,speed:t.speed*1.05,dmg:t.dmg*.8,xp:t.xp*.6,hit:0,phase:Math.random()*6.28,
     kx:0,ky:0,orbCd:0,shootCd:1.4,strafe:Math.random()<.5?1:-1,el:{},burn:0,charge:0,marked:0,
@@ -485,14 +487,16 @@ function explodeSuicide(e){
 /* Chapter exams are in 11-bosses.js. */
 function update(dt){
   var p=G.player;
-  if(G.hitStop>0){ G.hitStop-=dt; dt*=0.18; }
+
   dt=actionTime8(dt);
   G.time+=dt;
+  tickLesson9(dt);
   actionTick8(dt);
   if(G.state!=='playing')return;
   if(G.examSlow8>0)G.examSlow8-=dt;
   if(G.bossNotice)G.bossNotice.t-=dt;
   if(p.levelT>0)p.levelT-=dt;
+  if(p.awakeT>0)p.awakeT-=dt;
   if(p.castT>0)p.castT-=dt;
   if(G.hintT>0){G.hintT-=dt;if(G.hintT<=0)$('hint').style.opacity='0';}
   if(G.hurt>0)G.hurt-=dt;
@@ -553,7 +557,7 @@ function update(dt){
       else spawnEnemy(kind,elite);
     }
   }
-  if(!G.bossSpawned&&G.time>=108){
+  if(!G.bossSpawned&&G.time>=(G.lesson9?G.lesson9.duration-65:(LATE8[G.map.id]?LATE8[G.map.id].spawn:150))){
     G.bossSpawned=true;spawnEnemy(G.bossKind||'boss',false);
     G.boss=G.enemies[G.enemies.length-1];
     bossIntro8(G.boss);
@@ -567,6 +571,7 @@ function update(dt){
   for(var wi=0;wi<G.weapons.length;wi++){
     var w=G.weapons[wi],s=weaponStats(w);
     if(blockedBySignal8(w.id))continue;
+    if(w.id==='storm'){fireStorm(w,s,dt);continue;}
     if(w.id==='orbit'){updateOrbit(w,s,dt);continue;}
     if(w.id==='halo'){G.haloT=1;fireHalo(w,s,dt);continue;}
     w.cd-=dt;
@@ -580,7 +585,7 @@ function update(dt){
       else if(w.id==='ink'||w.id==='fire'||w.id==='beaker')fireLob(w,s);
       else if(w.id==='turret')fireTurret(w,s);
       else if(w.id==='drone')fireDrone(w,s);
-      else if(w.id==='storm'||w.id==='mopspin')fireStorm(w,s);
+      else if(w.id==='mopspin')fireStorm(w,s);
       else if(w.id==='alarm'||w.id==='bell')fireAlarm(w,s);
       else if(w.id==='emp')fireEmp(w,s);
       if(w.cd<=0)w.cd=s.cd;
@@ -606,6 +611,8 @@ function update(dt){
     if(tg){sh.tx=tg.x;sh.ty=tg.y;}
     var sdx=sh.tx-sh.x,sdy=sh.ty-sh.y,sd=Math.hypot(sdx,sdy);
     var step=Math.min(sd,sh.speed*dt,sh.range-sh.traveled);
+    var lobWall11=sd>0?obstacleEntry11(sh.x,sh.y,sdx/sd,sdy/sd,step,3):Infinity;
+    if(lobWall11!==Infinity){blockShot11(sh,sh.x+sdx/sd*lobWall11,sh.y+sdy/sd*lobWall11);G.inkshots.splice(isi,1);continue;}
     if(sd>0){sh.x+=sdx/sd*step;sh.y+=sdy/sd*step;sh.traveled+=step;}
     if(step>=sd){explodeInk(sh);G.inkshots.splice(isi,1);}
     else if(sh.traveled>=sh.range-1e-7){fadeShot(sh);G.inkshots.splice(isi,1);}
@@ -728,7 +735,7 @@ function update(dt){
   G.cam.y=clamp(p.y-H/2,0,WORLD_H-H);
   if(G.shake>0)G.shake-=dt*20;
 
-  if(!G.endless&&G.time>=180&&!G.winShown){G.winShown=true;endGame(true,'撑到下课铃！');return;}
+  if(!G.endless&&G.time>=(G.lesson9?G.lesson9.duration:180)&&!G.winShown){G.winShown=true;var verdict=G.lesson9?lessonVerdict9():lateOutcome8();endGame(verdict[0],verdict[1]);return;}
   updateHUD();
 }
 

@@ -11,13 +11,13 @@ function heroSprite(cid,pal,st,f){
   /* The base palettes are authored with warm light, blue bounce lighting and bespoke hue clusters. */
   if(cid==='juan'&&pal.id==='j1'){ha='#1c235a';hs='#4655a0';j='#315fc9';je='#598bf2';jd='#20316c';tr='#ecf6ff';lg='#263b7e';lh='#3f65ac';}
   if(cid==='xuejie'&&pal.price===0){ha='#412745';hs='#8d5683';}
-  var walk=st==='walk',atk=st==='attack',cast=st==='cast'||st==='level',cheer=st==='win',hurt=st==='hurt',ko=st==='dead';
+  var walk=st==='walk',atk=st==='attack',aw=st==='awake',cast=st==='cast'||st==='level'||aw,cheer=st==='win',hurt=st==='hurt',ko=st==='dead';
   var vf=[0,1,3,5,3,1][f%6],runner=[0,4,7,4,0,-4,-7,-4],sw=walk?runner[f]:0;
   var ox=atk?[-3,-1,2,5,4,1][f]:(walk?1:0),oy=walk?[0,-2,-3,-1,0,-2,-3,-1][f]:-Math.round(vf*.5);
   if(hurt){ox=[-3,-5,-3,-1][f];oy=[1,3,2,0][f];}
   if(ko){ox=Math.floor(f/2);oy=[0,3,7,11,14,17,18,19][f];}
   if(cheer)oy=[0,-4,-7,-8,-4,-1,0,1][f];
-  if(cast)oy=[0,-1,-2,-3,-5,-5,-2,0][f];
+  if(cast)oy=aw?[0,-1,-4,-7,-10,-11,-9,-7,-5,-3,-1,0][f]:[0,-1,-2,-3,-5,-5,-2,0][f];
   var lean=walk?2:atk?[0,1,3,5,4,2][f]:0;
   c.w=Math.floor(c.w);
   /* Foot pivot is always at (32,58). Legs have opposite lift and fatigue poses. */
@@ -92,7 +92,7 @@ function heroSprite(cid,pal,st,f){
     L(18,32,24,43,'#875632').L(20,31,26,43,k).L(21,31,27,42,'#ffe8a1').R(23,36,4,3,i).R(24,36,3,2,'#f5b94b');
     L(39,31,40,43,tr).R(30,42,5,1,'#a2d3ef'); 
   }
-  var arm=cheer?[-2,-5,-11,-12,-10,-7,-4,-2][f]:cast?[-2,-3,-5,-8,-12,-10,-7,-4][f]:atk?[3,-3,-8,-9,-6,0][f]:walk?Math.round(sw*.5):0;
+  var arm=cheer?[-2,-5,-11,-12,-10,-7,-4,-2][f]:cast?[-2,-3,-5,-8,-12,-10,-7,-4][f%8]:atk?[3,-3,-8,-9,-6,0][f]:walk?Math.round(sw*.5):0;
   var ty=37+Math.round((walk?-sw:arm)*.5);
   P([20-bw,33,23-bw,37,19-bw,ty+8,17-bw,ty+11,11-bw,ty+8,11-bw,ty+3,15-bw,34],i)
    .P([18-bw,34,21-bw,36,18-bw,ty+5,13-bw,ty+7,12-bw,ty+3,16-bw,34],c.shape==='runner'?sk:jd)
@@ -187,6 +187,7 @@ function heroSprite(cid,pal,st,f){
   if(cid==='rich'||cid==='caishen'){L(25,32,31,37,k).L(31,37,38,32,k).C(31,37,2,mt).D(30,36,w);}
   if(atk&&f>=2&&f<=4){flash8(p,clamp(px+7,3,60),clamp(py-8,3,61),f===3?3:2,c.bright,ARC_WHITE);}
   if(cast){ring8(p,31,52,19+f,5+Math.floor(f/2),mt);flash8(p,8+f*2,19-f,2,mt,w);flash8(p,55-f,13+f*2,2,mt,w);}
+  if(aw){ring8(p,32,52,24+f%6,7+(f%4),ARC_GOLD);flash8(p,46+f%5,25-f,3,ARC_GOLD,w);D(10+f,6+f%4,w);}
   if(cheer){flash8(p,15,10+(f%3),3,k,w);flash8(p,49,3+((f+3)%5),2,k,w);}
   if(hurt&&f<2){L(10,25,14,22,'#ff936a').L(51,24,54,26,'#ff936a');}
   return _heroSpr[key]=pxOutline(p.c,'#12192e');

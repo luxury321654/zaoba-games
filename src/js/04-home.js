@@ -85,7 +85,7 @@ function ecInit(){
 }
 function ecKit(){
   var c=currentCourse(),m=curMap(),h=$('ecSelected');if(h)h.innerHTML='<b>'+m.name+' · '+c.name+'</b><span>'+c.effect+'</span>';
-  $('ecMode').textContent=pendingDaily?('挑战 · '+dailyMod().name):'地图与课程';
+  $('ecMode').textContent=pendingDaily?('挑战 · '+dailyMod().name):'课程中心';
   $('startBtn').textContent=pendingDaily?'开始挑战':'开始上课';
 }
 

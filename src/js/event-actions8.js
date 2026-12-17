@@ -192,6 +192,12 @@ function ultimateAction8(){
  }else if(role==='dongmian'){
    actionDamage8(146,56*m,'ice',c,35,function(e){e.slow=Math.max(e.slow||0,4.3);});
    actionRing8(x,y,146,c,.60);
+ }else if(role==='archivist'){
+   for(var j=0,tgt=actionEnemies8(x,y,170).slice(0,8);j<tgt.length;j++){
+     var e=tgt[j];G.fx.push({kind:'beam',x1:x,y1:y,x2:e.x,y2:e.y,color:c,life:.27,max:.27});
+     e.slow=Math.max(2.6,e.slow||0);damageEnemy(e,57*m,false,0,0,c,'knowledge');
+   }
+   actionBuff8('ult-archive',5,{pick:1.35});actionRing8(x,y,170,c,.33);
  }else if(role==='liandan'){
    for(var j=0;j<3;j++){
     var t=ang+j*6.283/3,xx=x+53*Math.cos(t),yy=y+53*Math.sin(t);

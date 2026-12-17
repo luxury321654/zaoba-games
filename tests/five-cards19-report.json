@@ -1,0 +1,30 @@
+[
+  {
+    "viewport": "320x568",
+    "fiveCards": true,
+    "split": "1new/2weapon/2passive",
+    "key5": true,
+    "maxEffect": true
+  },
+  {
+    "viewport": "390x844",
+    "fiveCards": true,
+    "split": "1new/2weapon/2passive",
+    "key5": true,
+    "maxEffect": true
+  },
+  {
+    "viewport": "568x320",
+    "fiveCards": true,
+    "split": "1new/2weapon/2passive",
+    "key5": true,
+    "maxEffect": true
+  },
+  {
+    "viewport": "1366x768",
+    "fiveCards": true,
+    "split": "1new/2weapon/2passive",
+    "key5": true,
+    "maxEffect": true
+  }
+]

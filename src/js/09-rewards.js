@@ -5,13 +5,13 @@ function damageEnemy(e,dmg,crit,kx,ky,col,elem){
   if(e.charge>0)mult*=1.18;
   if(e.marked>0)mult*=1.12;
   dmg*=mult;if(crit&&hasStyle8("precision"))dmg*=1.22;
-  if(!/^boss/.test(e.kind)){
+  if(!e.boss){
     if(G.comboMul>0)dmg*=1+Math.min(100,G.combo||0)*G.comboMul;
     if(G.execPct&&e.hp<e.maxHp*G.execPct){killEnemy(e);return;}
   }
   if(hasStyle8("pressure")&&G.player.hp<G.player.maxHp*.35)dmg*=1.18;
   if(G.rageMul>0&&G.player.hp<G.player.maxHp*.35)dmg*=1+G.rageMul;
-  if(G.bossMul>0&&(e.kind==='boss'||e.kind==='boss2'||e.kind==='boss3'||e.kind==='boss4'))dmg*=1+G.bossMul;
+  if(G.bossMul>0&&e.boss)dmg*=1+G.bossMul;
   if(G.elemMul>1&&elem)dmg*=G.elemMul;
   e.hp-=dmg;e.hit=.08;
   if(kx){e.kx+=kx;e.ky+=ky;}
@@ -23,8 +23,9 @@ function damageEnemy(e,dmg,crit,kx,ky,col,elem){
 }
 function killEnemy(e){
   if(e.dead)return;
-  actionKill8(e);e.dead=true;G.kills++;deadArt8(e);
+  actionKill8(e);e.dead=true;G.kills++;laterEliteDrop8(e);deadArt8(e);
   if(hasStyle8('pressure')&&G.player.hp<G.player.maxHp*.35&&G.kills%4===0)G.player.hp=Math.min(G.player.maxHp,G.player.hp+2);
+  if(e.boss)record9('boss_kill',{kind:e.kind,time:G.time});
   if(e.boss)G.campusBosses=(G.campusBosses||0)+1;
   var tallies8=G.report8Tallies||(G.report8Tallies={});
   if(e.boss)tallies8.bosses=(tallies8.bosses||0)+1;
@@ -41,7 +42,7 @@ function killEnemy(e){
   burst(e.x,e.y,e.elite?'#ffd84d':TYPES[e.kind].color,e.elite?22:7,e.elite?90:55);
   G.fx.push({kind:'ring',x:e.x,y:e.y,r:e.r*.6,maxR:e.r*(e.elite?4.2:3),life:.3,max:.3,
     color:e.elite?'#ffd84d':TYPES[e.kind].color,w:e.elite?3:2});
-  G.hitstop=Math.max(G.hitstop,e.elite?0.07:0.025);
+  if(e.elite||e.boss)requestImpact9(e.boss?.075:.045);
   for(var i=0;i<e.xp;i++)G.gems.push({x:e.x+(Math.random()-.5)*8,y:e.y+(Math.random()-.5)*8,v:1,age:0});
   var coinBase=e.boss?15:(e.elite?3:(Math.random()<.1?1:0));
   var coinN=Math.round(coinBase*(G.coinMul||1));
@@ -73,6 +74,7 @@ function endGame(win,title){
   // 先播放胜利 / 倒地动画，再弹结算面板
   clearShots();if(G.boss)G.boss.wind=null;
   clearAction8();
+  if(!win)record9('player_death',{time:G.time,level:G.level,kills:G.kills,enemies:G.enemies.length,weapons:G.weapons.map(function(w){return w.id;}),lastX:G.lastEx,lastY:G.lastEy});
   G.state='ending';G.endT=win?1.7:1.4;G.endWin=win;G.endTitle=title;
   if(win){G.winT=1;fireConfetti(true);beep(660,.4,'triangle',.06);}
   else{G.player.hp=0;G.shake=10;beep(160,.4,'sawtooth',.06);}
@@ -92,10 +94,10 @@ function finishGame(win,title){  settleCredit();
   blessPick=null;blessDraft=null;saveBlessPick();
   G.state=win?'win':'over';
   if(win&&!G.winCounted){G.winCounted=true;stats.wins++;saveStats();updateLifeStats();}
-  rewardsCampus8(win);semesterReward8(win);campusResult8();
-  var sec=win&&!G.endless?180:Math.floor(G.time);
+  rewardsCampus8(win);semesterReward8(win);epilogue8(win);campusResult8();
+  var sec=Math.max(0,Math.floor(G.time));
   if(sec>best){best=sec;try{localStorage.setItem('zaoba_best',String(best));}catch(e){}}
-  addRank({t:sec,lv:G.level,kills:G.kills,char:charId,date:todayStr(),daily:!!G.daily});
+  addRank({runId:G.runId9,endless:!!G.endless,t:sec,lv:G.level,kills:G.kills,char:charId,date:todayStr(),daily:!!G.daily});
   if(G.daily){
     if(dailyData.date!==todayStr())dailyData={date:todayStr(),best:0,claimed:false};
     if(sec>(dailyData.best||0))dailyData.best=sec;

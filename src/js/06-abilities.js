@@ -1,9 +1,13 @@
 var WEAPONS={
  pen:{name:'知识笔',ico:'🖊️',max:WEAPON_MAX,price:0,color:'#ffe9a8',
-   stats:function(L){return{dmg:11*Math.pow(1.28,L-1),cd:.78*Math.pow(.93,L-1),count:L,speed:300,pierce:L>=8?2:(L>=5?1:0),spread:.16,r:3,range:235+L*7};},
+   stats:function(L){return{dmg:11*Math.pow(1.28,L-1),cd:.78*Math.pow(.93,L-1),count:L,speed:300,pierce:L>=8?2:(L>=5?1:0),spread:.16,r:3,range:175+Math.min(L,16)*2};},
    desc:function(L){var s=this.stats(L);return'追踪最近敌人，伤害'+Math.round(s.dmg)+'，弹道'+s.count+(s.pierce?'，穿透'+s.pierce:'');}},
  orbit:{name:'回旋铅笔',ico:'✏️',max:WEAPON_MAX,price:0,color:'#7cfc9a',
-   stats:function(L){return{dmg:20*Math.pow(1.34,L-1),count:2+Math.floor(L*.7),radius:44+Math.min(L,12)*2.6,spin:3.8,len:1.15+L*.22};},
+   stats:function(L){
+     // Keep the first clear power ramp. From Lv.9 on, attack coverage is also
+     // growing; don't multiply per-contact damage at the old 34% as well.
+     var orbitBaseDmg8=20*Math.pow(1.34,Math.min(7,L-1))*Math.pow(1.14,Math.max(0,L-8));
+     return{dmg:orbitBaseDmg8,count:2+Math.floor(L*.7),radius:44+Math.min(L,12)*2.6,spin:3.8,len:1.15+L*.22};},
    desc:function(L){var s=this.stats(L);return'旋转铅笔环绕护身，伤害'+Math.round(s.dmg)+'，数量'+s.count+'，铅笔更长更粗，命中可击退';}},
  bolt:{name:'粉笔闪电',ico:'⚡',max:WEAPON_MAX,price:0,color:'#8fd0ff',
    stats:function(L){return{dmg:15*Math.pow(1.29,L-1),cd:1.5*Math.pow(.94,L-1),chains:1+L};},
@@ -46,7 +50,7 @@ var WEAPONS={
  storm:{name:'课程表风暴',ico:'📅',max:WEAPON_MAX,price:1650,color:'#c77dff',
    stats:function(L){return{dmg:12*Math.pow(1.29,L-1),cd:1.35*Math.pow(.94,L-1),radius:52+L*6,
      count:2+Math.floor(L/2),spin:5};},
-   desc:function(L){var s=this.stats(L);return'课程表纸页高速环绕切割，每秒伤害'+Math.round(s.dmg)+'，纸页'+s.count+'张';}},
+   desc:function(L){var s=this.stats(L);return'课表持续旋转，无释放间隔；命中伤害 '+Math.round(s.dmg)+'，纸页 '+s.count+' 张，同目标命中冷却 0.18 秒';}},
  alarm:{name:'闹钟冲击波',ico:'⏰',max:WEAPON_MAX,price:1850,color:'#ffe27a',
    stats:function(L){return{dmg:19*Math.pow(1.30,L-1),cd:2.3*Math.pow(.94,L-1),radius:70+L*11};},
    desc:function(L){var s=this.stats(L);return'震耳铃声扩散成环，环内敌人受'+Math.round(s.dmg)+'伤害并被强力击退';}},
@@ -94,7 +98,7 @@ function weaponStats(w,context){
   var s=WEAPONS[w.id].stats(capL);
   if(w.lv>WEAPON_MAX){
     var over=w.lv-WEAPON_MAX;
-    s.dmg*=Math.pow(1.15,over);
+    s.dmg*=Math.pow(w.id==='orbit'?1.08:1.15,over);
     if(s.cd)s.cd=Math.max(s.cd*Math.pow(.985,over),s.cd*.55);
     // 超限后仍有实质成长：每2级多1发弹道，每3级多1次穿透，射程缓慢增加
     if(s.count)s.count+=Math.floor(over/2);
@@ -132,6 +136,18 @@ function weaponStats(w,context){
     if(w.id==='frost'&&run.styles8.frost)s.slow*=1.35;
   }
   if(!['turret','drone','laser','emp','projector'].includes(w.id))s.dmg*=actionMul8('traditional',run);
+  if(G&&G.lateRate8>1&&s.cd&&(!context||context===G))s.cd/=G.lateRate8;
+  // Late knowledge-pen upgrades become a focused volley, not a full-screen hose.
+  // Apply after every speed/range modifier, so builds cannot bypass these limits.
+  if(w.id==='pen'&&w.lv>8){
+    var focus10=Math.min(1,(w.lv-8)/8);
+    s.cd=Math.max(s.cd,.18+focus10*.14);
+    s.range=Math.min(s.range,210);
+    s.count=Math.min(s.count,Math.round(12-focus10*4));
+    s.spread=Math.min(s.spread,.44/Math.max(1,s.count-1));
+  }
+  if(w.id==='pen')s.range=Math.min(s.range,210);
+  if(w.id==='storm'){delete s.cd;s.hitCd=.18;}
   return s;
 }
 /* ============ 元素与元素反应 ============ */

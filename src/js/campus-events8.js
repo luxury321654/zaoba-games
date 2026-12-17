@@ -217,6 +217,7 @@ function chooseCampusEvent8(){
  return candidates[candidates.length-1];
 }
 function launchCampusEvent8(ev){
+ record9('event_show',{id:ev.id,time:G.time});
  if(!G||G.state!=='playing')return false;
  var s=eventContext8();if(!s||!ev||s.seen[ev.id]||s.zone||s.live&&s.live.opts)return false;
  s.seen[ev.id]=true;s.groups[ev.group]=G.time+47;

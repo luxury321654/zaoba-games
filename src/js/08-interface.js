@@ -57,6 +57,7 @@ function campusResult8(){
   var n=$('campusResult8'),r=G.campusEarned;
   if(!n)return;
   n.innerHTML=r?'<span>角色熟练度 +'+r.study+(r.bonus?' · 首领奖金 +'+r.bonus:'')+'</span>':'<span>继续完成一局，积累熟练度与装备。</span>';
+  if(G.epilogue8){var d=document.createElement('div');d.className='gradeAsset8';d.textContent='毕业终章 · 把名字留在档案。隐藏角色已解锁。';n.appendChild(d);}
   if(r){
     r.gear.forEach(function(g){
       var d=document.createElement('div');d.className='gradeAsset8';d.style.color=QUALITY8[g.quality].color;
@@ -139,7 +140,7 @@ function renderGear8(flash){
 }
 function renderShop8(flash){
   var o=shopSpec8(),s=slot8(o.slot),note=prof8.purchaseDay===todayStr()?'今天已兑换一次。':'定价补给，非随机购买。每天轮换一个槽位。';
-  return section8('校园补给站 <em class="tag8">本地金币</em>',gearLine8(o)+'<p>'+note+'</p><p>品质和属性已写明，确认后兑换；支持直接装备与强化。</p>'+
+  return renderStoreShelf14()+section8('每日轮换补给 <em class="tag8">本地金币</em>',gearLine8(o)+'<p>'+note+'</p><p>品质和属性已写明，确认后兑换；支持直接装备与强化。</p>'+
   '<div class="growActions8">'+actionBtn8('buy',o.cost+' 金币兑换',coins<o.cost||prof8.bag.length>=72||prof8.purchaseDay===todayStr())+actionBtn8('gear-pane','查看仓库',false,true)+'</div>',flash)+
   section8('校园商店','<div class="growActions8">'+actionBtn8('legacy-skill','武器与被动',false,true)+actionBtn8('legacy-skin','外观衣柜',false,true)+actionBtn8('legacy-codex','祝福图鉴',false,true)+'</div><p class="growNote8">只使用游戏内金币。不会发起充值或支付。</p>');
 }
@@ -189,10 +190,11 @@ function initCampusUI8(){
       var fee=improveCost8(g);if(g.lv>=10||coins<fee)return;
       if(!confirm('使用 '+fee+' 金币强化「'+itemLabel8(g)+'」至 +'+(g.lv+1)+'？'))return;
       coins-=fee;g.lv++;saveCoins();saveCampus8();growFlash8();
+    }else if(u[0]==='stock14'){buyStoreItem14(Number(u[1]));
     }else if(key==='buy'){
       var offer=shopSpec8();if(coins<offer.cost||prof8.purchaseDay===todayStr()||prof8.bag.length>=72)return;
       if(!confirm('使用 '+offer.cost+' 金币兑换「'+itemLabel8(offer)+'」？'))return;
-      delete offer.cost;coins-=230;offer.id='g'+(++prof8.serial);prof8.bag.push(offer);prof8.purchaseDay=todayStr();saveCoins();saveCampus8();growFlash8();
+      var paid14=offer.cost;delete offer.cost;coins-=paid14;offer.id='g'+(++prof8.serial);prof8.bag.push(offer);prof8.purchaseDay=todayStr();saveCoins();saveCampus8();growFlash8();
     }else if(u[0]==='slot'&&slot8(u[1])){activeSlot8=u[1];currentGear8='';renderGrow8();}
     else if(u[0]==='gear'&&gear8(u[1])){currentGear8=u[1];renderGrow8();}
     else if(u[0]==='medal'&&claimMedal8(u[1]))growFlash8();

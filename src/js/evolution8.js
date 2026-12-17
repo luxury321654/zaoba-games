@@ -68,7 +68,7 @@ function evoLinkedBuild8(id){
 function commitEvo8(w,phase){
   if(!evoReach8(w,G)||phase!==evoPhase8(w)+1)return false;
   var q=FORMS8[w.id],p=G.player;
-  w.evolved=true;if(phase===2)w.awakened=true;
+  w.evolved=true;if(phase===2){w.awakened=true;p.awakeT=.73;}
   var name=q.names[phase-1];
   w.specialNext8=G.time+.35;
   stats.evos=(stats.evos||0)+1;saveStats();
@@ -220,9 +220,9 @@ function castForm8(w,s,e,phase){
       else {
         var stamps=G.formsArt8||(G.formsArt8=[]);
         if(stamps.length<3)stamps.push({x:x,y:y,r:Math.min(179,r),ang:ang,start:G.time,duration:1.18});
-        for(var i=-3;i<=3;i++){
-          a=x-uy*i*11;b=y+ux*i*11;
-          fanForm8(w,s,a,b,ang-i*.075,3,.17,damage,{pierce:Math.max(s.pierce,2)});
+        for(var i=-2;i<=2;i++){
+          a=x-uy*i*8;b=y+ux*i*8;
+          fanForm8(w,s,a,b,ang-i*.045,2,.07,damage,{pierce:Math.max(s.pierce,2)});
         }
         ringForm8(x,y,Math.min(124,r),col,.36,4);
       }break;

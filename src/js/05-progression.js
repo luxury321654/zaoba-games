@@ -66,14 +66,19 @@ var QUEST_DEFS=[
 ];
 var questData={date:'',prog:{},claimed:{}};
 try{var _qd=JSON.parse(localStorage.getItem(QUEST_KEY)||'null');if(_qd&&_qd.date)questData=_qd;}catch(e){}
-function saveQuests(){try{localStorage.setItem(QUEST_KEY,JSON.stringify(questData));}catch(e){}}
+var questsDirty10=false;
+function saveQuests(){try{localStorage.setItem(QUEST_KEY,JSON.stringify(questData));questsDirty10=false;}catch(e){}}
+function flushQuests10(){if(questsDirty10)saveQuests();}
+window.addEventListener('pagehide',flushQuests10);
+document.addEventListener('visibilitychange',function(){if(document.hidden)flushQuests10();});
 function questResetIfNew(){var t=todayStr();if(questData.date!==t){questData={date:t,prog:{},claimed:{}};saveQuests();}}
 function questAdd(id,n){
   questResetIfNew();
   var def=QUEST_DEFS.filter(function(q){return q.id===id;})[0];if(!def)return;
   if(questData.claimed[id])return;
-  questData.prog[id]=Math.min(def.target,(questData.prog[id]||0)+n);
-  saveQuests();updateQuestSummary();
+  var old=questData.prog[id]||0,next=Math.min(def.target,old+Math.max(0,n));
+  if(next===old)return;
+  questData.prog[id]=next;questsDirty10=true;updateQuestSummary();
 }
 function questClaimableCount(){var n=0;QUEST_DEFS.forEach(function(q){if(!questData.claimed[q.id]&&(questData.prog[q.id]||0)>=q.target)n++;});return n;}
 function updateQuestSummary(){
@@ -300,6 +305,7 @@ var ranks=[];
 try{var _rk=JSON.parse(localStorage.getItem(RANK_KEY)||'null');if(Array.isArray(_rk))ranks=_rk;}catch(e){}
 function saveRanks(){try{localStorage.setItem(RANK_KEY,JSON.stringify(ranks));}catch(e){}}
 function addRank(rec){
+  if(rec.runId)ranks=ranks.filter(function(r){return r.runId!==rec.runId;});
   ranks.push(rec);
   ranks.sort(function(a,b){return b.t-a.t;});
   ranks=ranks.slice(0,10);
@@ -415,6 +421,7 @@ var CHARS=[
  {id:'dongmian',name:'冬眠选手',ico:'🧣',price:1900,req:'frost',desc:'生命+25% 减伤5%<br>冰冻粉笔',dmg:.95,hp:1.25,speed:.95,xp:1,luck:0,armor:.05,start:'frost'},
  {id:'liandan',name:'炼丹学长',ico:'⚗️',price:2100,req:'fire',desc:'伤害+15% 攻速+5% 暴击+8%<br>生命-10%·爆裂火球',dmg:1.15,rate:1.05,hp:.9,speed:1,xp:1,luck:0,crit:.08,start:'fire'}
 ];
+CHARS.push({id:'archivist',name:'毕业守门人',price:1,req:'projector',start:'projector',desc:'拾取范围 +18%<br>投影仪',dmg:1.1,hp:1.04,speed:1.03,xp:1,luck:.15,magnet:1.18});
 var OWN_CHAR_KEY='zaoba_owned_chars_v1';
 var ownedChars=null;
 try{ownedChars=JSON.parse(localStorage.getItem(OWN_CHAR_KEY)||'null');}catch(e){ownedChars=null;}
@@ -502,6 +509,10 @@ var SKINS={
   {id:'ld3',name:'金丹金',price:2600,body:'#f59f00',stripe:'#fff3bf',hair:'#5a3a08',legs:'#996b00',skin:'#ffe0bd'}
  ]
 };
+SKINS.archivist=[
+ {id:'ar1',name:'答辩礼服',price:0,body:'#475f86',stripe:'#fff0ca',hair:'#251c3e',legs:'#293554',skin:'#efd2ac'},
+ {id:'ar2',name:'青铜档案',price:1950,body:'#4f7377',stripe:'#c2e5cf',hair:'#35535b',legs:'#33445c',skin:'#efd2ac'}
+];
 function isSkinOwned(cid,sid){
   var arr=SKINS[cid]||SKINS.juan;
   if(sid===arr[0].id)return true;
@@ -565,6 +576,7 @@ function renderSkins(){
   });
 }
 var CHAR_META={
+  archivist:{role:'巡守',tag:'AFTER GRADUATION',lore:'答辩厅的最后一页是空白的。他把失踪学生的名字一个个写回了校园档案。'},
   juan:{role:'输出',tag:'STUDY HARD',lore:'自习室最后一盏灯归他管，笔尖比闹钟响得更早。'},
   sport:{role:'机动',tag:'RUN FAST',lore:'六点晨跑七点五十还在操场，八点整冲进教室。'},
   rich:{role:'成长',tag:'PAY TO WIN',lore:'书包里没有课本，只有一沓没捂热的补习班收据。'},
@@ -646,6 +658,7 @@ function renderCharDetail(){
 function renderChars(){
   var row=$('charRow'); if(!row) return; row.innerHTML='';
   CHARS.forEach(function(c){
+    if(c.id==='archivist'&&!isCharOwned(c.id))return;
     var owned=isCharOwned(c.id), isSel=c.id===charId;
     var d=document.createElement('button');
     d.type='button';

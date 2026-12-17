@@ -6,6 +6,7 @@ var EXAMS8={
  boss3:['巨型饭勺','热汤喷射','餐盘弹幕','食物召唤']
 };
 function bossIntro8(e){
+ record9('boss_spawn',{kind:e.kind,time:G.time});
   var k=BOSS8_ART[e.kind];
   e.intro8=1.75;e.turn8=0;e.shootCd=1.1;
   G.bossNotice={title:k.name,kicker:k.label,t:2.6,max:2.6,kind:e.kind};

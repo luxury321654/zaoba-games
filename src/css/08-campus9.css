@@ -1,0 +1,29 @@
+#lessons9,#settings9{z-index:43;background:#101d32ed!important;padding:15px!important;overflow:auto!important;align-items:center;justify-content:center}
+.lessonsShell9{width:min(900px,100%);max-height:100%;overflow:auto;background:#eddfbd;color:#22384b;padding:20px;border:1px solid #fff1cd;box-shadow:7px 7px #0b182b}.lessonsShell9 header{display:flex;align-items:center;justify-content:space-between;gap:8px}.lessonsShell9 h2{margin:4px 0;font-size:24px}.lessonsShell9 header small{font:10px monospace;letter-spacing:2px}.lessonsShell9>p{font-size:11px;line-height:1.5}.lessonsShell9 header button,.settingsShell9 button{background:#254658;color:#fff1c9;border:0;padding:10px;font-family:var(--pixel);font-size:11px}
+#lessonList9{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}#lessonList9 button{display:grid;gap:7px;text-align:left;background:#f8edcf;border:1px solid #b7ac91;border-top:4px solid #5b8b89;color:#223c4e;padding:13px 9px;font-family:var(--pixel)}#lessonList9 button span{font-size:10px;color:#7d6c4b}#lessonList9 button b{font-size:13px}#lessonList9 button small{font-size:9px;line-height:1.5}#lessonList9 button:disabled{opacity:.45}#lessonList9 button:enabled:hover{border-color:#b48146;background:#fff9df}
+.settingsShell9{display:grid;gap:18px;padding:25px;background:#f2e5c5;color:#223b4f;width:min(360px,95%);font-size:13px}.settingsShell9 h2{font-size:20px;margin:0}.settingsShell9 label{display:flex;align-items:center;gap:12px;min-height:32px}.settingsShell9 input{width:20px;height:20px;accent-color:#2c776e}
+#lessonGoal9{position:absolute;top:calc(var(--st) + 112px);left:50%;transform:translateX(-50%);width:max-content;max-width:70%;padding:5px 8px;background:#1d354cdd;border:1px solid #7a9d9c;color:#d7f6d8;font:10px/1.5 var(--pixel);text-align:center;pointer-events:none}#lessonGoal9[hidden]{display:none}
+#resultGuide9{font:12px/1.6 var(--pixel);color:#294c55;margin:8px 0;padding:8px;background:#d6e1c8}#nextLesson9{grid-column:1/-1;background:#f8cc69!important;color:#22394a!important;border-color:#b48744!important;font-size:16px!important;min-height:46px}#shareCardBtn{order:8}
+#stage #hud .wicon.capped9{border-color:#ffd58d;box-shadow:0 0 9px #ffcc7d55,inset 0 0 5px #e4a5ff77}.wicon.capped9:after{content:'极';position:absolute;right:-2px;bottom:-2px;background:#ffdb88;color:#263349;font-size:9px;padding:1px}
+
+#stage #over #shareCardBtn{background:#e7d9b8!important;box-shadow:none!important;border:1px solid #9c927e!important;color:#465565!important;font-size:12px!important}
+#lessons9 h2,#settings9 h2{color:#213d4e!important;text-shadow:none!important;-webkit-text-stroke:0!important}
+#stage #over #resultGuide9{font-size:11px;line-height:1.4}
+@media(max-height:600px){#stage #over #resultGuide9{padding:4px;margin:3px 0;font-size:10px}#stage #over #nextLesson9{min-height:34px;font-size:13px!important}}
+@media(max-height:650px) and (orientation:portrait){
+ #stage #over .regHead8{height:43px;padding:5px 10px}#stage #over .regHead8 h2{font-size:18px}
+ #stage #over .student8{padding:4px 0;min-height:0}#stage #over #reportAvatar8{height:40px;width:40px}
+ #stage #over .student8 .subject8 strong{font-size:18px}#stage #over .stamp8 #overRank{font-size:23px!important}
+ #stage #over .score-row8{height:18px;padding:1px 4px}#stage #over .score-row8 span{font-size:10px}#stage #over .score-row8 strong{font-size:12px}
+ #stage #over .regHonor8{min-height:27px;padding:4px 7px}#stage #over .regHonor8 b{font-size:16px}
+ #stage #over .regFoot8{padding:4px 9px;font-size:9px}#stage #over .report-actions8 button{min-height:33px!important;height:33px!important;font-size:12px!important}
+ #stage #over .report-actions8{padding:6px;gap:4px}
+}
+@media(orientation:landscape) and (max-height:520px){#stage #over #resultGuide9{grid-column:1/-1;margin:2px 7px;padding:3px;font-size:10px}#stage #over .report-actions8 #nextLesson9{grid-column:1/-1;min-height:30px!important;height:30px!important}#stage #over .report-actions8 button{min-height:29px!important;height:29px!important}}
+@media(orientation:landscape) and (max-height:520px){#stage #over .report-actions8{grid-template-columns:repeat(5,minmax(0,1fr));padding:5px}#stage #over .report-actions8 #nextLesson9{grid-column:auto;font-size:12px!important}#stage #over .report-actions8 button{font-size:11px!important}}
+
+/* Restored original cover home. Checkpoints are available inside More. */
+#ecMoreSet #resumeCard9.legacyResume9{position:static;inset:auto;width:auto;max-width:100%;margin:0 0 12px;padding:10px;font-size:12px;grid-template-columns:1fr auto;box-shadow:0 3px #102138}
+#ecMoreSet #resumeCard9.legacyResume9 small{white-space:normal;line-height:1.4}
+#ecMoreSet #resumeCard9.legacyResume9 button{min-height:34px;font-family:var(--pixel)}
+#resumeCard9[hidden]{display:none}

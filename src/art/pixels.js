@@ -40,7 +40,7 @@ function flash8(p,x,y,k,a,b){
 function ring8(p,x,y,rx,ry,color){
   for(var i=0;i<56;i++){var a=i/56*Math.PI*2;p.D(Math.round(x+Math.cos(a)*rx),Math.round(y+Math.sin(a)*ry),color);}
 }
-var HERO_CADENCE={idle:6,walk:8,attack:6,hurt:4,cast:8,level:8,dead:8,win:8};
+var HERO_CADENCE={idle:6,walk:8,attack:6,hurt:4,cast:8,level:8,dead:8,win:8,awake:12};
 var CAST8={
   juan:     {shape:'sprinter', head:'band',    bag:'satchel', motto:'破题', key:'pen',   bright:'#ffe373', trim:'#f3f6f4', shift:0,w:1},
   sport:    {shape:'runner',   head:'buzz',    bag:'towel',   motto:'起跑', key:'ball',  bright:'#ff9f48', trim:'#ffebdd', shift:1,w:-1},

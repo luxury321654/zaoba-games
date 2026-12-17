@@ -1,0 +1,31 @@
+#stage #mapView .courseTabs14{display:flex;gap:8px;flex-shrink:0;margin:5px 0}
+#stage #mapView .courseTabs14 button{flex:1;min-height:40px;background:#213750;border:1px solid #719394;color:#d4dfd3;font:13px var(--pixel)}
+#stage #mapView .courseTabs14 button[aria-selected="true"]{background:#f1d18e;color:#23374b;border-color:#ffe8b4}
+#stage #mapView[data-course-tab="main"]>.freeMap14{display:none!important}
+#stage #mapView .inlineLessons14{position:static;inset:auto;background:transparent!important;overflow:visible!important;padding:0!important;display:block;min-height:0}
+#stage #mapView .inlineLessons14.hidden{display:none!important}
+#stage #mapView .inlineLessons14 .lessonsShell9{width:100%;max-height:none;padding:12px;overflow:visible;box-shadow:none;box-sizing:border-box}
+#stage #mapView[data-course-tab="main"]{display:block!important;overflow:auto!important}
+#stage #mapView .inlineLessons14 h2{font-size:20px}#stage #mapView .inlineLessons14 small{font-family:'Microsoft YaHei',sans-serif}
+#stage #mapView .inlineLessons14 header small{display:none}
+#stage #mapView .inlineLessons14 #lessonList9{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:700px){#stage #mapView .inlineLessons14 #lessonList9{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(orientation:landscape) and (max-height:480px){#stage #mapView .courseTabs14 button{min-height:32px}#stage #mapView .inlineLessons14 #lessonList9{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#stage #mapView.hidden{display:none!important}
+
+/* Main courses share the free-map navy/gold campus palette. */
+#stage #mapView .inlineLessons14 .lessonsShell9{background:#182d48;color:#e7e7d4;border:1px solid #526f8d;padding:12px;box-shadow:inset 0 1px #718aa055}
+#stage #mapView .inlineLessons14 h2{color:#ffdb89!important;font-family:var(--pixel);text-shadow:0 2px #101d33!important;font-size:22px}
+#stage #mapView .inlineLessons14 header button{background:#29415d;border:1px solid #7795a2;color:#d9e9df;min-height:36px}
+#stage #mapView .inlineLessons14 .lessonsShell9>p{color:#b5c8d6;line-height:1.65;font:11px/1.6 'Microsoft YaHei',sans-serif;margin:10px 0 12px}
+#stage #mapView #lessonList9{gap:10px}
+#stage #mapView #lessonList9 .chapterHeading17{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:7px 1px;border-bottom:1px solid #617a94;color:#f4d99a;font:13px var(--pixel);margin-top:7px}
+.chapterHeading17 .pico{width:24px;height:24px;image-rendering:pixelated}
+#stage #mapView #lessonList9 button{position:relative;background:#233c59;border:1px solid #617f9c;border-top:3px solid #d5b676;box-shadow:0 3px #101d33;color:#e9f0e8;padding:11px 9px;gap:7px;min-width:0;transition:background .12s}
+#stage #mapView #lessonList9 button>span{font:10px 'Microsoft YaHei',sans-serif;color:#b9cfdb;padding-right:28px;min-height:24px}
+#stage #mapView #lessonList9 button>b{font:14px/1.35 var(--pixel);color:#fff0bd;text-shadow:0 1px #172b42}
+#stage #mapView #lessonList9 button>small{color:#b1c9d6;font:10px/1.6 'Microsoft YaHei',sans-serif}
+#stage #mapView #lessonList9 button:disabled{opacity:.55;border-top-color:#5a718a;background:#1c314a}
+#stage #mapView #lessonList9 button:enabled:hover,#stage #mapView #lessonList9 button:focus-visible{background:#345773;border-color:#ffdc8d;outline:1px solid #ffdc8d;outline-offset:1px}
+#stage #mapView #lessonList9 button.passed17{border-top-color:#98d0b6}
+.lessonArt17{position:absolute;right:8px;top:8px;width:25px;height:25px;background:#182c43;border:1px solid #52728a;padding:2px;box-sizing:border-box}.lessonArt17 .pico{width:100%;height:100%;image-rendering:pixelated}

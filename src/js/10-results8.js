@@ -108,7 +108,7 @@ function statReport8(win,sec,grade){
   return r;
 }
 function reportStats8(d){
-  return [['生存时间',fmtTime(d.sec)],['击杀',d.kills],['最高连杀',d.combo],['击败精英',d.elites],['击败首领',d.bosses],['逃过点名',d.rollcalls],['本局等级','Lv.'+d.lv],['结算学分','+'+d.credit]];
+  return [['生存时间',fmtTime(d.sec)],['击杀',d.kills],['最高连杀',d.combo],['击败精英',d.elites],['击败首领',d.bosses],['逃过点名',d.rollcalls],['本局等级','等级 '+d.lv],['结算学分','+'+d.credit]];
 }
 function reportEl8(node,tag,cls,txt){
   var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;node.appendChild(e);return e;
@@ -135,8 +135,9 @@ function writeReport8(){
     if(d.study>0)line.push('熟练 +' + d.study);
     if(d.loot>0)line.push('取得装备 ×'+d.loot);
     if(d.coins>0)line.push('金币 +'+d.coins);
-    extra.textContent=line.length?line.join('  ·  '):'下次早八再见。';
+    extra.replaceChildren();(line.length?line:['下次早八再见。']).forEach(function(text){var span=document.createElement('span');span.className='rewardToken10';span.textContent=text;extra.appendChild(span);});
   }
+  if(G.epilogue8){var ending=document.createElement('div');ending.className='gradeAsset8 epilogue8';ending.textContent='档案写入完成 · 隐藏角色已解锁';$('campusResult8').appendChild(ending);}
   var cv=$('reportAvatar8');
   if(cv){var x=cv.getContext('2d'),c=CHARS.find(function(q){return q.id===d.actor;})||CHARS[0];x.clearRect(0,0,cv.width,cv.height);x.imageSmoothingEnabled=false;drawHero(x,c.id,charPal(c),32,60,d.win?'win':'idle',0,1,2.45);}
 }
@@ -162,7 +163,7 @@ function drawShareCard(){
   r(9,9,282,44,nav);r(9,50,282,3,gold);r(22,20,25,22,'#304263');
   strokePixel(22,20,25,22,'#cca45a');r(27,24,15,4,gold);r(27,30,5,7,gold);r(34,30,8,7,'#90a2bc');
   txt('早八大学教务处',55,32,21,'#fff2d5','left',167,true);
-  txt('OFFICE OF THE REGISTRAR',55,44,8,'#b0c4df');
+  txt('早八大学 · 校园教务系统',55,44,8,'#b0c4df');
   txt('第 08 学期',275,26,9,'#f7dba7','right');txt('EARLY CLASS',275,41,9,gold,'right');
   txt('本学期成绩报告',18,78,24,ink,'left',228,true);
   txt(d.win?'准时下课':d.endless?'无尽研修':'申请补考',277,77,13,rose,'right');
@@ -176,7 +177,7 @@ function drawShareCard(){
   txt(d.map+' / '+d.course,89,160,10,blue,'left',129);
   x.save();x.translate(250,136);x.rotate(-.09);
   strokePixel(-29,-27,58,55,rose);strokePixel(-26,-24,52,49,rose);
-  txt(d.grade,0,14,37,rose,'center',44,true);txt('GPA '+d.gpa,0,25,9,rose,'center',45);x.restore();
+  txt(d.grade,0,14,37,rose,'center',44,true);txt('绩点 '+d.gpa,0,25,9,rose,'center',45);x.restore();
   rule(180);
   var rows=reportStats8(d);
   rows.forEach(function(a,i){
@@ -204,7 +205,7 @@ function drawShareCard(){
   r(9,388,282,53,rose);r(9,388,282,2,'#dc944f');
   txt('本局授予称号',150,404,10,'#ffd99b','center');
   txt(d.title,150,425,22,'#fff0d2','center',260,true);
-  txt(d.date+'  •  非学校证明  •  EARLY CLASS v8',150,437,7,'#f8c8ae','center');
+  txt(d.date+'  •  非学校证明  •  早八割草 v10',150,437,7,'#f8c8ae','center');
   return cv;
 }
 function openShareCard(){

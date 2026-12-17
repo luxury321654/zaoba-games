@@ -1,0 +1,18 @@
+[
+  {
+    "version": "EARLY_CLASS_v10.0.0",
+    "halfSecondAngle": 2.5,
+    "ignoresOldReleaseCooldown": true,
+    "perTargetCooldown": 0.18,
+    "orbitCooldownIndependent": true,
+    "pauseFreezes": true
+  },
+  {
+    "version": "EARLY_CLASS_v10_畅玩版",
+    "halfSecondAngle": 2.5,
+    "ignoresOldReleaseCooldown": true,
+    "perTargetCooldown": 0.18,
+    "orbitCooldownIndependent": true,
+    "pauseFreezes": true
+  }
+]

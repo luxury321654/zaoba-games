@@ -133,11 +133,11 @@ function openingStats(){
   var hp0=76*c.hp+meta.hp*15;
   var M=curMap();
   G={
-    state:'playing',time:0,kills:0,coins:0,level:1,xp:0,xpNext:xpNeed(1),pending:0,wave:1,
+    rng9:(typeof runSeed10!=='undefined'&&runSeed10)||((Date.now()>>>0)||1),state:'playing',time:0,kills:0,coins:0,level:1,xp:0,xpNext:xpNeed(1),pending:0,wave:1,
     map:M,bossKind:M.boss||'boss',
     player:{x:WORLD_W/2,y:WORLD_H/2,r:6,hp:hp0,maxHp:hp0,speed:84,dmg:10,
-      crit:(c.crit||.05)+meta.crit*.03,critMul:2,magnet:92*(1+meta.magnet*.1),regen:c.regen||0,invuln:0,face:1,walk:0,orbCd:0},
-    dmgMul:c.dmg*(1+.1*meta.dmg),rateMul:(c.rate||1)*(1+.05*meta.rate),speedMul:(isFinite(c.speed)&&c.speed>0?c.speed:1)*(1+.05*meta.speed),
+      crit:(c.crit||.05)+meta.crit*.03,critMul:2,magnet:92*(1+meta.magnet*.1)*(c.magnet||1),regen:c.regen||0,invuln:0,face:1,walk:0,orbCd:0},
+    dmgMul:c.dmg*(1+.1*meta.dmg)*.85,rateMul:(c.rate||1)*(1+.05*meta.rate),speedMul:(isFinite(c.speed)&&c.speed>0?c.speed:1)*(1+.05*meta.speed),
     xpMul:c.xp*(1+.1*meta.xp),armor:(c.armor||0)+meta.armor*.02,luck:(c.luck||0)+meta.luck*.03,
     coinMul:(c.coinMul||1)*(1+meta.coin*.08),areaMul:1,projMul:1,pierceBonus:0,lifesteal:0,
     weapons:[],pass:{},turrets:[],drones:[],haloT:0,
@@ -206,6 +206,22 @@ function renderWeapons(){
 }
 
 /* ============ 校园随机事件（真实影响战斗） ============ */
+/* Ordinary foes gain durability as the round matures, not as the player upgrades.
+   Keep soft pick-up fodder fragile. Heavier enemies serve as the durable contrast. */
+function steadyHealth8(kind,t,elite,time){
+  if(t.boss||elite)return 1;
+  if(kind==='paper'||kind==='bug'||kind==='coffee'||kind==='tray')return 1;
+  var main = clamp((time-14)/55,0,1)*.08+clamp((time-68)/68,0,1)*.04;
+  var lesson = (kind==='alarm'?.075:0)*(1-clamp((time-12)/47,0,1));
+  var steel = (kind==='guard'||kind==='mop'?.19:kind==='counselor'?.06:0)*clamp((time-36)/54,0,1);
+  return 1+main+lesson+steel;
+}
+// Relative to the original health curve. Time-based, independent of player level.
+var BALANCE_HEALTH9={normal:[1.6,2],elite:[2,2.5],boss:[3.5,4.5],summon:[1.5,1.9],rampSeconds:180};
+function challengeHealth9(t,elite,time,summon){
+  var band=BALANCE_HEALTH9[summon?'summon':t.boss?'boss':elite||t.eliteKind?'elite':'normal'];
+  return band[0]+(band[1]-band[0])*clamp(time/BALANCE_HEALTH9.rampSeconds,0,1);
+}
 function spawnEnemy(kind,elite,entry){
   var p=G.player,a=entry?entry.a:Math.random()*Math.PI*2,d=entry?entry.d:235+Math.random()*55;
   var x=clamp(p.x+Math.cos(a)*d,12,WORLD_W-12),y=clamp(p.y+Math.sin(a)*d,12,WORLD_H-12);
@@ -222,6 +238,8 @@ function spawnEnemy(kind,elite,entry){
   var hpMul=(1+(G.wave-1)*.24+G.time/130)*Math.pow(1.045,G.wave-1);
   if(t.boss)hpMul=1+G.time/120;
   if(elite&&!t.eliteKind){hpMul*=4.6;}
+  hpMul*=steadyHealth8(kind,t,elite,G.time);
+  hpMul*=challengeHealth9(t,elite,G.time,false);
   if(M.mods&&M.mods.hp)hpMul*=M.mods.hp;
   if(G.daily&&G.daily.hp)hpMul*=G.daily.hp;
   G.enemies.push({id:enemySeq++,kind:kind,elite:!!elite,x:x,y:y,r:t.r*(elite&&!t.eliteKind?1.45:1),
@@ -250,10 +268,11 @@ function spark(x,y,color,n,spd){
 }
 // 统一命中反馈：火花 + 冲击环，暴击额外星芒与震屏
 function hitFx(x,y,color,crit){
-  spark(x,y,color,crit?11:5,crit?160:90);
+  spark(x,y,color,crit?8:3,crit?150:100);
+  if(G.fx.length<100)G.fx.push({kind:'impact9',x:x,y:y,a:Math.atan2(y-G.player.y,x-G.player.x),life:.14,max:.14,color:color,crit:crit});
   G.fx.push({kind:'ring',x:x,y:y,r:2,maxR:crit?23:13,life:crit?.26:.17,max:crit?.26:.17,
     color:crit?'#ffe27a':color,w:crit?2.6:1.7});
-  if(crit){G.fx.push({kind:'star',x:x,y:y,life:.2,max:.2,color:'#fff6c8'});G.hitStop=Math.max(G.hitStop||0,0.045);G.shake=Math.max(G.shake,2.6);}
+  if(crit){G.fx.push({kind:'star',x:x,y:y,life:.2,max:.2,color:'#fff6c8'});requestImpact9(.035);G.shake=Math.max(G.shake,2.6);}
   if(G.fx.length>150)G.fx.splice(0,G.fx.length-150);
 }
 function muzzle(x,y,ang,color){
@@ -325,3 +344,8 @@ function damageArea(x,y,radius,dmg,color){
 /* ============ 升级 ============ */
 
 /* EVO8_WIRED */
+
+function requestImpact9(duration){
+  if((G.impactReady9||0)>G.time)return;
+  G.hitstop=Math.max(G.hitstop||0,duration);G.impactReady9=G.time+.16;
+}

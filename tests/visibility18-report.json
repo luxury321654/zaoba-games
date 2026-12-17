@@ -1,0 +1,26 @@
+[
+  {
+    "viewport": "320x568",
+    "mopWithoutEnemies": "visible",
+    "weaponsRendered": 22,
+    "reducedEffects": "PASS"
+  },
+  {
+    "viewport": "390x844",
+    "mopWithoutEnemies": "visible",
+    "weaponsRendered": 22,
+    "reducedEffects": "PASS"
+  },
+  {
+    "viewport": "568x320",
+    "mopWithoutEnemies": "visible",
+    "weaponsRendered": 22,
+    "reducedEffects": "PASS"
+  },
+  {
+    "viewport": "1366x768",
+    "mopWithoutEnemies": "visible",
+    "weaponsRendered": 22,
+    "reducedEffects": "PASS"
+  }
+]

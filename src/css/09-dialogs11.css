@@ -1,0 +1,25 @@
+/* Shared school-paper language for pause and transcript. Home remains untouched. */
+#stage #pauseMenu.overlay{background:#0a142cfa!important;padding:12px!important;align-items:center;justify-content:safe center;overflow:auto!important}
+#pauseMenu .pausePaper11{width:min(100%,483px);background:#fff0d4;color:#162541;box-shadow:0 0 0 2px #2b3a55,0 7px #090d21;padding:0;flex-shrink:0;font-family:var(--pixel);text-align:left}
+#stage #pauseMenu .pausePaper11>h2{margin:0;padding:16px;background:#172746;border-bottom:3px solid #e8b756;color:#fff1d5!important;font:24px/1.2 var(--pixel)!important;text-shadow:none!important;letter-spacing:.05em}
+#stage #pauseMenu #pauseStats{margin:0;padding:11px 14px;color:#66564d;background:#f4e5c9;font:12px/1.5 var(--pixel);border:0;box-shadow:none}
+#stage #pauseMenu #pauseSkills{padding:4px 14px 10px;margin:0;max-height:42dvh;overflow:auto;color:#162541;gap:5px}
+#stage #pauseMenu .ps-group{color:#775e48;border-bottom:1px solid #deccac;font:12px/1.5 var(--pixel);padding:5px 0}
+#stage #pauseMenu .ps-chip{background:#f0e0c2;color:#243c51;border:1px solid #deccac;box-shadow:none;padding:6px;min-height:30px;font-size:11px}
+#stage #pauseMenu .ps-chip .lv{color:#705a46}#stage #pauseMenu .ps-empty{color:#776557;font-size:11px}
+#stage #pauseMenu .pause-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px;background:#223759;margin:0}
+#stage #pauseMenu .pause-actions button{min-width:0;width:100%;min-height:38px;padding:6px!important;font:13px/1.3 var(--pixel)!important;border:1px solid #71859d;background:#364e73;color:#fce5c6;box-shadow:inset 0 -3px #152740}
+#stage #pauseMenu #resumeBtn{grid-column:1/-1;background:#f6ce7e;color:#1b2944;border-color:#e5b14b;box-shadow:inset 0 -3px #bd8a44;font-size:16px!important}
+#stage #pauseMenu #restartBtn1{background:#f0dcae;color:#1b2944}#stage #pauseMenu #saveExit9{background:#d2e9d8;color:#234d45}
+#stage #over #endlessBtn{background:linear-gradient(#ffe392,#efb951)!important;color:#172b42!important;border:2px solid #fff0bf!important;box-shadow:inset 0 -3px #be8538,0 0 12px #f5c66644!important;font-weight:bold!important;outline:1px solid #9c6b29;outline-offset:1px}
+#stage #over .report-actions8 #endlessBtn{grid-column:1/-1;min-height:44px;font-size:16px!important;order:1}
+#stage #over .report-actions8 #nextLesson9{order:0}#stage #over .report-actions8 #restartBtn2,#stage #over .report-actions8 #lobbyBtn{order:2}#stage #over .report-actions8 #shareCardBtn{order:3}
+@media(max-height:650px) and (orientation:portrait){#stage #pauseMenu .pausePaper11>h2{font-size:20px!important;padding:11px 14px}#stage #pauseMenu .pause-actions{gap:5px;padding:8px}#stage #pauseMenu .pause-actions button{min-height:32px}#stage #over .report-actions8 #endlessBtn{height:34px!important;min-height:34px!important;font-size:14px!important}}
+@media(orientation:landscape) and (max-height:520px){#stage #pauseMenu .pausePaper11{width:min(96%,690px);display:grid;grid-template-columns:1fr 1fr}#stage #pauseMenu .pausePaper11>h2{grid-column:1/-1;padding:8px 12px;font-size:18px!important}#stage #pauseMenu #pauseStats{grid-column:1/-1;padding:5px 12px;font-size:11px}#stage #pauseMenu #pauseSkills{max-height:52dvh;padding:4px 10px}#stage #pauseMenu .pause-actions{align-content:center;padding:8px}#stage #pauseMenu .pause-actions button{min-height:30px;font-size:11px!important}#stage #over .report-actions8{grid-template-columns:repeat(4,minmax(0,1fr))}#stage #over .report-actions8 #endlessBtn{grid-column:span 2;height:32px!important;min-height:32px!important;font-size:13px!important}#stage #over .report-actions8 #nextLesson9{grid-column:span 2}}
+@media(orientation:landscape) and (max-height:360px){#stage #over .regHead8{height:32px;padding:4px 10px}#stage #over .regHead8 h2{font-size:17px}#stage #over .score-row8{height:17px}#stage #over .regHonor8{min-height:28px;padding:4px 7px}#stage #over .regFoot8{font-size:9px;padding:3px 8px}}
+#stage #pauseMenu .pausePaper11 #pauseStats{background:#f4e5c9!important;color:#66564d!important;border:0!important}
+#stage #pauseMenu .pausePaper11 .ps-chip{background:#f0e0c2!important;color:#243c51!important;border:1px solid #deccac!important;box-shadow:none!important}
+#stage #pauseMenu .pausePaper11 .ps-chip span{color:#243c51!important}#stage #pauseMenu .pausePaper11 .ps-chip .lv{color:#705a46!important}
+#stage #pauseMenu .pausePaper11 .pause-actions button{background:#364e73!important;color:#fce5c6!important;border:1px solid #71859d!important;box-shadow:inset 0 -3px #152740!important}
+#stage #pauseMenu .pausePaper11 #resumeBtn{background:#f6ce7e!important;color:#1b2944!important;border-color:#e5b14b!important;box-shadow:inset 0 -3px #bd8a44!important}
+#stage #pauseMenu .pausePaper11 #restartBtn1{background:#f0dcae!important;color:#1b2944!important}#stage #pauseMenu .pausePaper11 #saveExit9{background:#d2e9d8!important;color:#234d45!important}

@@ -1,0 +1,24 @@
+[
+  {
+    "version": "EARLY_CLASS_v10.0.0",
+    "acquiredByUIClick": [
+      "alarm",
+      "nova",
+      "halo"
+    ],
+    "finalWeaponCount": 6,
+    "permanentUnlockUnchanged": true,
+    "oldDraftMigrated": true
+  },
+  {
+    "version": "EARLY_CLASS_v10_畅玩版",
+    "acquiredByUIClick": [
+      "gold",
+      "mopspin",
+      "printer"
+    ],
+    "finalWeaponCount": 6,
+    "permanentUnlockUnchanged": true,
+    "oldDraftMigrated": true
+  }
+]

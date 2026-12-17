@@ -33,7 +33,8 @@ var ROLE8={
  banzhang:{att:'area',gift:'点到为止',what:'开局额外 +5% 范围伤害半径',extra:{area:.05},mode:'班级点名',type:'ink',elem:'knowledge',badge:'班'},
  xuejie:{att:'crit',gift:'实验校准',what:'开局额外 +4% 暴击率',extra:{crit:.04},mode:'棱镜齐射',type:'beam',elem:'energy',badge:'光'},
  dongmian:{att:'armor',gift:'绒衣保暖',what:'开局额外 +4% 减伤',extra:{armor:.04},mode:'起床霜暴',type:'frost',elem:'ice',badge:'眠'},
- liandan:{att:'dmg',gift:'有机配方',what:'开局额外 +5% 范围伤害半径',extra:{area:.05},mode:'炼金返流',type:'burn',elem:'fire',badge:'炼'}
+ liandan:{att:'dmg',gift:'有机配方',what:'开局额外 +5% 范围伤害半径',extra:{area:.05},mode:'炼金返流',type:'burn',elem:'fire',badge:'炼'},
+ archivist:{att:'area',gift:'整理档案',what:'开局额外 +6% 范围伤害半径、+5% 射程',extra:{area:.06,range:.05},mode:'归档脉冲',type:'beam',elem:'knowledge',badge:'档'}
 };
 function int8(n,min,max,other){
   return Number.isFinite(+n)?clamp(Math.floor(+n),min,max):(other==null?min:other);
@@ -92,7 +93,7 @@ function equip8(g){
 }
 function roleMods8(id,level){
   var p=level==null?student8(id).lv:level,info=ROLE8[id],a=info.att,d=Object.create(null),base=ATTRIBUTE8[a][1];
-  d[a]=Math.round(base*(Math.floor(p/5)*.72+Math.max(0,p-1)*.10)*10000)/10000;
+  d[a]=Math.round(base*(Math.floor(p/5)*.72+Math.sqrt(Math.max(0,p-1))*.58)*10000)/10000;
   if(p>=10)Object.keys(info.extra).forEach(function(k){d[k]=(d[k]||0)+info.extra[k];});
   if(p>=30){d.hp=(d.hp||0)+7;d.dmg=(d.dmg||0)+.045;d.ward=(d.ward||0)+7;}
   return d;
@@ -150,7 +151,7 @@ function specialCampus8(dt){
   var role=ROLE8[q.id],p=G.player;q.timer-=dt;
   if(q.timer>0)return;
   if(!G.enemies.length){q.timer=.7;return;}
-  q.timer=q.lv===30?6.6:8.4;p.castT=.33;
+  q.timer=q.lv===30?6.6:8.4;p.castT=.33;if(q.lv===30)p.awakeT=.73;
   var tint=CAST8[q.id].bright,col=role.elem,damage=(11+q.lv*.42)*G.dmgMul,range=role.type==='beam'?215:106;
   var list=G.enemies.filter(function(e){return !e.dead&&dist2(p.x,p.y,e.x,e.y)<(range+e.r)*(range+e.r);});
   list.sort(function(a,b){return dist2(p.x,p.y,a.x,a.y)-dist2(p.x,p.y,b.x,b.y);});
@@ -181,8 +182,8 @@ var MEDALS8=[
  ['equip','备齐开学用品','同时装备任意三件装备',130,12,function(){return ownedGear8().length>=3;}],
  ['sharpen','文具精修','任一装备强化至 +3',220,12,function(){return prof8.bag.some(function(x){return x.lv>=3;});}],
  ['graduate','校园觉醒','任一角色达到 30 级',600,35,function(){return Object.keys(prof8.p).some(function(k){return prof8.p[k].lv>=30;});}],
- ['triad','走遍校园','三个章节各通关一次',320,25,function(){return Object.values(prof8.maps).every(function(x){return x.clears>0;});}],
- ['bosses','校规重新编写','击败三种章节首领',480,30,function(){return Object.values(prof8.maps).every(function(x){return x.bosses>0;});}],
+ ['triad','走遍校园','三个章节各通关一次',320,25,function(){return ['teach','lib','canteen'].every(function(k){return prof8.maps[k].clears>0;});}],
+ ['bosses','校规重新编写','击败三种章节首领',480,30,function(){return ['teach','lib','canteen'].every(function(k){return prof8.maps[k].bosses>0;});}],
  ['build','开卷研究','累计完成 5 次超武进化',200,14,function(){return stats.evos>=5;}],
  ['treasure','校园收藏家','拥有传说装备',350,22,function(){return prof8.bag.some(function(x){return x.quality===4;});}],
  ['daily','今日优等生','完成今日挑战',140,10,function(){return dailyData.date===todayStr()&&dailyData.claimed;}],

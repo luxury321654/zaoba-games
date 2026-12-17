@@ -1,0 +1,26 @@
+/* Final battle anchors: map NW, abilities SW; free centre for combat. */
+#stage #hud #minimap{left:var(--sx);right:auto;top:calc(var(--st) + 73px);bottom:auto;width:clamp(64px,17vw,92px);border:1px solid #94c9c5;box-shadow:0 3px 0 #101b31,0 0 14px #65dcca22;opacity:.94}
+#stage #hud #weaponBar{left:calc(var(--sx) + clamp(64px,17vw,92px) + 9px);max-width:calc(100% - 120px);top:calc(var(--st) + 74px)}
+#stage #hud #actionsDock8{left:var(--sx);right:auto;bottom:calc(var(--sb) + 16px);gap:7px}
+#stage #hud #actionsDock8 #actionAuto8{left:0;right:auto}
+#stage #hud #actionsDock8 button:not(#actionAuto8){min-width:56px;min-height:58px}
+#stage #hud #eventToast8{left:auto;right:var(--sr);bottom:calc(var(--sb) + 16px);width:min(43%,230px);max-inline-size:43%;min-width:0}
+#stage #hud #hint{left:auto;right:var(--sr);transform:none;max-width:43%;bottom:calc(var(--sb) + 16px)}
+#stage #hud #combo8{bottom:calc(var(--sb) + 117px)}
+#stage #hud #combatBuild8{bottom:calc(var(--sb) + 94px)}
+#draftReroll{align-self:center;border:1px solid #7a99b7;background:#1c304c;color:#d1f7eb;padding:9px 22px;font:12px var(--pixel);cursor:pointer;box-shadow:0 3px #0c182d}
+#draftReroll:disabled{opacity:.4;cursor:default}
+#stage #levelup .draft-card.recommended{border-color:#f5cf7b;box-shadow:inset 3px 0 #f5cf7b,0 4px #0b1327}
+#stage #levelup .draft-card:hover,#stage #levelup .draft-card:focus-visible{filter:brightness(1.14);outline:2px solid #f5cf7b;outline-offset:2px}
+#stage #hud #xpbar{transition:width .18s ease-out}
+@media(orientation:landscape) and (max-height:485px){
+ #stage #hud #minimap{top:calc(var(--st) + 61px);width:62px}
+ #stage #hud #weaponBar{top:calc(var(--st) + 61px);left:calc(var(--sx) + 72px);max-width:30%}
+ #stage #hud #actionsDock8{bottom:calc(var(--sb) + 8px)}
+ #stage #hud #actionsDock8 button:not(#actionAuto8){min-height:44px;min-width:49px}
+ #draftReroll{padding:4px 18px;font-size:10px}
+ #levelup .draft{gap:6px}
+ #stage #hud #eventToast8,#stage #hud #hint{bottom:calc(var(--sb) + 8px);max-width:40%}
+}
+@media(max-width:350px){#stage #hud #actionsDock8 button:not(#actionAuto8){min-width:48px;min-height:52px}#stage #hud #eventDesc8{font-size:9px}#draftReroll{padding:5px 18px}}
+@media(prefers-reduced-motion:reduce){#stage #hud #xpbar{transition:none}}

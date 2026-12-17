@@ -1,7 +1,7 @@
 /* Campus after hours. The furniture sits in room plans, not a random array of crates.
    Collision footprints share the actual cached art placement, in 128px spatial buckets. */
 var ROOM8={
- teach:{night:'#292b42',floor:['#504456','#514655','#544757','#584958','#524553'],hall:'#3b485c',trim:'#a18b83',wall:'#5d5b72',shade:'#35445b',sun:'rgba(255,182,106,.22)',light:'rgba(255,211,143,.20)',area:'TEACHING BUILDING',cn:'第一教学楼',
+ teach:{night:'#1e263e',floor:['#423b51','#413b50','#41374f','#403b53','#453b53'],hall:'#26314d',trim:'#a98481',wall:'#525577',shade:'#293651',sun:'rgba(255,182,106,.24)',light:'rgba(255,201,132,.15)',area:'TEACHING BUILDING',cn:'第一教学楼',
         rooms:['早八 A101','自习 A102','考场 A103','教研 A104','西楼梯','东走廊'],feature:'#d29d74'},
  lib:{night:'#202d42',floor:['#38464c','#39484e','#3d4951','#3a4850','#3e4950'],hall:'#344659',trim:'#879e89',wall:'#3e6570',shade:'#283f4c',sun:'rgba(144,209,208,.16)',light:'rgba(230,206,136,.21)',area:'UNIVERSITY LIBRARY',cn:'校图书馆',
         rooms:['图书借阅','自习区','禁书室','开放书库','归还台','阅览厅'],feature:'#abc3a3'},
@@ -59,6 +59,7 @@ function mapCanvas(M){
     var solid={x:xx,y:yy+d-8,w:w,h:8};m.solids.push(solid);gridPut8(m.grid,solid);
   }
   function pane(xx,y,w,h,late){
+    if(is==='teach'){classWindow8(x,xx,y,w,h,late);classShaft8(x,xx+4,y+h,w-8,140,1);return;}
     rect(xx-3,y-3,w+6,h+6,'#272945');rect(xx,y,w,h,late?'#576f82':'#9c7175');
     rect(xx+2,y+2,w-4,Math.floor(h*.45),late?'#7196a9':'#e29e73');
     rect(xx+2,y+h*.45,w-4,h*.29,late?'#698695':'#e3ae83');
@@ -69,6 +70,7 @@ function mapCanvas(M){
     for(var i=0;i<2;i++){var dx=xx+w*.49+i*2;path([dx,y+h,dx+1,y+h,dx+i*3+28,y+h+108,dx+i*3+24,y+h+108],'rgba(40,40,67,.20)');}
   }
   function corridor(y,h){
+    if(is==='teach'){classHall8(x,y,h);return;}
     rect(20,y,WORLD_W-40,h,r.hall);
     rect(20,y+2,WORLD_W-40,2,r.trim);rect(20,y+h-4,WORLD_W-40,2,r.trim);
     for(var x0=45;x0<WORLD_W-30;x0+=110){
@@ -80,15 +82,7 @@ function mapCanvas(M){
     var tones=r.floor;
     rect(ax,ay,bw,bh,tones[idx%tones.length]);
     if(is==='teach'){
-      for(var tile=0;tile<bh;tile+=9){var drift=(tile*7)%53;
-        for(var xx=-drift;xx<bw;xx+=53){
-          var a=Math.max(ax,ax+xx),ww=Math.min(ax+bw,ax+xx+53)-a,yy=ay+tile;
-          var v=(idx+tile+xx+drift+106)%5;
-          rect(a,yy,ww,Math.min(8,bh-tile),tones[v]);
-          rect(a+1,yy+1,Math.max(0,ww-4),1,'rgba(202,156,125,.06)');
-          if(ww>20&&R()>.65){rect(a+4,yy+4,Math.floor(8+R()*12),1,'rgba(20,21,39,.15)');rect(a+20,yy+5,3,1,'rgba(211,170,128,.12)');}
-        }
-      }
+      classFloor8(x,ax,ay,bw,bh,idx);
     }else if(is==='lib'){
       for(var y0=0;y0<bh;y0+=34)for(var x0=0;x0<bw;x0+=45){
         rect(ax+x0,ay+y0,Math.min(44,bw-x0),Math.min(33,bh-y0),tones[(y0+x0+idx)%5]);
@@ -130,7 +124,7 @@ function mapCanvas(M){
     [102,500,1130,1640].forEach(function(k,i){wall(k,yy+(i%2)*9,122+(i%3)*20,24);});
     for(var v=0;v<7;v++){var cx=48+v*294;
       if(v%2===l%2)put('plant8',cx,yy+65,v);
-      else if(is==='teach')put('water8',cx+41,yy+68,v);
+      else if(is==='teach'){if(!(l===0&&v===3))put('water8',cx+41,yy+68,v);else put('water8',cx+255,yy+68,v);}
       else if(is==='lib')put('notice8',cx+30,yy+60,v);
       else put('waste8',cx+8,yy+92,v);
     }
@@ -150,7 +144,7 @@ function mapCanvas(M){
           put('desk8',xx,yy,(h+v0+k)%3);
           put('seat8',xx+15,yy+33,1);
         }
-        pane(a+35,y+51,61,28,rr===2);lamp(a+40,y+135,104,'gold');
+        if(!(a===915&&rr===1)&&!(a===1212&&rr===1))pane(a+35,y+51,79,29,rr===2);lamp(a+40,y+135,102,'gold');
         if(k%2===0)put('notice8',a+105,y+62,1);
       });
     });
@@ -158,7 +152,8 @@ function mapCanvas(M){
     put('notice8',842,590,0);put('timetable8',1090,596,0);
     put('desk8',1100,646,0);put('seat8',1113,675,0);put('desk8',863,733,1);
     put('locker8',1125,718,2);put('waste8',905,822,0);put('water8',847,685,0);
-    rug(915,667,172,107,'#62556b','#706177');sign(949,639,107,'教室 · A108','NIGHT STUDY');
+    rug(915,667,172,107,'#42565f','#795b70');
+    classElevate8(x,m,put);
     m.spots.push({x:1007,y:724,r:66,label:'复习区',effect:'focus'});
     m.fixtures.push({x:1000,y:620,type:'fan'});m.fixtures.push({x:1075,y:744,type:'flash'});
   }else if(is==='lib'){
@@ -239,7 +234,8 @@ function drawForeground(){
     if(perf8.visual===1&&i%2===1)continue;
     var e=info.fixtures[i],x=e.x-G.cam.x,y=e.y-G.cam.y,t=G.time*2.1+i;
     if(x< -38||x>W+38||y< -50||y>H+50)continue;
-    if(e.type==='fan'){
+    if(e.type==='class-motes'){classDust8(ctx,e,x,y,t);}
+    else if(e.type==='fan'||e.type==='class-fan'){
       var ax=Math.cos(t*1.8)*16,ay=Math.sin(t*1.8)*4;
       ctx.fillStyle='#383548';ctx.fillRect(x-1,y-13,2,12);
       ctx.lineWidth=3;ctx.strokeStyle='#a2a0a6';ctx.beginPath();
@@ -275,7 +271,7 @@ function ambientFx(dt){
   G.roomMagnet=spot&&spot.effect==='focus'?1.20:1;
   if(spot&&was!==spot.effect&&!(G.time<(G.lastRoomTip||0))){
     var so={slide:'餐厅湿区 · 移速 +16%',read:'静读台 · 拾取经验 +18%',focus:'复习区 · 拾取范围 +20%'}[spot.effect];
-    G.lastRoomTip=G.time+10;if(!G.banner||G.banner.life<.25)banner(so,'#f4cf8e');
+    G.lastRoomTip=G.time+10;if(!G.banner||G.banner.life<.25){if(G.time>9)banner(so,'#f4cf8e');}
   }
   if(p.moving&&Math.random()<dt*11&&G.parts.length<220){
     G.parts.push({x:p.x-6*p.face,y:p.y+8,vx:-p.face*18,vy:3,life:.28,max:.28,color:'#baaf9a',size:1});

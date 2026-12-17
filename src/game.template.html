@@ -18,10 +18,19 @@
 <link rel="icon" type="image/png" href="data:image/png;base64,{{asset:../icon.png}}">
 <link rel="apple-touch-icon" href="data:image/png;base64,{{asset:../icon.png}}">
 <script>if(location.protocol==='https:'||location.protocol==='http:'){var link=document.createElement('link');link.rel='manifest';link.href='./zaoba-manifest.webmanifest';document.head.appendChild(link);}</script>
-<title>早八割草 · EARLY CLASS v8.0</title>
+<title>早八割草 · EARLY CLASS v10.0</title>
 <style>{{part:css/01-base.css}}</style>
-<style id="bell-rush">{{part:css/02-game-ui.css}}{{part:css/04-actions8.css}}{{part:css/03-campus.css}}</style>
-<style>{{part:css/05-results8.css}}</style>
+<style id="bell-rush">{{part:css/02-game-ui.css}}{{part:css/04-actions8.css}}{{part:css/03-campus.css}}{{part:css/06-after-class8.css}}{{part:css/07-polish.css}}{{part:css/08-campus9.css}}</style>
+<style>{{part:css/05-results8.css}}{{part:css/09-dialogs11.css}}{{part:css/10-review.css}}{{part:css/11-course-centre14.css}}{{part:css/12-draft-five19.css}}</style>
+<style id="lateCampusCss8">
+#lateGoal8{position:absolute;left:50%;bottom:max(83px,calc(70px + env(safe-area-inset-bottom)));transform:translateX(-50%);z-index:2;pointer-events:none;
+  border:1px solid #546e91;background:#11213be6;padding:4px 9px;color:#fff2c5;font:bold 12px var(--pixel,monospace);letter-spacing:.03em;white-space:nowrap}
+#lateGoal8[hidden]{display:none}
+#stage #mapThumbs:has(.lateChapter8){grid-template-columns:repeat(auto-fit,minmax(95px,1fr));max-height:min(270px,37vh);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
+#stage #mapThumbs .lateChapter8 .mtxt .t1 b{font-size:11px;line-height:1.22}
+@media(max-height:470px) and (orientation:landscape){#lateGoal8{bottom:42px;font-size:10px}}
+@media(min-width:800px){#lateGoal8{bottom:62px}}
+</style>
 </head>
 <body>
   <div class="side-rail" id="railLeft"></div>
@@ -46,7 +55,7 @@
     <div id="bossToast8" class="threat8" role="status"><small id="bossKicker8"></small><b id="bossTitle8"></b></div>
     <div id="combo8" aria-live="off"></div><div id="combatBuild8"></div>
       <div id="weaponBar"></div>
-      <div id="hint">拖动走位 · 自动攻击 · 捡绿晶升级</div>
+      <div id="lateGoal8" hidden></div><div id="hint">拖动走位 · 自动攻击 · 捡绿晶升级</div>
       <canvas id="minimap" width="120" height="84"></canvas>
       <span id="ecPicked" role="status"></span><button aria-label="暂停" id="pauseBtn">暂停</button>
     </div>
@@ -104,7 +113,7 @@
   <header><h2 id="archiveTitle8">毕业收藏册</h2><span>REGISTRAR / TROPHIES</span></header>
   <div class="archiveInfo8"><b id="archiveCount8"></b><span>完成各类对局，给称号盖章。</span></div>
   <div id="archiveTitles8"></div>
-  <button type="button" id="archiveBack8">返回首页</button>
+  <button type="button" id="archiveBack8">返回校园</button>
  </div>
 </div>
 <div id="bonusPanel" class="overlay hidden" role="dialog" aria-label="本局加成">
@@ -147,7 +156,7 @@
         <button id="openChronicle"><i data-pix="nova"></i><b>校园档案</b><small id="chronicleSummary"></small></button>
         <button id="openSave"><i id="saveIco"></i><b>存档管理</b><small>导入 / 导出</small></button>
       </div>
-      <div class="ec-last"><span>最佳 <b id="bestMenu">0</b> 秒</span><span>v8.0.0</span><a href="./waimai-runner.html" id="hallLink">外卖侠 ›</a></div>
+      <div class="ec-last"><span>最佳 <b id="bestMenu">0</b> 秒</span><span>v10.0.0</span><a href="./waimai-runner.html" id="hallLink">外卖侠 ›</a></div>
     </section>
   </div>
 </div>
@@ -278,7 +287,7 @@
     <div id="lorePanel" class="overlay hidden">
       <div class="lore-head"><div><span class="eyebrow">EARLY CLASS · ARCHIVE 001</span><h2>校园异变档案</h2><p>每一次通关与探索，都会揭开校园的一层秘密。</p></div><span class="lore-stamp">机密<br>档案</span></div>
       <div id="loreList" class="lore-list"></div>
-      <div class="btnrow"><button class="btn" id="loreBack" type="button">返回首页</button></div>
+      <div class="btnrow"><button class="btn" id="loreBack" type="button">返回校园</button></div>
     </div>
 
     <div id="helpPanel" class="overlay hidden">
@@ -336,7 +345,8 @@
   <div class="draft">
     <div class="draft-head"><div><h2 id="draftTitle">技能升级</h2><span id="ecPending">选一项，继续战斗</span></div><span id="lvlTag"></span></div>
     <div id="cards"></div>
-    <div id="draftHint">点击卡片或按 1 / 2 / 3 选择</div>
+    <button id="draftReroll" type="button">换一组 · 2 / 2</button>
+    <div id="draftHint">点击卡片或按 1–5 选择 · 类别不足时补充其他有效选项</div>
   </div>
 </div>
 <div id="pauseMenu" class="overlay hidden">
@@ -344,21 +354,21 @@
       <div class="pause-stats" id="pauseStats"></div>
       <div class="pause-skills" id="pauseSkills"></div>
       <div class="btnrow pause-actions">
-        <button class="btn" id="resumeBtn">继续上课</button>
+        <button class="btn" id="resumeBtn">继续本局</button>
         <button class="btn danger" id="restartBtn1">重新开始</button>
-        <button class="btn ghost" id="lobbyPauseBtn">返回首页</button>
+        <button class="btn ghost" id="lobbyPauseBtn">返回校园</button>
         <button class="btn ghost" id="pauseSoundBtn" type="button">🔊 音效开</button>
       </div>
     </div>
 
     <div id="over" class="overlay hidden">
       <div class="res-panel registrar8">
-        <header class="regHead8"><div><h2>早八大学教务处</h2><span>OFFICE OF THE REGISTRAR</span></div><span class="regId8" id="reportSerial8"></span></header>
+        <header class="regHead8"><div><h2>早八大学教务处</h2><span>早八大学 · 校园教务系统</span></div><span class="regId8" id="reportSerial8"></span></header>
         <div class="regLabel8"><b>本学期成绩报告</b><span id="reportOutcome8"></span></div>
         <div class="student8">
           <canvas id="reportAvatar8" width="64" height="64" aria-hidden="true"></canvas>
           <div class="subject8"><strong id="overTitle"></strong><small id="overSub"></small></div>
-          <div class="stamp8"><b id="overRank">S</b><span>GPA <i id="gpa8"></i></span></div>
+          <div class="stamp8"><b id="overRank">S</b><span>绩点 <i id="gpa8"></i></span></div>
         </div>
         <div id="overStats" aria-label="本局数据"></div>
         <div class="regHonor8"><small>本局授予称号</small><b id="reportHonor8"></b></div>
@@ -366,17 +376,17 @@
         <div class="report-actions8">
           <button class="btn" id="shareCardBtn" type="button">保存成绩单</button>
           <button class="btn" id="restartBtn2" type="button">再来一局</button>
-          <button class="btn green hidden" id="endlessBtn" type="button">继续无尽</button>
-          <button class="btn ghost" id="lobbyBtn" type="button">返回首页</button>
+          <button class="btn green hidden" id="endlessBtn" type="button">开启无尽模式 →</button>
+          <button class="btn ghost" id="lobbyBtn" type="button">返回校园</button>
         </div>
       </div>
     </div>
 
   </div>
-  <p class="foot">EARLY CLASS · 校园生存幻想 · 数据仅保存在本机 · v8.0.0 · <a href="waimai-runner.html">外卖侠</a></p>
+  <p class="foot">EARLY CLASS · 校园生存幻想 · 数据仅保存在本机 · v10.0.0 · <a href="waimai-runner.html">外卖侠</a></p>
 
 <script>{{part:vendor/canvas-confetti.min.js}}</script>
-<script>{{part:js/01-engine.js}}{{part:art/pixels.js}}{{part:art/students.js}}{{part:art/anomalies.js}}{{part:js/03-enemies.js}}{{part:js/bonus.js}}{{part:js/04-home.js}}{{part:js/evolution8.js}}{{part:js/08-campus-life.js}}{{part:js/05-progression.js}}{{part:js/06-abilities.js}}{{part:js/07-world.js}}{{part:js/08-styles.js}}{{part:js/08-draft.js}}{{part:js/09-rewards.js}}{{part:js/10-results8.js}}{{part:js/flight.js}}{{part:js/11-combat.js}}{{part:js/12-map-rendering.js}}{{part:js/performance8.js}}{{part:art/furniture.js}}{{part:art/campus.js}}{{part:art/effects.js}}{{part:js/11-bosses.js}}{{part:js/semester8.js}}{{part:js/08-interface.js}}{{part:js/event-actions8.js}}{{part:js/campus-events8.js}}{{part:js/13-hud-and-input.js}}</script>
+<script>{{part:js/01-engine.js}}{{part:art/pixels.js}}{{part:art/students.js}}{{part:art/anomalies.js}}{{part:js/03-enemies.js}}{{part:js/bonus.js}}{{part:js/04-home.js}}{{part:js/evolution8.js}}{{part:js/08-campus-life.js}}{{part:js/05-progression.js}}{{part:js/06-abilities.js}}{{part:js/07-world.js}}{{part:js/08-styles.js}}{{part:js/08-draft.js}}{{part:js/09-rewards.js}}{{part:js/10-results8.js}}{{part:js/flight.js}}{{part:js/11-combat.js}}{{part:js/12-map-rendering.js}}{{part:js/performance8.js}}{{part:art/furniture.js}}{{part:art/after-class8.js}}{{part:art/campus.js}}{{part:art/effects.js}}{{part:js/11-bosses.js}}{{part:js/semester8.js}}{{part:js/08-interface.js}}{{part:js/event-actions8.js}}{{part:js/campus-events8.js}}{{part:art/later-chapters8.js}}{{part:art/later-chapters-boss8.js}}{{part:js/later-campus-runtime8.js}}{{part:art/secret8.js}}{{part:art/weapon-remaster12.js}}{{part:art/timetable-storm13.js}}{{part:art/visibility18.js}}{{part:art/mastery19.js}}{{part:js/13-hud-and-input.js}}</script>
 </body>
 </html>
 

@@ -25,3 +25,19 @@ if '--check' in sys.argv:
 else:
     out.write_bytes(result)
     print('Built',out.name,len(result),'bytes.')
+
+# Optional deployment build: cached external image/font files; offline HTML remains.
+if '--web' in sys.argv and '--check' not in sys.argv:
+    import hashlib
+    from base64 import b64decode
+    web=src.parent/'web'; assets=web/'assets'; assets.mkdir(parents=True,exist_ok=True)
+    def extract_asset(m):
+        mime,data=m.group(1),m.group(2)
+        raw=b64decode(data)
+        ext={'image/png':'png','image/webp':'webp','image/jpeg':'jpg','font/woff2':'woff2','font/woff':'woff','application/font-woff':'woff'}.get(mime,'bin')
+        name=hashlib.sha256(raw).hexdigest()[:20]+'.'+ext
+        (assets/name).write_bytes(raw)
+        return 'assets/'+name
+    html=re.sub(r'data:((?:image|font|application)/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=]+)',extract_asset,result.decode('utf8'))
+    (web/'index.html').write_text(html,encoding='utf8')
+    print('Web build:',len(html.encode('utf8')),'HTML bytes; cached assets:',len(list(assets.iterdir())))

@@ -79,6 +79,11 @@ function drawOrbits(){
     var w=G.weapons[i];if(w.id!=='orbit')continue;
     var s=weaponStats(w);
     var pcx=Math.round(p.x-G.cam.x),pcy=Math.round(p.y-G.cam.y);
+    if(options9.effects&&(w.capped9||w.lv>WEAPONS[w.id].max)){
+      ctx.save();ctx.strokeStyle='#ccfff0';ctx.lineWidth=3;ctx.globalAlpha=.7;
+      for(var ci=0;ci<4;ci++){var ca=w.angle+ci*1.5708;ctx.beginPath();ctx.arc(pcx,pcy,s.radius+5,ca,ca+.6);ctx.stroke();}
+      ctx.restore();
+    }
     // 轨道光圈
     ctx.globalCompositeOperation='lighter';
     ctx.globalAlpha=w.evolved?0.18:0.1;
@@ -132,7 +137,7 @@ function render(){
 
   // 墨池（发光蠕动墨团 + 气泡）
   ctx.globalCompositeOperation='lighter';
-  for(var zi=0;zi<G.zones.length;zi++){var z=G.zones[zi];
+  for(var zi=0;zi<G.zones.length;zi++){var z=G.zones[zi];if(paintPool12(z))continue;
     var zx=z.x-G.cam.x,zy=z.y-G.cam.y,fade=Math.min(1,z.life/z.max*1.6);
     var tt=G.time*3+z.x*.02;
     var zg=ctx.createRadialGradient(zx,zy,2,zx,zy,z.r);
@@ -162,6 +167,7 @@ function render(){
   // 飞行墨瓶
   for(var ii=0;ii<G.inkshots.length;ii++){var sh=G.inkshots[ii];
     var ix=sh.x-G.cam.x,iy=sh.y-G.cam.y;
+    if(paintProjectile12({wid:sh.wid12||(sh.fire?'fire':'ink'),spin:sh.spin},ix,iy,Math.atan2(sh.ty-sh.y,sh.tx-sh.x)))continue;
     ctx.save();ctx.translate(ix,iy);ctx.rotate(sh.spin);
     ctx.globalCompositeOperation='lighter';
     ctx.fillStyle='rgba(120,140,255,.5)';ctx.fillRect(-5,-5,10,10);
@@ -192,7 +198,7 @@ function render(){
   paintRounds8();
   dangerEdges8();
   // 闪电
-  for(var f=0;f<G.fx.length;f++){var fx=G.fx[f];
+  for(var f=0;f<G.fx.length;f++){var fx=G.fx[f];if(paintSkillFx12(fx))continue;attackAccent10(fx,f);
     if(fx.kind==='bolt'){
       var ba=fx.life/fx.max;
       ctx.beginPath();
@@ -273,6 +279,12 @@ function render(){
       ctx.globalAlpha=em*.5;ctx.fillStyle='#fff6c8';
       ctx.fillRect(fx.x-G.cam.x-.5,fx.y-G.cam.y-.5,1,1);
       ctx.globalAlpha=1;
+    }else if(fx.kind==='impact9'){
+      var it=fx.life/fx.max,ir=(fx.crit?19:12)*(1.4-it*.4);
+      ctx.save();ctx.translate(fx.x-G.cam.x,fx.y-G.cam.y);ctx.rotate(fx.a);
+      ctx.globalAlpha=it;ctx.strokeStyle=fx.color;ctx.lineWidth=fx.crit?3:2;
+      ctx.beginPath();ctx.moveTo(-ir, -ir*.45);ctx.lineTo(ir,ir*.45);ctx.moveTo(-ir*.4,ir*.7);ctx.lineTo(ir*.4,-ir*.7);ctx.stroke();
+      ctx.fillStyle='#fff8de';ctx.fillRect(-2,-2,4,4);ctx.restore();
     }else if(fx.kind==='star'){
       var sa=fx.life/fx.max,sr=7*(1.25-sa*.25),ssx=fx.x-G.cam.x,ssy=fx.y-G.cam.y;
       ctx.globalAlpha=sa;ctx.strokeStyle=fx.color;ctx.lineWidth=1.8;ctx.lineCap='round';
@@ -301,52 +313,28 @@ function render(){
   for(var hw=0;hw<G.weapons.length;hw++)if(G.weapons[hw].id==='halo')haloW=G.weapons[hw];
   if(haloW){
     var hs=weaponStats(haloW),hpx=G.player.x-G.cam.x,hpy=G.player.y-G.cam.y;
-    ctx.globalCompositeOperation='lighter';
-    var hg=ctx.createRadialGradient(hpx,hpy,hs.radius*.45,hpx,hpy,hs.radius);
-    hg.addColorStop(0,'rgba(124,252,154,0)');
-    hg.addColorStop(.7,'rgba(124,252,154,'+(.13+.05*Math.sin(G.time*4))+')');
-    hg.addColorStop(1,'rgba(124,252,154,0)');
-    ctx.fillStyle=hg;ctx.beginPath();ctx.arc(hpx,hpy,hs.radius,0,6.28);ctx.fill();
-    ctx.strokeStyle='rgba(124,252,154,.5)';ctx.lineWidth=1.4;
-    ctx.beginPath();ctx.arc(hpx,hpy,hs.radius,0,6.28);ctx.stroke();
-    ctx.globalCompositeOperation='source-over';
+    paintHalo12(hpx,hpy,hs.radius);
   }
   for(var tw=0;tw<G.weapons.length;tw++){
+    if(G.weapons[tw].id==='mopspin'){paintMopVortex18(G.weapons[tw],weaponStats(G.weapons[tw]));continue;}
     if(G.weapons[tw].id!=='storm')continue;
     var sw=weaponStats(G.weapons[tw]),ang0=G.weapons[tw].angle||0;
+    paintStormField13(G.weapons[tw],sw);
     for(var pi=0;pi<sw.count;pi++){
       var pa=ang0+pi*6.28/sw.count;
       var ppx=G.player.x+Math.cos(pa)*sw.radius-G.cam.x,ppy=G.player.y+Math.sin(pa)*sw.radius-G.cam.y;
-      ctx.save();ctx.translate(ppx,ppy);ctx.rotate(pa+G.time*3);
-      ctx.globalAlpha=.95;ctx.fillStyle='#e6d6ff';ctx.fillRect(-6,-8,12,16);
-      ctx.fillStyle='#a77bff';ctx.fillRect(-6,-8,12,3);
-      ctx.fillStyle='rgba(120,60,200,.35)';
-      ctx.fillRect(-4,-4,8,1.4);ctx.fillRect(-4,-.6,8,1.4);ctx.fillRect(-4,2.8,8,1.4);
-      ctx.restore();
+      paintPage12(G.weapons[tw],pa,ppx,ppy);
     }
   }
   ctx.globalAlpha=1;
   for(var ti=0;ti<G.turrets.length;ti++){
     var tu=G.turrets[ti],tux=tu.x-G.cam.x,tuy=tu.y-G.cam.y;
     var fade=Math.min(1,tu.life/1.2);
-    ctx.globalAlpha=fade;
-    ctx.fillStyle='#5a4a1a';ctx.fillRect(tux-6,tuy-4,12,10);
-    ctx.fillStyle='#ffd84d';ctx.fillRect(tux-5,tuy-3,10,8);
-    ctx.fillStyle='#2a2410';ctx.fillRect(tux-2,tuy-1,4,4);
-    ctx.fillStyle='#fff3b0';ctx.fillRect(tux-1,tuy-6,2,3);
-    ctx.strokeStyle='rgba(255,216,77,'+(.5*fade)+')';ctx.lineWidth=1;
-    ctx.beginPath();ctx.arc(tux,tuy,13,0,6.28);ctx.stroke();
-    ctx.globalAlpha=1;
+    paintDeploy12('turret',tu);
   }
   for(var di=0;di<G.drones.length;di++){
     var dr=G.drones[di],drx=(dr.x||0)-G.cam.x,dry=(dr.y||0)-G.cam.y;
-    ctx.save();ctx.translate(drx,dry);
-    ctx.fillStyle='rgba(143,208,255,.25)';ctx.beginPath();ctx.arc(0,0,11,0,6.28);ctx.fill();
-    ctx.fillStyle='#8fd0ff';ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(4,3);ctx.lineTo(-4,3);ctx.closePath();ctx.fill();
-    ctx.strokeStyle='rgba(200,240,255,.8)';ctx.lineWidth=1;
-    var rot=G.time*20;
-    ctx.beginPath();ctx.moveTo(-8+Math.cos(rot)*2,-5);ctx.lineTo(8+Math.cos(rot)*2,-5);ctx.stroke();
-    ctx.restore();
+    paintDeploy12('drone',dr);
   }
   ctx.globalCompositeOperation='source-over';
   ctx.globalAlpha=1;
@@ -377,9 +365,9 @@ function render(){
 
   // 波次横幅
   if(G.banner){var ba=G.banner,al=Math.min(1,ba.life/.4,(ba.max-ba.life)/.3);
-    ctx.globalAlpha=al;ctx.font='20px "FusionPixel",monospace';ctx.textAlign='center';
-    ctx.fillStyle='#000';ctx.fillText(ba.txt,W/2+2,92+2);
-    ctx.fillStyle=ba.color;ctx.fillText(ba.txt,W/2,92);ctx.globalAlpha=1;}
+    ctx.globalAlpha=al;var bannerSize9=20;ctx.font=bannerSize9+'px "FusionPixel",monospace';while(bannerSize9>9&&ctx.measureText(ba.txt).width>W-28){bannerSize9--;ctx.font=bannerSize9+'px "FusionPixel",monospace';}ctx.textAlign='center';
+    var bannerY10=Math.min(H-90,Math.max(180,H*.3));ctx.fillStyle='#000';ctx.fillText(ba.txt,W/2+2,bannerY10+2);
+    ctx.fillStyle=ba.color;ctx.fillText(ba.txt,W/2,bannerY10);ctx.globalAlpha=1;}
 
   // 校园事件横幅
   if(G.evB){var eb=G.evB,ea=Math.min(1,eb.life/.5,(eb.max-eb.life)/.35);
