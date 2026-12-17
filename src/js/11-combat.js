@@ -168,19 +168,19 @@ function fireDrone(w,s){
 }
 function fireStorm(w,s,dt){
   var p=G.player;
-  var continuous=w.id==='storm';
+  var continuous=w.id==='storm'||w.id==='mopspin',hitKey=w.id==='mopspin'?'mopCd22':'stormCd16';
   if(continuous)w.angle=((w.angle||0)+s.spin*(dt||0))%(Math.PI*2);
   else w.angle=w.angle||0;
   for(var i=0;i<s.count;i++){
     var a=(w.angle||0)+i*6.28/s.count;
     var ox=p.x+Math.cos(a)*s.radius,oy=p.y+Math.sin(a)*s.radius;
     for(var j=0;j<G.enemies.length;j++){
-      var e=G.enemies[j];if(e.dead||(continuous?e.stormCd16>0:e.orbCd>0))continue;
+      var e=G.enemies[j];if(e.dead||(continuous?e[hitKey]>0:e.orbCd>0))continue;
       if(dist2(ox,oy,e.x,e.y)<(e.r+14)*(e.r+14)){
-        if(continuous)e.stormCd16=.18;else e.orbCd=.18;
+        if(continuous)e[hitKey]=s.hitCd||.18;else e.orbCd=.18;
         var crit=Math.random()<p.crit;
         damageEnemy(e,s.dmg*G.dmgMul*(crit?p.critMul:1),crit,Math.cos(a)*20,Math.sin(a)*20,'#c77dff','knowledge');
-        G.fx.push({kind:'slash',x:ox,y:oy,r:14,a0:a-1.1,a1:a+1.1,life:.14,max:.14,color:'#c77dff',w:3});
+        G.fx.push({kind:'slash',x:ox,y:oy,r:14,a0:a-1.1,a1:a+1.1,life:.14,max:.14,color:w.id==='mopspin'?'#a4eff0':'#c77dff',wid12:w.id,w:3});
       }
     }
   }
@@ -392,7 +392,7 @@ function updateEnemy(e,dt){
   }else{
     e.x+=nx*sp*dt;e.y+=ny*sp*dt;
   }
-  e.x+=e.kx*dt;e.y+=e.ky*dt;e.kx*=.88;e.ky*=.88;e.orbCd-=dt;if(e.stormCd16>0)e.stormCd16=Math.max(0,e.stormCd16-dt);
+  e.x+=e.kx*dt;e.y+=e.ky*dt;e.kx*=.88;e.ky*=.88;e.orbCd-=dt;if(e.stormCd16>0)e.stormCd16=Math.max(0,e.stormCd16-dt);if(e.mopCd22>0)e.mopCd22=Math.max(0,e.mopCd22-dt);
   e.x=clamp(e.x,8,WORLD_W-8);e.y=clamp(e.y,8,WORLD_H-8);
   if(!e.boss&&!e.elite)resolveSolids(e,Math.max(6,e.r*.7));
   if(e.hit>0)e.hit-=dt;
@@ -571,7 +571,7 @@ function update(dt){
   for(var wi=0;wi<G.weapons.length;wi++){
     var w=G.weapons[wi],s=weaponStats(w);
     if(blockedBySignal8(w.id))continue;
-    if(w.id==='storm'){fireStorm(w,s,dt);continue;}
+    if(w.id==='storm'||w.id==='mopspin'){fireStorm(w,s,dt);continue;}
     if(w.id==='orbit'){updateOrbit(w,s,dt);continue;}
     if(w.id==='halo'){G.haloT=1;fireHalo(w,s,dt);continue;}
     w.cd-=dt;
@@ -585,7 +585,6 @@ function update(dt){
       else if(w.id==='ink'||w.id==='fire'||w.id==='beaker')fireLob(w,s);
       else if(w.id==='turret')fireTurret(w,s);
       else if(w.id==='drone')fireDrone(w,s);
-      else if(w.id==='mopspin')fireStorm(w,s);
       else if(w.id==='alarm'||w.id==='bell')fireAlarm(w,s);
       else if(w.id==='emp')fireEmp(w,s);
       if(w.cd<=0)w.cd=s.cd;
@@ -594,7 +593,7 @@ function update(dt){
 
   updateTurrets(dt);
   updateDrones(dt);
-  stepForms8();
+  stepForms8();tickFusions22(dt);
 
   indexBullets8();
   for(var bi=G.bullets.length-1;bi>=0;bi--){

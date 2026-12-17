@@ -3566,7 +3566,7 @@ var FORMS8={
 };
 var evoValid8=Object.keys(FORMS8);
 function evoPhase8(w){return w&&w.awakened?2:w&&w.evolved?1:0;}
-function evoReach8(w,run){var q=FORMS8[w.id],phase=evoPhase8(w);return !!q&&phase<2&&w.lv>=(phase?10:5)&&((run.pass||{})[q.pass]||0)>=(phase?5:3);}
+function evoReach8(w,run){var q=FORMS8[w.id],phase=evoPhase8(w);return !!q&&phase<2&&w.lv>=(phase?5:3)&&((run.pass||{})[q.pass]||0)>=(phase?5:3);}
 function evoIcon8(w){var q=FORMS8[w.id],phase=evoPhase8(w);return phase===2?'awake8_'+w.id:phase===1&&q?'evo_'+w.id:(w.id==='gold'?'coin':w.id);}
 function evoTitle8(w){var q=FORMS8[w.id],phase=evoPhase8(w);return phase&&q?q.names[phase-1]:WEAPONS[w.id].name;}
 function installForms8(){
@@ -3588,7 +3588,7 @@ function installForms8(){
 function evoCondition8(w,next){
   var q=FORMS8[w.id],p=q&&ecPassive(q.pass);
   if(!q||!p)return '';
-  return (next===2?'觉醒 ':'进化 ')+'Lv.'+(next===2?10:5)+' + '+p.name+' '+(next===2?5:3)+'级';
+  return (next===2?'觉醒 ':'进化 ')+'Lv.'+(next===2?5:3)+' + '+p.name+' '+(next===2?5:3)+'级';
 }
 function evoNumbers8(before,after,id,mul){
   function metric(label,key,round,unit){
@@ -4948,7 +4948,7 @@ function renderMaps(){
 }
 
 /* ============ 武器 ============ */
-var WEAPON_MAX=16;
+var WEAPON_MAX=5;
 var WEAPONS={
  pen:{name:'知识笔',ico:'🖊️',max:WEAPON_MAX,price:0,color:'#ffe9a8',
    stats:function(L){return{dmg:11*Math.pow(1.28,L-1),cd:.78*Math.pow(.93,L-1),count:L,speed:300,pierce:L>=8?2:(L>=5?1:0),spread:.16,r:3,range:175+Math.min(L,16)*2};},
@@ -5030,7 +5030,9 @@ var WEAPONS={
    stats:function(L){return{range:190+(L-1)*5,dmg:8*Math.pow(1.27,L-1),cd:.9*Math.pow(.94,L-1),count:4+L,speed:280,pierce:0,spread:.7,r:2.6};},
    desc:function(L){var s=this.stats(L);return'疯狂吐出试卷，伤害'+Math.round(s.dmg)+'，一次'+s.count+'张扇形覆盖';}}
 };
-/* 超武进化：武器达到5级 + 对应被动达到3级 */
+// Five meaningful tiers, reusing calibrated material curves at 1/3/5/7/9.
+Object.keys(WEAPONS).forEach(function(id){var raw=WEAPONS[id].stats;WEAPONS[id].stats=function(level){var tier=Math.max(1,Math.min(5,Math.floor(level)||1));return raw.call(this,[1,3,5,7,9][tier-1]);};});
+/* 超武进化：武器达到3级 + 对应被动达到3级 */
 var EVO_REQ={pen:'dmg',orbit:'speed',bolt:'rate',nova:'hp',ink:'xp',turret:'area',drone:'rate',storm:'crit'};
 var EVO={
  pen:{name:'学霸激光',ico:'🌟',dmg:1.9,cd:.82,count:1,pierce:1},
@@ -5047,15 +5049,6 @@ function weaponStats(w,context){
   var run=context||G;
   var capL=Math.min(w.lv,WEAPON_MAX);
   var s=WEAPONS[w.id].stats(capL);
-  if(w.lv>WEAPON_MAX){
-    var over=w.lv-WEAPON_MAX;
-    s.dmg*=Math.pow(w.id==='orbit'?1.08:1.15,over);
-    if(s.cd)s.cd=Math.max(s.cd*Math.pow(.985,over),s.cd*.55);
-    // 超限后仍有实质成长：每2级多1发弹道，每3级多1次穿透，射程缓慢增加
-    if(s.count)s.count+=Math.floor(over/2);
-    if(s.pierce)s.pierce+=Math.floor(over/3);
-    if(s.range)s.range+=over*6;
-  }
   if(w.evolved&&EVO[w.id]){
     var e=EVO[w.id];
     for(var k in e){
@@ -5090,8 +5083,8 @@ function weaponStats(w,context){
   if(G&&G.lateRate8>1&&s.cd&&(!context||context===G))s.cd/=G.lateRate8;
   // Late knowledge-pen upgrades become a focused volley, not a full-screen hose.
   // Apply after every speed/range modifier, so builds cannot bypass these limits.
-  if(w.id==='pen'&&w.lv>8){
-    var focus10=Math.min(1,(w.lv-8)/8);
+  if(w.id==='pen'&&w.lv>=3){
+    var focus10=Math.min(1,(w.lv-3)/2);
     s.cd=Math.max(s.cd,.18+focus10*.14);
     s.range=Math.min(s.range,210);
     s.count=Math.min(s.count,Math.round(12-focus10*4));
@@ -5099,6 +5092,7 @@ function weaponStats(w,context){
   }
   if(w.id==='pen')s.range=Math.min(s.range,210);
   if(w.id==='storm'){delete s.cd;s.hitCd=.18;}
+  if(w.id==='mopspin'){s.hitCd=s.cd;delete s.cd;}
   return s;
 }
 /* ============ 元素与元素反应 ============ */
@@ -5209,10 +5203,10 @@ function renderSkillShop(){
   hint.textContent=skillTab==='weapon'?'武器（解锁后进入局内升级池，付费角色需先解锁专属武器）':'✨ 被动技能（解锁后进入局内升级池，可无限叠加）';
   if(skillTab==='weapon'){
     hint.className+=' previewLevel';
-    hint.innerHTML='<button type="button" aria-label="降低预览等级">−</button><span>开局属性 · Lv.'+previewLevel+' → '+(previewLevel+1)+'</span><button type="button" aria-label="提高预览等级">+</button>';
+    hint.innerHTML='<button type="button" aria-label="降低预览等级">−</button><span>开局属性 · Lv.'+previewLevel+' → '+Math.min(WEAPON_MAX,previewLevel+1)+'</span><button type="button" aria-label="提高预览等级">+</button>';
     hint.firstChild.disabled=previewLevel===1;
     hint.firstChild.onclick=function(){previewLevel--;renderSkillShop();};
-    hint.lastChild.onclick=function(){previewLevel++;renderSkillShop();};
+    hint.lastChild.disabled=previewLevel>=WEAPON_MAX;hint.lastChild.onclick=function(){previewLevel=Math.min(WEAPON_MAX,previewLevel+1);renderSkillShop();};
   }
   box.appendChild(hint);
   var grid=document.createElement('div');grid.className='skill-grid';
@@ -5827,7 +5821,7 @@ function buildChoices(){
   G.weapons.forEach(function(w){
     var def=WEAPONS[w.id];
     if(w.lv<def.max)ups.push({kind:'wup',id:w.id,lv:w.lv+1});
-    else if(w.lv===def.max&&!w.capped9)ups.push({kind:'wup',id:w.id,lv:w.lv+1,over:true});
+
     if(evoReach8(w,G))evos.push({kind:w.evolved?'awake':'evo',id:w.id});
   });
   if(G.weapons.length<Object.keys(WEAPONS).length){
@@ -5935,7 +5929,7 @@ function draftInfo(o){
   if(style)d.note=(d.note?d.note+' · ':'')+style;
   if(form&&evolving)d.desc+=' · 每 '+form.period[phase-1]+'s';
   if(o.kind==='new'&&o.trial){d.type='新武器 · 本局试用';d.note='本局获得后可升级与进化 · 永久解锁仍在商店';}
-  if(o.over)d.note='最终等级 · 超限后不再升级 · 解锁极限光轨';
+  if(o.kind==='wup'&&newLv===WEAPON_MAX)d.note=(d.note?d.note+' · ':'')+'Lv.5 满级 · 解锁华丽终阶特效';
   now=w?weaponStats(w):null;
   next=weaponStats(preview);
   d.stats=evoNumbers8(now,next,o.id,G.dmgMul);
@@ -5950,7 +5944,7 @@ function validDraft20(cards){
     if(c.kind==='heal')continue;
     if(ids.has(c.id))return false;ids.add(c.id);
     if(c.kind==='new'){if(!WEAPONS[c.id]||w||G.weapons.length>=Object.keys(WEAPONS).length)return false;newCount++;}
-    else if(c.kind==='wup'){if(!w||w.capped9||w.lv>WEAPONS[w.id].max||c.lv!==w.lv+1)return false;}
+    else if(c.kind==='wup'){if(!w||w.capped9||w.lv>=WEAPONS[w.id].max||c.lv!==w.lv+1)return false;}
     else if(c.kind==='evo'||c.kind==='awake'){if(!w||!evoReach8(w,G))return false;}
     else if(c.kind==='pas'){if(!PASSIVES.some(function(p){return p.id===c.id;})||!isSkillOwned(c.id))return false;}
     else return false;
@@ -5958,13 +5952,14 @@ function validDraft20(cards){
   return G.weapons.length>=Object.keys(WEAPONS).length?newCount===0:newCount>=1;
 }
 function openLevelUp(){
+  if(G)G.weapons.forEach(function(w){w.lv=Math.max(1,Math.min(WEAPON_MAX,w.lv));});
   if(!G||G.state!=='playing'&&G.state!=='levelup')return;
   if(G.state==='levelup'&&draftKeySelect)return;
   if(!(G.pending>0))G.pending=1;
   $('ecPicked').classList.remove('on');
   joyEnd();keys.clear();G.state='levelup';G.player.levelT=.48;
-  var run=G,ticket=++draftSeq,committed=false,choices=(G.draftSchema15===5&&validDraft20(G.draftChoices9)&&G.draftChoices9)||buildChoices(),box=$('cards');
-  G.draftSchema15=5;G.draftChoices9=choices;record9('draft_show',{time:G.time,options:choices.map(function(c){return {id:c.id,kind:c.kind};})});
+  var run=G,ticket=++draftSeq,committed=false,choices=(G.draftSchema15===6&&validDraft20(G.draftChoices9)&&G.draftChoices9)||buildChoices(),box=$('cards');
+  G.draftSchema15=6;G.draftChoices9=choices;record9('draft_show',{time:G.time,options:choices.map(function(c){return {id:c.id,kind:c.kind};})});
   var target=Math.max(2,G.level-G.pending+1);
   $('lvlTag').textContent='Lv.'+(target-1)+' → '+target;
   $('ecPending').textContent='已收集 '+G.weapons.length+'/'+Object.keys(WEAPONS).length+' · '+(G.weapons.length<Object.keys(WEAPONS).length?'首张可拿新武器':'武器已全部收集')+(G.pending>1?' · 待选 '+G.pending:'');
@@ -6013,6 +6008,7 @@ function openLevelUp(){
 
 function choose(o){
   if(G.state!=='levelup')return;
+  if(o.kind==='wup'){var check=G.weapons.find(function(w){return w.id===o.id;});if(!check||check.lv>=WEAPON_MAX||o.lv!==check.lv+1)return;}
   if(o.kind==='heal'){HEAL.apply(G);}
   else if(o.kind==='pas'){
     var p=PASSIVES.filter(function(x){return x.id===o.id;})[0];
@@ -6025,7 +6021,7 @@ function choose(o){
     var w=G.weapons.filter(function(x){return x.id===o.id;})[0];
     if(o.kind==='new'){addWeapon(o.id);}
     else{
-      w.lv=o.lv;if(w.lv===WEAPONS[w.id].max)masteryFx19(w,false);if(o.over){w.capped9=true;overlimitFx9(w);}
+      w.lv=o.lv;if(w.lv===WEAPONS[w.id].max){w.capped9=true;masteryFx19(w,true);}if(o.over){w.capped9=true;overlimitFx9(w);}
       beep(920,.1,'triangle',.05);
       var col=WEAPONS[o.id].color||'#ffd84d';
       G.fx.push({kind:'ring',x:G.player.x,y:G.player.y,r:10,maxR:o.over?70:46,life:.4,max:.4,color:col,w:o.over?4:3});
@@ -6708,19 +6704,19 @@ function fireDrone(w,s){
 }
 function fireStorm(w,s,dt){
   var p=G.player;
-  var continuous=w.id==='storm';
+  var continuous=w.id==='storm'||w.id==='mopspin',hitKey=w.id==='mopspin'?'mopCd22':'stormCd16';
   if(continuous)w.angle=((w.angle||0)+s.spin*(dt||0))%(Math.PI*2);
   else w.angle=w.angle||0;
   for(var i=0;i<s.count;i++){
     var a=(w.angle||0)+i*6.28/s.count;
     var ox=p.x+Math.cos(a)*s.radius,oy=p.y+Math.sin(a)*s.radius;
     for(var j=0;j<G.enemies.length;j++){
-      var e=G.enemies[j];if(e.dead||(continuous?e.stormCd16>0:e.orbCd>0))continue;
+      var e=G.enemies[j];if(e.dead||(continuous?e[hitKey]>0:e.orbCd>0))continue;
       if(dist2(ox,oy,e.x,e.y)<(e.r+14)*(e.r+14)){
-        if(continuous)e.stormCd16=.18;else e.orbCd=.18;
+        if(continuous)e[hitKey]=s.hitCd||.18;else e.orbCd=.18;
         var crit=Math.random()<p.crit;
         damageEnemy(e,s.dmg*G.dmgMul*(crit?p.critMul:1),crit,Math.cos(a)*20,Math.sin(a)*20,'#c77dff','knowledge');
-        G.fx.push({kind:'slash',x:ox,y:oy,r:14,a0:a-1.1,a1:a+1.1,life:.14,max:.14,color:'#c77dff',w:3});
+        G.fx.push({kind:'slash',x:ox,y:oy,r:14,a0:a-1.1,a1:a+1.1,life:.14,max:.14,color:w.id==='mopspin'?'#a4eff0':'#c77dff',wid12:w.id,w:3});
       }
     }
   }
@@ -6932,7 +6928,7 @@ function updateEnemy(e,dt){
   }else{
     e.x+=nx*sp*dt;e.y+=ny*sp*dt;
   }
-  e.x+=e.kx*dt;e.y+=e.ky*dt;e.kx*=.88;e.ky*=.88;e.orbCd-=dt;if(e.stormCd16>0)e.stormCd16=Math.max(0,e.stormCd16-dt);
+  e.x+=e.kx*dt;e.y+=e.ky*dt;e.kx*=.88;e.ky*=.88;e.orbCd-=dt;if(e.stormCd16>0)e.stormCd16=Math.max(0,e.stormCd16-dt);if(e.mopCd22>0)e.mopCd22=Math.max(0,e.mopCd22-dt);
   e.x=clamp(e.x,8,WORLD_W-8);e.y=clamp(e.y,8,WORLD_H-8);
   if(!e.boss&&!e.elite)resolveSolids(e,Math.max(6,e.r*.7));
   if(e.hit>0)e.hit-=dt;
@@ -7111,7 +7107,7 @@ function update(dt){
   for(var wi=0;wi<G.weapons.length;wi++){
     var w=G.weapons[wi],s=weaponStats(w);
     if(blockedBySignal8(w.id))continue;
-    if(w.id==='storm'){fireStorm(w,s,dt);continue;}
+    if(w.id==='storm'||w.id==='mopspin'){fireStorm(w,s,dt);continue;}
     if(w.id==='orbit'){updateOrbit(w,s,dt);continue;}
     if(w.id==='halo'){G.haloT=1;fireHalo(w,s,dt);continue;}
     w.cd-=dt;
@@ -7125,7 +7121,6 @@ function update(dt){
       else if(w.id==='ink'||w.id==='fire'||w.id==='beaker')fireLob(w,s);
       else if(w.id==='turret')fireTurret(w,s);
       else if(w.id==='drone')fireDrone(w,s);
-      else if(w.id==='mopspin')fireStorm(w,s);
       else if(w.id==='alarm'||w.id==='bell')fireAlarm(w,s);
       else if(w.id==='emp')fireEmp(w,s);
       if(w.cd<=0)w.cd=s.cd;
@@ -7134,7 +7129,7 @@ function update(dt){
 
   updateTurrets(dt);
   updateDrones(dt);
-  stepForms8();
+  stepForms8();tickFusions22(dt);
 
   indexBullets8();
   for(var bi=G.bullets.length-1;bi>=0;bi--){
@@ -10832,6 +10827,31 @@ render=function(){
   ctx.beginPath();ctx.ellipse(x,y,r,r*.5,0,a,a+.95);ctx.stroke();ctx.fillStyle='#fff0bc';ctx.fillRect(x+Math.cos(a)*r-1,y+Math.sin(a)*r*.5-1,3,3);
  });ctx.restore();
 };
+/* Lv5 final forms: stronger silhouettes and distinct masterwork ornaments. */
+function maxWeapon22(id){return G&&G.weapons.find(function(w){return w.id===id&&w.lv>=5;});}
+var finalProjectileBase22=paintProjectile12;
+paintProjectile12=function(b,x,y,a){
+ var w=maxWeapon22(b.wid);if(!w)return finalProjectileBase22(b,x,y,a);
+ if(b.wid==='pen'){
+  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=.45;ctx.fillStyle='#ffda85';ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-29,-5);ctx.lineTo(-47,0);ctx.lineTo(-29,5);ctx.closePath();ctx.fill();
+  ctx.globalAlpha=1;ctx.fillStyle='#20394f';ctx.fillRect(-11,-4,25,8);ctx.fillStyle='#fff2c9';ctx.fillRect(-9,-3,19,5);ctx.fillStyle='#d9a65a';ctx.fillRect(-9,1,19,2);ctx.fillStyle='#9de5e3';ctx.fillRect(-6,-3,3,5);ctx.fillRect(1,-3,2,5);ctx.fillStyle='#fffdf1';ctx.beginPath();ctx.moveTo(10,-3);ctx.lineTo(19,0);ctx.lineTo(10,3);ctx.closePath();ctx.fill();ctx.restore();return true;
+ }
+ ctx.save();ctx.translate(x,y);ctx.scale(1.16,1.16);ctx.translate(-x,-y);var out=finalProjectileBase22(b,x,y,a);ctx.restore();
+ if(out&&options9.effects){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.strokeStyle='#ffdf9a';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-25,-8);ctx.lineTo(-12,-8);ctx.moveTo(-25,8);ctx.lineTo(-12,8);ctx.stroke();ctx.restore();}return out;
+};
+var finalOrbitBase22=drawOrbits;drawOrbits=function(){finalOrbitBase22();var w=maxWeapon22('orbit');if(!w||!options9.effects)return;var s=weaponStats(w),x=G.player.x-G.cam.x,y=G.player.y-G.cam.y;ctx.save();ctx.strokeStyle='#dcffe5';ctx.lineWidth=2;for(var i=0;i<s.count;i++){var a=w.angle+i*6.283/s.count;ctx.globalAlpha=.65;ctx.beginPath();ctx.arc(x,y,s.radius,a-.23,a-.03);ctx.stroke();ctx.fillStyle='#fff2b5';ctx.fillRect(x+Math.cos(a)*s.radius-2,y+Math.sin(a)*s.radius-2,4,4);}ctx.restore();};
+var finalMasteryBase22=masteryFx19;masteryFx19=function(w,over){finalMasteryBase22(w,true);G.fx.push({kind:'ascension22',wid12:w.id,x:G.player.x,y:G.player.y,life:1.2,max:1.2,color:WEAPONS[w.id].color});};
+var finalEffectBase22=paintSkillFx12;paintSkillFx12=function(f){
+ if(f.kind!=='fusion22'&&f.kind!=='ascension22')return finalEffectBase22(f);
+ var life=f.life/f.max,t=1-life,r=f.kind==='fusion22'?40+t*50:24+t*90,x=f.x-G.cam.x,y=f.y-G.cam.y;
+ ctx.save();ctx.translate(x,y);ctx.lineWidth=2.5;ctx.globalAlpha=life;ctx.strokeStyle=f.color||'#ffe2a0';
+ for(var ring=0;ring<2;ring++){ctx.save();ctx.rotate((ring?-1:1)*t*1.6);ctx.beginPath();for(var i=0;i<=6;i++){var a=i*1.0472,rr=r*(ring?.73:1);i?ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):ctx.moveTo(rr,0);}ctx.stroke();ctx.restore();}
+ if(f.kind==='ascension22'){
+  ctx.strokeStyle='#ffe7b3';ctx.lineWidth=1;for(var i=0;i<8;i++){var a=i*.7854+t;ctx.beginPath();ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);ctx.lineTo(Math.cos(a)*(r+14),Math.sin(a)*(r+14));ctx.stroke();}
+  ctx.drawImage(iconCanvas(ICONS[f.wid12]?f.wid12:'pen'),-18,-43-t*30,36,36);
+ }else{ctx.strokeStyle='#fff4d4';ctx.beginPath();ctx.ellipse(0,0,r,r*.4,.45,0,6.283);ctx.stroke();ctx.beginPath();ctx.ellipse(0,0,r,r*.4,-.45,0,6.283);ctx.stroke();}
+ ctx.restore();return true;
+};
 function updateHUD(){
   syncActionHud8();
   if(!G)return;var p=G.player;
@@ -11230,7 +11250,7 @@ var killBase9=killEnemy;
 killEnemy=function(e){var alive=!e.dead;killBase9(e);if(alive&&[50,100,200,500,1000].includes(G.combo)){var n=[50,100,200,500,1000].indexOf(G.combo);G.comboHonors9=G.comboHonors9||{};if(!G.comboHonors9[G.combo]){G.comboHonors9[G.combo]=true;actionBuff8('combo-burst9',6,{rate:1.15});banner(['状态不错','全班震惊','卷王降临','校长来了也没用','申请提前毕业'][n]+' · 6 秒攻速爆发','#ffe0a0');}}if(alive&&G.lesson9){if(e.boss)G.lesson9.bossKills++;else if(e.elite)G.lesson9.eliteKills++;}};
 var runSeed10=Number(new URLSearchParams(location.search).get('seed'))>>>0;
 var startBase9=startGame;
-startGame=function(){if(pendingDaily||pendingWeekly8||(pendingLesson9!==null&&LESSONS9[pendingLesson9].map!==mapId))pendingLesson9=null;if(runSeed10&&G)G.rng9=runSeed10;startBase9();if(G.state!=='playing'&&G.state!=='levelup')return;G.seed10=runSeed10||G.rng9;G.runId9=Date.now().toString(36)+'-'+randomOriginal9().toString(36).slice(2);setupLesson9();record9('lesson_start',{lesson:pendingLesson9,seed:G.seed10,char:charId});$('lessonGoal9').textContent=lessonGoalText9();record9('start',{lesson:pendingLesson9,char:charId});saveCheckpoint9();};
+startGame=function(){if(pendingDaily||pendingWeekly8||(pendingLesson9!==null&&LESSONS9[pendingLesson9].map!==mapId))pendingLesson9=null;if(runSeed10&&G)G.rng9=runSeed10;startBase9();if(G.state!=='playing'&&G.state!=='levelup')return;G.seed10=runSeed10||G.rng9;G.weaponSchema22=1;G.runId9=Date.now().toString(36)+'-'+randomOriginal9().toString(36).slice(2);setupLesson9();record9('lesson_start',{lesson:pendingLesson9,seed:G.seed10,char:charId});$('lessonGoal9').textContent=lessonGoalText9();record9('start',{lesson:pendingLesson9,char:charId});saveCheckpoint9();};
 var mapUnlockBase9=isMapUnlocked;
 isMapUnlocked=function(m){return (pendingLesson9!==null&&m.id===LESSONS9[pendingLesson9].map)||mapUnlockBase9(m);};
 function beginLesson9(id){pendingLesson9=id;mapId=LESSONS9[id].map;pendingDaily=false;pendingWeekly8=false;startGame();$('lessons9').classList.add('hidden');}
@@ -11245,6 +11265,7 @@ function restoreCheckpoint9(){
  var g=JSON.parse(JSON.stringify(snap.state),function(k,v){return v&&v.__set9?new Set(v.__set9):v;});
  var m=MAPS.find(function(m){return m.id===g.map.id;});if(!m)return;
  charId=snap.charId;courseId=snap.courseId;mapId=m.id;G=g;G.map=m;enemySeq=snap.enemySeq;
+ if(G.weaponSchema22!==1){G.weapons.forEach(function(w){w.lv=Math.min(5,1+Math.ceil((Math.max(1,w.lv)-1)/4));w.capped9=w.lv===5;});G.weaponSchema22=1;G.draftChoices9=null;}
  pendingLesson9=g.lesson9?g.lesson9.id:null;
  var resume=g.state;draftKeySelect=null;lastDraftAt=-Infinity;joyEnd();keys.clear();
  var savedRng9=G.rng9;mapCanvas(m);G.rng9=savedRng9;G.boss=G.boss?G.enemies.find(function(e){return e.id===G.boss.id;})||null:null;
@@ -11387,6 +11408,61 @@ function buyStoreItem14(i){
  if(coins<item.cost||prof8.bag.length>=72)return;
  var gear=Object.assign({},item,{id:'g'+(++prof8.serial),locked:false});delete gear.cost;coins-=item.cost;prof8.bag.push(gear);saveCoins();saveCampus8();growFlash8();
 }
+/* Pair fusions: keep both ingredients; unlock a real additional attack at Lv3+Lv3. */
+var FUSIONS22=[
+ {id:'thunderpen',name:'雷霆笔阵',a:'pen',b:'bolt',kind:'beam',color:'#9edcff',period:6},
+ {id:'geometry',name:'几何飞刃',a:'ruler',b:'dart',kind:'fan',color:'#c1afff',period:6.4},
+ {id:'infernoink',name:'爆燃墨海',a:'ink',b:'fire',kind:'pool',color:'#ffb170',period:7.5},
+ {id:'paperstorm',name:'全校作业风暴',a:'storm',b:'printer',kind:'radial',color:'#e8d7ac',period:7},
+ {id:'iceclean',name:'极地清扫',a:'mopspin',b:'frost',kind:'ice',color:'#a4f3ed',period:7},
+ {id:'skyfactory',name:'蜂群火力网',a:'turret',b:'drone',kind:'cross',color:'#a0e2f4',period:8},
+ {id:'textwall',name:'知识壁垒',a:'nova',b:'shield',kind:'ward',color:'#b2efd1',period:8},
+ {id:'schoolbell',name:'全校下课铃',a:'alarm',b:'bell',kind:'echo',color:'#ffe095',period:7.5},
+ {id:'overload',name:'超载脉冲',a:'emp',b:'laser',kind:'beam',color:'#efb6ed',period:7},
+ {id:'acidhalo',name:'炼金领域',a:'beaker',b:'halo',kind:'pool',color:'#b3e8a3',period:8}
+];
+function tickFusions22(dt){
+ var run=G.fusions22||(G.fusions22={});
+ FUSIONS22.forEach(function(f){
+  var a=G.weapons.find(function(w){return w.id===f.a;}),b=G.weapons.find(function(w){return w.id===f.b;});
+  if(!a||!b||a.lv<3||b.lv<3)return;
+  var state=run[f.id];if(!state){state=run[f.id]={next:G.time+.45,casts:0};banner('合体解锁 · '+f.name,f.color);record9('fusion_unlock',{id:f.id,time:G.time});}
+  if(G.time<state.next)return;
+  var p=G.player,target=nearestEnemy(p.x,p.y,220,true);if(!target){state.next=G.time+.3;return;}
+  state.next=G.time+f.period;state.casts++;castFusion22(f,a,b,target);
+ });
+}
+function castFusion22(f,a,b,target){
+ var p=G.player,s=weaponStats(a),other=weaponStats(b),dmg=(s.dmg+other.dmg)*G.dmgMul*.55,x=p.x,y=p.y,angle=Math.atan2(target.y-y,target.x-x),limit=175;
+ G.fx.push({kind:'fusion22',x:x,y:y,life:.55,max:.55,color:f.color,mode:f.kind,a:angle});
+ if(f.kind==='fan'||f.kind==='radial'){
+  var n=f.kind==='fan'?7:10;
+  for(var i=0;i<n;i++){var an=f.kind==='fan'?angle+(i-(n-1)/2)*.12:i*6.283/n;
+   G.bullets.push({x:x,y:y,vx:Math.cos(an)*245,vy:Math.sin(an)*245,r:3,range:200,traveled:0,hits:[],pierce:1,dmg:dmg*.55,crit:false,wid:f.kind==='fan'?'ruler':'storm',color:f.color});}
+ }else if(f.kind==='beam'||f.kind==='cross'){
+  var targets=targetsForm8(x,y,210).slice(0,f.kind==='cross'?4:3);
+  targets.forEach(function(e){
+   var dx=e.x-x,dy=e.y-y,len=Math.hypot(dx,dy)||1;
+   // Fusions still respect furniture for direct line attacks.
+   var wall=obstacleEntry11(x,y,dx/len,dy/len,len,2);if(wall!==Infinity)return;
+   damageEnemy(e,dmg,false,dx/len*12,dy/len*12,f.color,'energy');
+   G.fx.push({kind:'beam',wid12:f.kind==='cross'?'drone':'laser',x1:x,y1:y,x2:e.x,y2:e.y,life:.26,max:.26,color:f.color});
+  });
+ }else{
+  var cx=f.kind==='pool'?target.x:x,cy=f.kind==='pool'?target.y:y,r=f.kind==='pool'?62:95;
+  if(f.kind==='pool')G.zones.push({x:cx,y:cy,r:r,life:2.5,max:2.5,tick:.1,interval:.45,tickDmg:dmg*.22,color:f.color,wid12:f.id==='acidhalo'?'beaker':'ink'});
+  else G.enemies.forEach(function(e){if(e.dead||dist2(cx,cy,e.x,e.y)>(r+e.r)*(r+e.r))return;var an=Math.atan2(e.y-cy,e.x-cx);damageEnemy(e,dmg*.65,false,Math.cos(an)*25,Math.sin(an)*25,f.color,f.kind==='ice'?'ice':'knowledge');if(f.kind==='ice')e.slow=Math.max(e.slow||0,1.6);});
+  if(f.kind==='ward'&&(G.ward||0)<40)G.ward=Math.min(40,(G.ward||0)+10);
+  G.fx.push({kind:'ring',wid12:f.kind==='ice'?'mopspin':'nova',x:cx,y:cy,r:5,maxR:r,life:.5,max:.5,w:4,color:f.color});
+ }
+}
+function installFusionUI22(){
+ var b=document.createElement('button');b.type='button';b.id='fusionGuide22';b.innerHTML='<i>'+ecPic('nova')+'</i><b>武器合体图鉴</b><small>10 组双武器配方</small>';
+ document.querySelector('#ecMoreSet .ec-dirgrid').prepend(b);
+ b.onclick=function(){closePanels();$('semesterTitle8').textContent='双武器合体 · 各升至3级';$('semesterBody8').innerHTML='<p>两把指定武器都达到3级，战斗中自动释放合体技。原武器保留，最高仍为5级。</p>'+FUSIONS22.map(function(f){return '<section class="growBox8"><h3>'+f.name+'</h3><p>'+WEAPONS[f.a].name+' Lv.3 + '+WEAPONS[f.b].name+' Lv.3</p><small>每 '+f.period+' 秒触发 · 保留原武器</small></section>';}).join('');$('semester8').classList.remove('hidden');};
+}
+var fusionDraftBase22=draftInfo;draftInfo=function(o){var d=fusionDraftBase22(o);if(WEAPONS[o.id]){var f=FUSIONS22.find(function(f){var partner=f.a===o.id?f.b:f.b===o.id?f.a:null;return partner&&G.weapons.some(function(w){return w.id===partner;});});if(f){var partner=f.a===o.id?f.b:f.a;d.note=(d.note?d.note+' · ':'')+'合体：'+WEAPONS[partner].name+'，双方3级 → '+f.name;}}return d;};
+var fusionPauseBase22=renderPause;renderPause=function(){fusionPauseBase22();var box=$('pauseSkills'),active=FUSIONS22.filter(function(f){return G.fusions22&&G.fusions22[f.id];});if(!active.length)return;var h=document.createElement('div');h.className='ps-group';h.textContent='已激活合体技';box.appendChild(h);active.forEach(function(f){var row=document.createElement('div');row.className='ps-chip';row.textContent=f.name+' · '+WEAPONS[f.a].name+' + '+WEAPONS[f.b].name;box.appendChild(row);});};
 /* Local developer playground. This directory uses separate zaoba_cheat_* keys. */
 var cheatGod14=read9('zaoba_cheat_god14',true),cheatXp14=false;
 coins=Math.max(coins,9999999);meta.credit=Math.max(meta.credit,999999);saveCoins();saveMeta();
@@ -11405,7 +11481,7 @@ function installCheat14(){
  var level=document.createElement('button');level.id='cheatLevel14';level.className='btn';level.textContent='畅玩：升一级';level.onclick=function(){if(!G||G.state!=='paused')return;G.state='playing';$('pauseMenu').classList.add('hidden');gainCheatBase14(Math.max(0,G.xpNext-G.xp));};document.querySelector('.pause-actions').appendChild(level);
 }
 
-ecInit();installCampus9();installUnified14();installCheat14();setupActionControls8();newGame();G.state='menu';renderTalents();updateCoinMenu();renderCourseDeck();renderChronicle();
+ecInit();installCampus9();installUnified14();installFusionUI22();installCheat14();setupActionControls8();newGame();G.state='menu';renderTalents();updateCoinMenu();renderCourseDeck();renderChronicle();
 drawLogoMark();paintLobbyIcons();renderSoundBtn();renderCharStrip();updateLobbyProgress();animateHeroShow();questResetIfNew();updateQuestSummary();updateAchSummary();updateChestSummary();lobbyBgStart();
 updateDailySummary();updateRankSummary();
 checkAchievements(true);
@@ -11442,6 +11518,7 @@ window.__EC={late:{data:LATE8,outcome:lateOutcome8,plan:laterExamPlan8,goal:late
   heroSprite:heroSprite,monSprite:monSprite,drawHero:drawHero,drawMon:drawMon,iconURL:iconURL,iconCanvas:iconCanvas,ICONS:ICONS,
   state:function(){return G;},spawn:spawnEnemy,gainXp:gainXp,openLevelUp:openLevelUp,hurtPlayer:hurtPlayer,meta:function(){return _mapMeta;}};
 window.__EC.weaponArt12={ids:Object.keys(WEAPON_ART12),sprite:weaponSprite12};
+window.__EC.fusion22={recipes:FUSIONS22,tick:tickFusions22};
 window.__EC.analytics10={export:function(){return telemetry10.slice();},setTransport:function(fn){analyticsTransport10=typeof fn==='function'?fn:null;},flush:flushTelemetry10};
 window.__EC.performance10={advance:simulateFrame10,questAdd:questAdd,flush:flushQuests10};
 window.__EC.campus9={lessons:LESSONS9,begin:beginLesson9,tick:tickLesson9,verdict:lessonVerdict9,choices:buildChoices,choose:choose,checkpoint:saveCheckpoint9,restore:restoreCheckpoint9,finish:finishGame,kill:killEnemy,capFx:overlimitFx9,weaponStats:weaponStats,launchEvent:launchCampusEvent8,options:options9};

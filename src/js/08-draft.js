@@ -21,7 +21,7 @@ function buildChoices(){
   G.weapons.forEach(function(w){
     var def=WEAPONS[w.id];
     if(w.lv<def.max)ups.push({kind:'wup',id:w.id,lv:w.lv+1});
-    else if(w.lv===def.max&&!w.capped9)ups.push({kind:'wup',id:w.id,lv:w.lv+1,over:true});
+
     if(evoReach8(w,G))evos.push({kind:w.evolved?'awake':'evo',id:w.id});
   });
   if(G.weapons.length<Object.keys(WEAPONS).length){
@@ -129,7 +129,7 @@ function draftInfo(o){
   if(style)d.note=(d.note?d.note+' · ':'')+style;
   if(form&&evolving)d.desc+=' · 每 '+form.period[phase-1]+'s';
   if(o.kind==='new'&&o.trial){d.type='新武器 · 本局试用';d.note='本局获得后可升级与进化 · 永久解锁仍在商店';}
-  if(o.over)d.note='最终等级 · 超限后不再升级 · 解锁极限光轨';
+  if(o.kind==='wup'&&newLv===WEAPON_MAX)d.note=(d.note?d.note+' · ':'')+'Lv.5 满级 · 解锁华丽终阶特效';
   now=w?weaponStats(w):null;
   next=weaponStats(preview);
   d.stats=evoNumbers8(now,next,o.id,G.dmgMul);
@@ -144,7 +144,7 @@ function validDraft20(cards){
     if(c.kind==='heal')continue;
     if(ids.has(c.id))return false;ids.add(c.id);
     if(c.kind==='new'){if(!WEAPONS[c.id]||w||G.weapons.length>=Object.keys(WEAPONS).length)return false;newCount++;}
-    else if(c.kind==='wup'){if(!w||w.capped9||w.lv>WEAPONS[w.id].max||c.lv!==w.lv+1)return false;}
+    else if(c.kind==='wup'){if(!w||w.capped9||w.lv>=WEAPONS[w.id].max||c.lv!==w.lv+1)return false;}
     else if(c.kind==='evo'||c.kind==='awake'){if(!w||!evoReach8(w,G))return false;}
     else if(c.kind==='pas'){if(!PASSIVES.some(function(p){return p.id===c.id;})||!isSkillOwned(c.id))return false;}
     else return false;
@@ -152,13 +152,14 @@ function validDraft20(cards){
   return G.weapons.length>=Object.keys(WEAPONS).length?newCount===0:newCount>=1;
 }
 function openLevelUp(){
+  if(G)G.weapons.forEach(function(w){w.lv=Math.max(1,Math.min(WEAPON_MAX,w.lv));});
   if(!G||G.state!=='playing'&&G.state!=='levelup')return;
   if(G.state==='levelup'&&draftKeySelect)return;
   if(!(G.pending>0))G.pending=1;
   $('ecPicked').classList.remove('on');
   joyEnd();keys.clear();G.state='levelup';G.player.levelT=.48;
-  var run=G,ticket=++draftSeq,committed=false,choices=(G.draftSchema15===5&&validDraft20(G.draftChoices9)&&G.draftChoices9)||buildChoices(),box=$('cards');
-  G.draftSchema15=5;G.draftChoices9=choices;record9('draft_show',{time:G.time,options:choices.map(function(c){return {id:c.id,kind:c.kind};})});
+  var run=G,ticket=++draftSeq,committed=false,choices=(G.draftSchema15===6&&validDraft20(G.draftChoices9)&&G.draftChoices9)||buildChoices(),box=$('cards');
+  G.draftSchema15=6;G.draftChoices9=choices;record9('draft_show',{time:G.time,options:choices.map(function(c){return {id:c.id,kind:c.kind};})});
   var target=Math.max(2,G.level-G.pending+1);
   $('lvlTag').textContent='Lv.'+(target-1)+' → '+target;
   $('ecPending').textContent='已收集 '+G.weapons.length+'/'+Object.keys(WEAPONS).length+' · '+(G.weapons.length<Object.keys(WEAPONS).length?'首张可拿新武器':'武器已全部收集')+(G.pending>1?' · 待选 '+G.pending:'');
@@ -207,6 +208,7 @@ function openLevelUp(){
 
 function choose(o){
   if(G.state!=='levelup')return;
+  if(o.kind==='wup'){var check=G.weapons.find(function(w){return w.id===o.id;});if(!check||check.lv>=WEAPON_MAX||o.lv!==check.lv+1)return;}
   if(o.kind==='heal'){HEAL.apply(G);}
   else if(o.kind==='pas'){
     var p=PASSIVES.filter(function(x){return x.id===o.id;})[0];
@@ -219,7 +221,7 @@ function choose(o){
     var w=G.weapons.filter(function(x){return x.id===o.id;})[0];
     if(o.kind==='new'){addWeapon(o.id);}
     else{
-      w.lv=o.lv;if(w.lv===WEAPONS[w.id].max)masteryFx19(w,false);if(o.over){w.capped9=true;overlimitFx9(w);}
+      w.lv=o.lv;if(w.lv===WEAPONS[w.id].max){w.capped9=true;masteryFx19(w,true);}if(o.over){w.capped9=true;overlimitFx9(w);}
       beep(920,.1,'triangle',.05);
       var col=WEAPONS[o.id].color||'#ffd84d';
       G.fx.push({kind:'ring',x:G.player.x,y:G.player.y,r:10,maxR:o.over?70:46,life:.4,max:.4,color:col,w:o.over?4:3});

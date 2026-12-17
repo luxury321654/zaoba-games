@@ -79,7 +79,9 @@ var WEAPONS={
    stats:function(L){return{range:190+(L-1)*5,dmg:8*Math.pow(1.27,L-1),cd:.9*Math.pow(.94,L-1),count:4+L,speed:280,pierce:0,spread:.7,r:2.6};},
    desc:function(L){var s=this.stats(L);return'疯狂吐出试卷，伤害'+Math.round(s.dmg)+'，一次'+s.count+'张扇形覆盖';}}
 };
-/* 超武进化：武器达到5级 + 对应被动达到3级 */
+// Five meaningful tiers, reusing calibrated material curves at 1/3/5/7/9.
+Object.keys(WEAPONS).forEach(function(id){var raw=WEAPONS[id].stats;WEAPONS[id].stats=function(level){var tier=Math.max(1,Math.min(5,Math.floor(level)||1));return raw.call(this,[1,3,5,7,9][tier-1]);};});
+/* 超武进化：武器达到3级 + 对应被动达到3级 */
 var EVO_REQ={pen:'dmg',orbit:'speed',bolt:'rate',nova:'hp',ink:'xp',turret:'area',drone:'rate',storm:'crit'};
 var EVO={
  pen:{name:'学霸激光',ico:'🌟',dmg:1.9,cd:.82,count:1,pierce:1},
@@ -96,15 +98,6 @@ function weaponStats(w,context){
   var run=context||G;
   var capL=Math.min(w.lv,WEAPON_MAX);
   var s=WEAPONS[w.id].stats(capL);
-  if(w.lv>WEAPON_MAX){
-    var over=w.lv-WEAPON_MAX;
-    s.dmg*=Math.pow(w.id==='orbit'?1.08:1.15,over);
-    if(s.cd)s.cd=Math.max(s.cd*Math.pow(.985,over),s.cd*.55);
-    // 超限后仍有实质成长：每2级多1发弹道，每3级多1次穿透，射程缓慢增加
-    if(s.count)s.count+=Math.floor(over/2);
-    if(s.pierce)s.pierce+=Math.floor(over/3);
-    if(s.range)s.range+=over*6;
-  }
   if(w.evolved&&EVO[w.id]){
     var e=EVO[w.id];
     for(var k in e){
@@ -139,8 +132,8 @@ function weaponStats(w,context){
   if(G&&G.lateRate8>1&&s.cd&&(!context||context===G))s.cd/=G.lateRate8;
   // Late knowledge-pen upgrades become a focused volley, not a full-screen hose.
   // Apply after every speed/range modifier, so builds cannot bypass these limits.
-  if(w.id==='pen'&&w.lv>8){
-    var focus10=Math.min(1,(w.lv-8)/8);
+  if(w.id==='pen'&&w.lv>=3){
+    var focus10=Math.min(1,(w.lv-3)/2);
     s.cd=Math.max(s.cd,.18+focus10*.14);
     s.range=Math.min(s.range,210);
     s.count=Math.min(s.count,Math.round(12-focus10*4));
@@ -148,6 +141,7 @@ function weaponStats(w,context){
   }
   if(w.id==='pen')s.range=Math.min(s.range,210);
   if(w.id==='storm'){delete s.cd;s.hitCd=.18;}
+  if(w.id==='mopspin'){s.hitCd=s.cd;delete s.cd;}
   return s;
 }
 /* ============ 元素与元素反应 ============ */
@@ -258,10 +252,10 @@ function renderSkillShop(){
   hint.textContent=skillTab==='weapon'?'武器（解锁后进入局内升级池，付费角色需先解锁专属武器）':'✨ 被动技能（解锁后进入局内升级池，可无限叠加）';
   if(skillTab==='weapon'){
     hint.className+=' previewLevel';
-    hint.innerHTML='<button type="button" aria-label="降低预览等级">−</button><span>开局属性 · Lv.'+previewLevel+' → '+(previewLevel+1)+'</span><button type="button" aria-label="提高预览等级">+</button>';
+    hint.innerHTML='<button type="button" aria-label="降低预览等级">−</button><span>开局属性 · Lv.'+previewLevel+' → '+Math.min(WEAPON_MAX,previewLevel+1)+'</span><button type="button" aria-label="提高预览等级">+</button>';
     hint.firstChild.disabled=previewLevel===1;
     hint.firstChild.onclick=function(){previewLevel--;renderSkillShop();};
-    hint.lastChild.onclick=function(){previewLevel++;renderSkillShop();};
+    hint.lastChild.disabled=previewLevel>=WEAPON_MAX;hint.lastChild.onclick=function(){previewLevel=Math.min(WEAPON_MAX,previewLevel+1);renderSkillShop();};
   }
   box.appendChild(hint);
   var grid=document.createElement('div');grid.className='skill-grid';

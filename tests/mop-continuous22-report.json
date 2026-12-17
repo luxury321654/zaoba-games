@@ -1,0 +1,6 @@
+{
+  "continuousSteps": 12,
+  "anglePerStep": 0.1,
+  "independentHitCooldown": true,
+  "noRapidDamage": true
+}

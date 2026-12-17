@@ -1,0 +1,8 @@
+{
+  "threshold": true,
+  "cooldown": true,
+  "ward": true,
+  "evolution": true,
+  "awake": true,
+  "cap": true
+}

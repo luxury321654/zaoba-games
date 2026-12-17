@@ -828,4 +828,4 @@ function renderMaps(){
 }
 
 /* ============ 武器 ============ */
-var WEAPON_MAX=16;
+var WEAPON_MAX=5;

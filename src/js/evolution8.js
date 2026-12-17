@@ -17,7 +17,7 @@ var FORMS8={
 };
 var evoValid8=Object.keys(FORMS8);
 function evoPhase8(w){return w&&w.awakened?2:w&&w.evolved?1:0;}
-function evoReach8(w,run){var q=FORMS8[w.id],phase=evoPhase8(w);return !!q&&phase<2&&w.lv>=(phase?10:5)&&((run.pass||{})[q.pass]||0)>=(phase?5:3);}
+function evoReach8(w,run){var q=FORMS8[w.id],phase=evoPhase8(w);return !!q&&phase<2&&w.lv>=(phase?5:3)&&((run.pass||{})[q.pass]||0)>=(phase?5:3);}
 function evoIcon8(w){var q=FORMS8[w.id],phase=evoPhase8(w);return phase===2?'awake8_'+w.id:phase===1&&q?'evo_'+w.id:(w.id==='gold'?'coin':w.id);}
 function evoTitle8(w){var q=FORMS8[w.id],phase=evoPhase8(w);return phase&&q?q.names[phase-1]:WEAPONS[w.id].name;}
 function installForms8(){
@@ -39,7 +39,7 @@ function installForms8(){
 function evoCondition8(w,next){
   var q=FORMS8[w.id],p=q&&ecPassive(q.pass);
   if(!q||!p)return '';
-  return (next===2?'觉醒 ':'进化 ')+'Lv.'+(next===2?10:5)+' + '+p.name+' '+(next===2?5:3)+'级';
+  return (next===2?'觉醒 ':'进化 ')+'Lv.'+(next===2?5:3)+' + '+p.name+' '+(next===2?5:3)+'级';
 }
 function evoNumbers8(before,after,id,mul){
   function metric(label,key,round,unit){

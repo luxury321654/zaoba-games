@@ -56,7 +56,7 @@ var killBase9=killEnemy;
 killEnemy=function(e){var alive=!e.dead;killBase9(e);if(alive&&[50,100,200,500,1000].includes(G.combo)){var n=[50,100,200,500,1000].indexOf(G.combo);G.comboHonors9=G.comboHonors9||{};if(!G.comboHonors9[G.combo]){G.comboHonors9[G.combo]=true;actionBuff8('combo-burst9',6,{rate:1.15});banner(['状态不错','全班震惊','卷王降临','校长来了也没用','申请提前毕业'][n]+' · 6 秒攻速爆发','#ffe0a0');}}if(alive&&G.lesson9){if(e.boss)G.lesson9.bossKills++;else if(e.elite)G.lesson9.eliteKills++;}};
 var runSeed10=Number(new URLSearchParams(location.search).get('seed'))>>>0;
 var startBase9=startGame;
-startGame=function(){if(pendingDaily||pendingWeekly8||(pendingLesson9!==null&&LESSONS9[pendingLesson9].map!==mapId))pendingLesson9=null;if(runSeed10&&G)G.rng9=runSeed10;startBase9();if(G.state!=='playing'&&G.state!=='levelup')return;G.seed10=runSeed10||G.rng9;G.runId9=Date.now().toString(36)+'-'+randomOriginal9().toString(36).slice(2);setupLesson9();record9('lesson_start',{lesson:pendingLesson9,seed:G.seed10,char:charId});$('lessonGoal9').textContent=lessonGoalText9();record9('start',{lesson:pendingLesson9,char:charId});saveCheckpoint9();};
+startGame=function(){if(pendingDaily||pendingWeekly8||(pendingLesson9!==null&&LESSONS9[pendingLesson9].map!==mapId))pendingLesson9=null;if(runSeed10&&G)G.rng9=runSeed10;startBase9();if(G.state!=='playing'&&G.state!=='levelup')return;G.seed10=runSeed10||G.rng9;G.weaponSchema22=1;G.runId9=Date.now().toString(36)+'-'+randomOriginal9().toString(36).slice(2);setupLesson9();record9('lesson_start',{lesson:pendingLesson9,seed:G.seed10,char:charId});$('lessonGoal9').textContent=lessonGoalText9();record9('start',{lesson:pendingLesson9,char:charId});saveCheckpoint9();};
 var mapUnlockBase9=isMapUnlocked;
 isMapUnlocked=function(m){return (pendingLesson9!==null&&m.id===LESSONS9[pendingLesson9].map)||mapUnlockBase9(m);};
 function beginLesson9(id){pendingLesson9=id;mapId=LESSONS9[id].map;pendingDaily=false;pendingWeekly8=false;startGame();$('lessons9').classList.add('hidden');}
@@ -71,6 +71,7 @@ function restoreCheckpoint9(){
  var g=JSON.parse(JSON.stringify(snap.state),function(k,v){return v&&v.__set9?new Set(v.__set9):v;});
  var m=MAPS.find(function(m){return m.id===g.map.id;});if(!m)return;
  charId=snap.charId;courseId=snap.courseId;mapId=m.id;G=g;G.map=m;enemySeq=snap.enemySeq;
+ if(G.weaponSchema22!==1){G.weapons.forEach(function(w){w.lv=Math.min(5,1+Math.ceil((Math.max(1,w.lv)-1)/4));w.capped9=w.lv===5;});G.weaponSchema22=1;G.draftChoices9=null;}
  pendingLesson9=g.lesson9?g.lesson9.id:null;
  var resume=g.state;draftKeySelect=null;lastDraftAt=-Infinity;joyEnd();keys.clear();
  var savedRng9=G.rng9;mapCanvas(m);G.rng9=savedRng9;G.boss=G.boss?G.enemies.find(function(e){return e.id===G.boss.id;})||null:null;

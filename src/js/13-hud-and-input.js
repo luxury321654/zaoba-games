@@ -338,8 +338,8 @@ cv.addEventListener('touchcancel',touchEnd);
 cv.addEventListener('contextmenu',function(e){e.preventDefault();});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&G&&G.state==='playing')togglePause();});
 
-{{part:js/14-campus9.js}}{{part:js/15-course-centre14.js}}{{part:js/16-store14.js}}{{part:js/17-cheat14.js}}
-ecInit();installCampus9();installUnified14();installCheat14();setupActionControls8();newGame();G.state='menu';renderTalents();updateCoinMenu();renderCourseDeck();renderChronicle();
+{{part:js/14-campus9.js}}{{part:js/15-course-centre14.js}}{{part:js/16-store14.js}}{{part:js/18-fusions22.js}}{{part:js/17-cheat14.js}}
+ecInit();installCampus9();installUnified14();installFusionUI22();installCheat14();setupActionControls8();newGame();G.state='menu';renderTalents();updateCoinMenu();renderCourseDeck();renderChronicle();
 drawLogoMark();paintLobbyIcons();renderSoundBtn();renderCharStrip();updateLobbyProgress();animateHeroShow();questResetIfNew();updateQuestSummary();updateAchSummary();updateChestSummary();lobbyBgStart();
 updateDailySummary();updateRankSummary();
 checkAchievements(true);
@@ -376,6 +376,7 @@ window.__EC={late:{data:LATE8,outcome:lateOutcome8,plan:laterExamPlan8,goal:late
   heroSprite:heroSprite,monSprite:monSprite,drawHero:drawHero,drawMon:drawMon,iconURL:iconURL,iconCanvas:iconCanvas,ICONS:ICONS,
   state:function(){return G;},spawn:spawnEnemy,gainXp:gainXp,openLevelUp:openLevelUp,hurtPlayer:hurtPlayer,meta:function(){return _mapMeta;}};
 window.__EC.weaponArt12={ids:Object.keys(WEAPON_ART12),sprite:weaponSprite12};
+window.__EC.fusion22={recipes:FUSIONS22,tick:tickFusions22};
 window.__EC.analytics10={export:function(){return telemetry10.slice();},setTransport:function(fn){analyticsTransport10=typeof fn==='function'?fn:null;},flush:flushTelemetry10};
 window.__EC.performance10={advance:simulateFrame10,questAdd:questAdd,flush:flushQuests10};
 window.__EC.campus9={lessons:LESSONS9,begin:beginLesson9,tick:tickLesson9,verdict:lessonVerdict9,choices:buildChoices,choose:choose,checkpoint:saveCheckpoint9,restore:restoreCheckpoint9,finish:finishGame,kill:killEnemy,capFx:overlimitFx9,weaponStats:weaponStats,launchEvent:launchCampusEvent8,options:options9};
