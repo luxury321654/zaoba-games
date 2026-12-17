@@ -24,7 +24,7 @@ function buildChoices(){
     else if(w.lv===def.max&&!w.capped9)ups.push({kind:'wup',id:w.id,lv:w.lv+1,over:true});
     if(evoReach8(w,G))evos.push({kind:w.evolved?'awake':'evo',id:w.id});
   });
-  if(G.weapons.length<6){
+  if(G.weapons.length<Object.keys(WEAPONS).length){
     Object.keys(WEAPONS).forEach(function(id){
       if(!G.weapons.some(function(w){return w.id===id;}))news.push({kind:'new',id:id,trial:!isSkillOwned(id)});
     });
@@ -42,7 +42,7 @@ function buildChoices(){
   for(var i=0;i<weaponPool.length&&weaponCount<2;i++)if(add(weaponPool[i]))weaponCount++;
   var passiveCount=0;
   for(var i=0;i<pas.length&&passiveCount<2;i++)if(add(pas[i]))passiveCount++;
-  // A new run only owns one weapon; a full build has no acquisition slot.
+  // A new run only owns one weapon; a complete collection has no acquisition candidate.
   // Fill those shortages with valid, unique choices rather than fake upgrades.
   var rest=pas.concat(weaponPool,news);rank(rest);
   for(var i=0;i<rest.length&&picks.length<5;i++)add(rest[i]);
@@ -136,17 +136,32 @@ function draftInfo(o){
   return d;
 
 }
+function validDraft20(cards){
+  if(!Array.isArray(cards)||cards.length!==5)return false;
+  var ids=new Set(),newCount=0;
+  for(var i=0;i<cards.length;i++){
+    var c=cards[i],w=G.weapons.find(function(w){return w.id===c.id;});
+    if(c.kind==='heal')continue;
+    if(ids.has(c.id))return false;ids.add(c.id);
+    if(c.kind==='new'){if(!WEAPONS[c.id]||w||G.weapons.length>=Object.keys(WEAPONS).length)return false;newCount++;}
+    else if(c.kind==='wup'){if(!w||w.capped9||w.lv>WEAPONS[w.id].max||c.lv!==w.lv+1)return false;}
+    else if(c.kind==='evo'||c.kind==='awake'){if(!w||!evoReach8(w,G))return false;}
+    else if(c.kind==='pas'){if(!PASSIVES.some(function(p){return p.id===c.id;})||!isSkillOwned(c.id))return false;}
+    else return false;
+  }
+  return G.weapons.length>=Object.keys(WEAPONS).length?newCount===0:newCount>=1;
+}
 function openLevelUp(){
   if(!G||G.state!=='playing'&&G.state!=='levelup')return;
   if(G.state==='levelup'&&draftKeySelect)return;
   if(!(G.pending>0))G.pending=1;
   $('ecPicked').classList.remove('on');
   joyEnd();keys.clear();G.state='levelup';G.player.levelT=.48;
-  var run=G,ticket=++draftSeq,committed=false,choices=(G.draftSchema15===3&&G.draftChoices9)||buildChoices(),box=$('cards');
-  G.draftSchema15=3;G.draftChoices9=choices;record9('draft_show',{time:G.time,options:choices.map(function(c){return {id:c.id,kind:c.kind};})});
+  var run=G,ticket=++draftSeq,committed=false,choices=(G.draftSchema15===5&&validDraft20(G.draftChoices9)&&G.draftChoices9)||buildChoices(),box=$('cards');
+  G.draftSchema15=5;G.draftChoices9=choices;record9('draft_show',{time:G.time,options:choices.map(function(c){return {id:c.id,kind:c.kind};})});
   var target=Math.max(2,G.level-G.pending+1);
   $('lvlTag').textContent='Lv.'+(target-1)+' → '+target;
-  $('ecPending').textContent=G.pending>1?'还有 '+G.pending+' 次选择':'五选一 · 选择后继续战斗';
+  $('ecPending').textContent='已收集 '+G.weapons.length+'/'+Object.keys(WEAPONS).length+' · '+(G.weapons.length<Object.keys(WEAPONS).length?'首张可拿新武器':'武器已全部收集')+(G.pending>1?' · 待选 '+G.pending:'');
   $('levelup').classList.remove('hidden');
   if(G.draftRerolls===undefined)G.draftRerolls=2;
   var reroll=$('draftReroll');
@@ -176,6 +191,7 @@ function openLevelUp(){
     var d=draftInfo(o),button=document.createElement('button');button.type='button';
     button.className='draft-card tint-'+d.color;
     if(i===0){button.classList.add('recommended');d.quality=o.kind==='evo'||o.kind==='awake'?'立即进化':o.kind==='wup'?'武器成长':o.kind==='new'?'新攻击方式':'流派联动';}
+    if(o.kind==='new')button.classList.add('newWeapon20');
     button.dataset.kind=o.kind;button.dataset.id=o.id||'heal';button.dataset.slot=i+1;
     button.setAttribute('aria-label',(i+1)+' '+d.type+' '+d.title+' '+d.level+' '+d.desc+' '+d.stats+(d.note?' '+d.note:''));
     button.innerHTML='<span class="draft-icon">'+ecPic(d.key)+'<em>'+(i+1)+'</em></span>'+
