@@ -60,7 +60,7 @@ startGame=function(){if(pendingDaily||pendingWeekly8||(pendingLesson9!==null&&LE
 var mapUnlockBase9=isMapUnlocked;
 isMapUnlocked=function(m){return (pendingLesson9!==null&&m.id===LESSONS9[pendingLesson9].map)||mapUnlockBase9(m);};
 function beginLesson9(id){pendingLesson9=id;mapId=LESSONS9[id].map;pendingDaily=false;pendingWeekly8=false;startGame();$('lessons9').classList.add('hidden');}
-function serialize9(k,v){if(v instanceof Set)return {__set9:Array.from(v)};if(k==='map'&&v&&v.id)return {id:v.id};if(k==='ev'&&v&&v.id)return {id:v.id};return v;}
+function serialize9(k,v){if(k==='cloudSubmitPromise23'||k==='cloudContinuePromise23')return undefined;if(v instanceof Set)return {__set9:Array.from(v)};if(k==='map'&&v&&v.id)return {id:v.id};if(k==='ev'&&v&&v.id)return {id:v.id};return v;}
 function saveCheckpoint9(){
  flushQuests10();
  if(!G||!['playing','paused','levelup','campus8'].includes(G.state))return false;

@@ -1,0 +1,10 @@
+{
+  "localServerOnly": true,
+  "threeProvidersOneUser": true,
+  "twoBrowserContextsShareProgress": true,
+  "rainbowPersisted": true,
+  "publicRankFinalSeconds": 649,
+  "endlessReplacesThreeMinuteRecord": true,
+  "publicRankVisibleToGuest": true,
+  "realCredentialsOrSMSUsed": false
+}

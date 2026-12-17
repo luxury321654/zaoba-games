@@ -121,7 +121,7 @@ function renderGear8(flash){
   if(!g||g.slot!==activeSlot8)g=worn||set[0];
   var a='<div class="growTabs8">'+SLOT8.map(function(d){var q=gear8(prof8.wear[d.id]);return '<button type="button" class="'+(d.id===activeSlot8?'selected':'')+'" data-grow="slot:'+d.id+'">'+d.name+'<small>'+(q?'+'+q.lv:'未装备')+'</small></button>';}).join('')+'</div>';
   if(!g){
-    a+=section8('暂未收录 '+slot8(activeSlot8).name,'<p>完成对局或击败章节首领有机会获得装备。也可以到商店购买每日固定补给。</p><div class="growActions8">'+actionBtn8('shop','打开商店',false,false)+'</div>');
+    a+=section8('暂未收录 '+slot8(activeSlot8).name,'<p>装备仅由普通小怪掉落，按白、绿、蓝、紫、金、彩虹六档概率掉落。商店只出售补给，不出售装备。</p><div class="growActions8">'+actionBtn8('shop','打开商店',false,false)+'</div>');
   }else{
     currentGear8=g.id;var fee=improveCost8(g),wear=worn&&worn.id===g.id;
     var gain=g.lv<10?gearValue8(Object.assign({},g,{lv:g.lv+1})):null;
@@ -131,8 +131,8 @@ function renderGear8(flash){
     a+=section8('装备详情'+(wear?' <em class="tag8 done">已穿戴</em>':''),
       gearLine8(g)+'<p>'+comp+'</p><p>'+(gain?'强化至 +'+(g.lv+1)+'：'+valueText8(gain[0],gain[1]):'已满级 +10')+'</p>'+
       '<div class="growActions8">'+actionBtn8('wear',wear?'卸下装备':'立即穿戴')+actionBtn8('forge',g.lv===10?'已满级':'强化 '+fee+' 金币',g.lv>=10||coins<fee)+
-        (typeof toggleGearLock8==='function'?actionBtn8('lock',g.locked?'解锁':'锁定',false,true):'')+actionBtn8('break','分解 +'+breakValue8(g),wear||g.locked,true)+'</div>'+
-      '<p class="growNote8">'+(wear?'先卸下，再分解。':'强化即时改变下一局属性，分解不可撤回。')+(good?' 推荐：'+itemLabel8(good)+' +'+good.lv:'')+'</p>',flash);
+        (typeof toggleGearLock8==='function'?actionBtn8('lock',g.locked?'解锁':'锁定',false,true):'')+actionBtn8('break','出售 +'+breakValue8(g),wear||g.locked,true)+'</div>'+
+      '<p class="growNote8">'+(wear?'先卸下，再出售。':'强化改变下一局属性；出售前会再次确认。')+(good?' 推荐：'+itemLabel8(good)+' +'+good.lv:'')+'</p>',flash);
   }
   if(set.length>1)a+=section8('同槽装备','<div class="growRows8">'+set.map(function(i){return '<div class="growItem8">'+ecPic(slot8(i.slot).ico)+'<span><b style="color:'+QUALITY8[i.quality].color+'">'+itemLabel8(i)+' +'+i.lv+'</b><small>'+QUALITY8[i.quality].name+' · '+valueText8(...gearValue8(i))+'</small></span>'+actionBtn8('gear:'+i.id,i.id===currentGear8?'查看中':'对比',i.id===currentGear8,true)+'</div>';}).join('')+'</div>');
   a+=gearSetPanel8();
@@ -184,7 +184,7 @@ function initCampusUI8(){
     else if(key==='lock'&&g&&typeof toggleGearLock8==='function'){toggleGearLock8(g);growFlash8();}
     else if(key==='break'&&g){
       if(g.locked||prof8.wear[g.slot]===g.id)return;
-      if(!confirm('分解「'+itemLabel8(g)+'」？获得 '+breakValue8(g)+' 金币，此操作不可撤回。'))return;
+      if(!confirm('出售「'+itemLabel8(g)+'」？获得 '+breakValue8(g)+' 金币，此操作不可撤回。'))return;
       coins+=breakValue8(g);prof8.bag=prof8.bag.filter(function(k){return k!==g;});currentGear8='';saveCoins();saveCampus8();growFlash8();
     }else if(key==='forge'&&g){
       var fee=improveCost8(g);if(g.lv>=10||coins<fee)return;
@@ -192,9 +192,7 @@ function initCampusUI8(){
       coins-=fee;g.lv++;saveCoins();saveCampus8();growFlash8();
     }else if(u[0]==='stock14'){buyStoreItem14(Number(u[1]));
     }else if(key==='buy'){
-      var offer=shopSpec8();if(coins<offer.cost||prof8.purchaseDay===todayStr()||prof8.bag.length>=72)return;
-      if(!confirm('使用 '+offer.cost+' 金币兑换「'+itemLabel8(offer)+'」？'))return;
-      var paid14=offer.cost;delete offer.cost;coins-=paid14;offer.id='g'+(++prof8.serial);prof8.bag.push(offer);prof8.purchaseDay=todayStr();saveCoins();saveCampus8();growFlash8();
+      toast('商店已改售高级补给，不再出售装备','chest');
     }else if(u[0]==='slot'&&slot8(u[1])){activeSlot8=u[1];currentGear8='';renderGrow8();}
     else if(u[0]==='gear'&&gear8(u[1])){currentGear8=u[1];renderGrow8();}
     else if(u[0]==='medal'&&claimMedal8(u[1]))growFlash8();

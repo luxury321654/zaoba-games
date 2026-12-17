@@ -2168,6 +2168,23 @@ body:has(#over:not(.hidden)) .global-toast{display:none}
 #stage #hud #weaponBar .wicon{width:22px!important;height:22px!important;min-width:22px;flex:none;box-sizing:border-box}
 #stage #hud #weaponBar .wicon .pico{width:15px;height:15px}#stage #hud #weaponBar .wicon .pip{display:none}#stage #hud #weaponBar .wicon .lvnum{font-size:8px;top:-2px;left:-2px}
 @media(max-width:350px){#stage #hud #weaponBar{gap:2px;max-height:80px}#stage #hud #weaponBar .wicon{width:20px!important;height:20px!important;min-width:20px}}
+/* New screens share the existing navy/gold campus chrome. */
+.commerceOverlay23{z-index:160;overflow:auto;padding:16px;box-sizing:border-box;background:#081426dd}
+.commercePaper23{box-sizing:border-box;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#15283f;border:3px solid #bfa36d;box-shadow:0 0 0 3px #071225,8px 8px 0 #07122599;padding:22px;color:#e8f0e9;font:14px/1.65 system-ui,sans-serif;text-align:left;margin:auto}
+.commercePaper23 h2{font:700 23px/1.3 system-ui,sans-serif;color:#ffe2a0;margin:10px 0 18px}.commercePaper23 small{color:#94b5ce}.commercePaper23 .btn{width:100%;min-height:46px;margin:6px 0;white-space:normal;font:600 14px system-ui,sans-serif}.commercePaper23 p{overflow-wrap:anywhere}
+.revivePerks23{padding:18px;background:#183f47;border-left:3px solid #a4e8cf;text-align:center;font-size:19px;color:#d1fff0}
+#rechargePacks23{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pack23{box-sizing:border-box;background:#20394f;border:1px solid #c5ab70;color:#ffe2a0;padding:14px;text-align:left}.pack23 b,.pack23 small{display:block}.pack23:disabled{opacity:.6}.pack23 p{font-size:12px}
+.supplyCard23{padding:16px;border:1px solid #e6c67e;background:linear-gradient(135deg,#3f3541,#233748);color:#ffe6ac;font-family:system-ui,sans-serif}.supplyCard23 h4{font-size:19px;margin:8px 0}.supplyCard23 strong{display:block;line-height:1.6}.supplyCard23 small{color:#e8c48b}.gearExtra23{color:#b3d9e5;font-size:12px}
+.rainbowGear23{border-left:3px solid #ff92db;padding-left:8px}.rainbowGear23 b{background:linear-gradient(90deg,#ffc67f,#ffffad,#8bffcd,#8ed4ff,#e9aeff,#ffc67f);background-size:200%;background-clip:text;color:transparent!important;animation:rainbow23 4s linear infinite}@keyframes rainbow23{to{background-position:200% 0}}
+#tutorialHint23{position:fixed;z-index:145;left:50%;top:31%;transform:translateX(-50%);width:min(250px,70vw);padding:12px;background:#132e44ed;border:2px solid #d5bf83;box-shadow:4px 4px #07122566;color:#e9f4f0;font:13px/1.5 system-ui,sans-serif;pointer-events:none}#tutorialHint23 b{color:#ffe2a0}#tutorialHint23 p{margin:5px 0}#tutorialHint23 button{pointer-events:auto;min-height:32px;background:transparent;color:#adcad5;border:1px solid #527089;padding:5px 12px}#tutorialHint23.hidden{display:none}
+#titleView .ec-nav{grid-template-columns:repeat(6,minmax(0,1fr))}#titleView .ec-nav button{min-width:0;min-height:44px}#titleView .ec-nav b{font-size:clamp(10px,1.8dvh,15px)}
+.accountFields23 input{box-sizing:border-box;width:100%;min-height:44px;margin:6px 0;padding:10px;background:#0e2032;border:1px solid #65829a;color:#fff;font:15px system-ui,sans-serif}.cloudRow23{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #4b6374}.cloudRow23 b{display:block}.cloudRow23 small{display:block;color:#9fb9c8}.cloudRow23 strong{color:#ffe2a0;white-space:nowrap}.accountWarning23{padding:10px;background:#493b35;color:#ffe1b4}
+@media(prefers-reduced-motion:reduce){.rainbowGear23 b{animation:none}}
+@media(max-height:400px){.commercePaper23{padding:12px}.commercePaper23 h2{font-size:18px;margin:6px 0}.commercePaper23 p{margin:6px 0}#tutorialHint23{top:18%;left:auto;right:12px;transform:none;width:200px}}
+
+.commercePaper23 input{box-sizing:border-box;width:100%;min-height:44px;margin:6px 0;padding:10px;background:#0e2032;border:1px solid #65829a;color:#fff;font:15px system-ui,sans-serif}
+
+#reviveGuard23{position:fixed;bottom:calc(112px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:140;pointer-events:none;background:#123d3cec;border:1px solid #b1efc9;padding:5px 12px;white-space:nowrap;color:#d9ffe4;font:600 12px system-ui,sans-serif}
 </style>
 <style id="lateCampusCss8">
 #lateGoal8{position:absolute;left:50%;bottom:max(83px,calc(70px + env(safe-area-inset-bottom)));transform:translateX(-50%);z-index:2;pointer-events:none;
@@ -3436,8 +3453,8 @@ function skillPreview(item,g){
   var id=item.id;
   if(skillTab!=='weapon')return item.desc+'<br>'+passiveDelta(item,g);
 
-  var lv=previewLevel,one=weaponStats({id:id,lv:lv},g),two=weaponStats({id:id,lv:lv+1},g),q=FORMS8[id];
-  var out=(weaponHints[id]||'')+'<br>Lv.'+lv+' → '+(lv+1)+'<br>'+evoNumbers8(one,two,id,g.dmgMul);
+  var lv=Math.min(WEAPON_MAX,previewLevel),nextLv=Math.min(WEAPON_MAX,lv+1),one=weaponStats({id:id,lv:lv},g),two=weaponStats({id:id,lv:nextLv},g),q=FORMS8[id];
+  var out=(weaponHints[id]||'')+'<br>Lv.'+lv+(lv===WEAPON_MAX?' 满级':' → '+nextLv)+'<br>'+evoNumbers8(one,two,id,g.dmgMul);
   if(!q)return out;
   return out+'<br><b>进化 · '+q.names[0]+'</b> — '+q.descs[0]+'<br>'+evoCondition8({id:id},1)+
     '<br><b>觉醒 · '+q.names[1]+'</b> — '+q.descs[1]+'<br>'+evoCondition8({id:id},2);
@@ -3920,19 +3937,20 @@ function recommendGear8(slotId){
    not a spendable currency. Codex v7.1 save keys remain untouched. */
 var PROFILE8_KEY='zaoba_cheat_campus_v8';
 var SLOT8=[
- {id:'bag',name:'书包',ico:'bag',stats:['magnet','ward'],items:['晨读双肩包','铁皮书箱']},
- {id:'pen',name:'文具',ico:'pen',stats:['dmg','range'],items:['珐琅水笔','特别加长尺']},
- {id:'shoe',name:'鞋子',ico:'speed',stats:['speed','dodge'],items:['楼梯跑鞋','巡楼板鞋']},
- {id:'uniform',name:'校服',ico:'skin',stats:['hp','armor'],items:['联赛校服','防风外套']},
- {id:'trinket',name:'饰品',ico:'crit',stats:['crit','rate'],items:['考场钥匙扣','风铃手链']},
- {id:'pass',name:'学生证',ico:'codex',stats:['xp','regen'],items:['阅览室证件','全勤学生卡']}
+ {id:'bag',name:'书包',ico:'bag',stats:['magnet','ward'],items:['晨读双肩包','铁皮书箱','星轨书包','深海书匣','天穹行囊','校史档案箱']},
+ {id:'pen',name:'文具',ico:'pen',stats:['dmg','range'],items:['珐琅水笔','特别加长尺','极光签字笔','量子圆规','流星钢笔','真理刻度尺']},
+ {id:'shoe',name:'鞋子',ico:'speed',stats:['speed','dodge'],items:['楼梯跑鞋','巡楼板鞋','逐风球鞋','幻影步靴','追光跑鞋','星际漫游靴']},
+ {id:'uniform',name:'校服',ico:'skin',stats:['hp','armor'],items:['联赛校服','防风外套','黎明战袍','夜巡披风','荣誉毕业袍','天穹制服']},
+ {id:'trinket',name:'饰品',ico:'crit',stats:['crit','rate'],items:['考场钥匙扣','风铃手链','星辰胸针','时序怀表','太阳徽章','永昼手环']},
+ {id:'pass',name:'学生证',ico:'codex',stats:['xp','regen'],items:['阅览室证件','全勤学生卡','天才通行证','永续借阅卡','校长特批证','创始人学籍卡']}
 ];
 var QUALITY8=[
- {name:'普通',color:'#b6c7e2',factor:1},
- {name:'优秀',color:'#86dfbb',factor:1.25},
- {name:'稀有',color:'#8dc8fe',factor:1.6},
- {name:'史诗',color:'#d9afff',factor:2.1},
- {name:'传说',color:'#ffda78',factor:2.72}
+ {name:'白色',color:'#b6c7e2',factor:1},
+ {name:'绿色',color:'#86dfbb',factor:1.6},
+ {name:'蓝色',color:'#8dc8fe',factor:2.4},
+ {name:'紫色',color:'#d9afff',factor:3.5},
+ {name:'金色',color:'#ffda78',factor:5},
+ {name:'彩虹',color:'#ff8fda',factor:7}
 ];
 var ATTRIBUTE8={
   dmg:['伤害',.014],range:['弹道射程',.026],hp:['最大生命',2],speed:['移速',.016],armor:['减伤',.011],
@@ -3965,11 +3983,11 @@ function readCampus8(){
   });
   if(Array.isArray(old.bag)){
     var already=new Set();
-    d.bag=old.bag.slice(0,72).filter(function(g){
+    d.bag=old.bag.slice(0,180).filter(function(g){
       if(!g||!/^g[0-9]{1,12}$/.test(g.id)||already.has(g.id)||!SLOT8.some(function(s){return s.id===g.slot;}))return false;
       already.add(g.id);return true;
     }).map(function(g){
-      return {id:g.id,slot:g.slot,quality:int8(g.quality,0,4),alt:int8(g.alt,0,1),lv:int8(g.lv,0,10),family:gearSet8(g)?g.family:dropFamily8('',g),locked:g.locked===true};
+      return {id:g.id,slot:g.slot,quality:int8(g.quality,0,5),alt:int8(g.alt,0,5),lv:int8(g.lv,0,10),family:gearSet8(g)?g.family:dropFamily8('',g),locked:g.locked===true};
     });
   }
   SLOT8.forEach(function(slot){
@@ -3981,6 +3999,8 @@ function readCampus8(){
   ['train','equip','sharpen','graduate','triad','bosses','build','treasure','daily','practice'].forEach(function(k){d.medals[k]=(old.medals||{})[k]===true;});
   d.serial=Math.max(int8(old.serial,0,999999999999),...d.bag.map(function(g){return Number(g.id.slice(1));}),0);
   if(/^\d{4}-\d{2}-\d{2}$/.test(String(old.purchaseDay||'')))d.purchaseDay=old.purchaseDay;
+  if(old.supply23&&['war','guardian','scholar'].includes(old.supply23.id))d.supply23={id:old.supply23.id};
+  if(/^\d{4}-\d{2}-\d{2}$/.test(String(old.supplyPurchase23||'')))d.supplyPurchase23=old.supplyPurchase23;
   return d;
 }
 var prof8=readCampus8();
@@ -3991,7 +4011,7 @@ function slot8(id){return SLOT8.find(function(s){return s.id===id;});}
 function itemLabel8(g){return slot8(g.slot).items[g.alt];}
 function num8(n){return Math.round(n*100)/100;}
 function gearValue8(g){
-  var att=slot8(g.slot).stats[g.alt],a=ATTRIBUTE8[att],q=QUALITY8[g.quality];
+  var att=slot8(g.slot).stats[g.alt%2],a=ATTRIBUTE8[att],q=QUALITY8[g.quality];
   return [att,num8(a[1]*q.factor*(1+g.lv*.16)*100)/100];
 }
 function valueText8(att,n){
@@ -4035,15 +4055,16 @@ function applyCampus8(g,id){
   applyGearSets8(g,d);
   applyModifiers8(g,d);
 }
-function grantLoot8(hint,quality){
-  if(prof8.bag.length>=72)return null;
-  var slot=SLOT8[prof8.serial%6],g={id:'g'+(++prof8.serial),slot:slot.id,quality:quality,alt:Math.random()<.5?0:1,lv:0};
+function grantLoot8(hint,quality,source){
+  if(source!=='mob23'||prof8.bag.length>=180)return null;
+  var slot=SLOT8[prof8.serial%6],g={id:'g'+(++prof8.serial),slot:slot.id,quality:quality,alt:Math.floor(Math.random()*6),lv:0};
   if(!Number.isInteger(g.quality))g.quality=0;
   g.family=dropFamily8(hint,g);g.locked=false;
   prof8.bag.push(g);return g;
 }
 function rewardsCampus8(win){
-  if(G.campusPaid||G.time<18)return;
+  if(G.campusPaid)return;
+  if(G.time<18){G.campusPaid=true;G.campusEarned={study:0,gear:G.gearLoot23||[],bonus:0,full:!!G.gearFull23};saveCampus8();return;}
   G.campusPaid=true;
   var id=G.campus?G.campus.id:charId,ps=student8(id),m=prof8.maps[G.map.id]||prof8.maps.teach;
   var study=Math.floor(G.time*.3+Math.min(G.kills,250)*.19+G.level*2+(win?35:0));
@@ -4051,18 +4072,9 @@ function rewardsCampus8(win){
   m.best=Math.max(m.best,Math.floor(G.time));
   if(win)m.clears++;
   m.bosses+=G.campusBosses||0;
-  var lst=[],quality=null,r=Math.random();
-  if(win)quality=r>.995?4:r>.90?3:r>.52?2:1;
-  else if(G.time>=85)quality=r>.98?3:r>.84?2:r>.43?1:0;
-  else if(G.time>=35&&r>.47)quality=0;
-  if(quality!==null){
-    var item=grantLoot8(G.map.id,quality);if(item)lst.push(item);
-  }
-  if(G.campusBosses>0){
-    var reward=grantLoot8(G.map.id,r>.87?4:r>.53?3:2);if(reward)lst.push(reward);
-    coins+=85*(G.campusBosses||0);saveCoins();
-  }
-  saveCampus8();G.campusEarned={study:study,gear:lst,bonus:(G.campusBosses||0)*85,full:quality!==null&&!lst.length};
+  var lst=G.gearLoot23||[],bonus=85*(G.campusBosses||0);
+  if(bonus){coins+=bonus;saveCoins();}
+  saveCampus8();G.campusEarned={study:study,gear:lst,bonus:bonus,full:!!G.gearFull23};
 }
 function specialCampus8(dt){
   var q=G.campus;if(!q||q.lv<20)return;
@@ -4103,7 +4115,7 @@ var MEDALS8=[
  ['triad','走遍校园','三个章节各通关一次',320,25,function(){return ['teach','lib','canteen'].every(function(k){return prof8.maps[k].clears>0;});}],
  ['bosses','校规重新编写','击败三种章节首领',480,30,function(){return ['teach','lib','canteen'].every(function(k){return prof8.maps[k].bosses>0;});}],
  ['build','开卷研究','累计完成 5 次超武进化',200,14,function(){return stats.evos>=5;}],
- ['treasure','校园收藏家','拥有传说装备',350,22,function(){return prof8.bag.some(function(x){return x.quality===4;});}],
+ ['treasure','校园收藏家','拥有金色及以上装备',350,22,function(){return prof8.bag.some(function(x){return x.quality>=4;});}],
  ['daily','今日优等生','完成今日挑战',140,10,function(){return dailyData.date===todayStr()&&dailyData.claimed;}],
  ['practice','多学科挑战','使用 3 名不同角色完成计分对局',220,18,function(){return Object.values(prof8.p).filter(function(p){return p.runs>0;}).length>=3;}]
 ];
@@ -6869,7 +6881,7 @@ function hurtPlayer(raw){
   if(p.hp<=0){
     if(G.revive>0){
       var tally8=G.report8Tallies||(G.report8Tallies={});tally8.revives=(tally8.revives||0)+1;
-      G.revive--;p.hp=Math.round(p.maxHp*.5);p.invuln=2.2;
+      G.revive--;p.hp=Math.round(p.maxHp*.5);p.invuln=5;clearReviveScreen23();
       banner('补考通过！复活 +'+Math.round(p.maxHp*.5)+' HP','#ffd84d');
       burst(p.x,p.y,'#ffd84d',26,120);G.shake=10;beep(660,.3,'triangle',.06);
       addText(p.x,p.y-24,'复活','#ffd84d',14);
@@ -9092,7 +9104,7 @@ function renderGear8(flash){
   if(!g||g.slot!==activeSlot8)g=worn||set[0];
   var a='<div class="growTabs8">'+SLOT8.map(function(d){var q=gear8(prof8.wear[d.id]);return '<button type="button" class="'+(d.id===activeSlot8?'selected':'')+'" data-grow="slot:'+d.id+'">'+d.name+'<small>'+(q?'+'+q.lv:'未装备')+'</small></button>';}).join('')+'</div>';
   if(!g){
-    a+=section8('暂未收录 '+slot8(activeSlot8).name,'<p>完成对局或击败章节首领有机会获得装备。也可以到商店购买每日固定补给。</p><div class="growActions8">'+actionBtn8('shop','打开商店',false,false)+'</div>');
+    a+=section8('暂未收录 '+slot8(activeSlot8).name,'<p>装备仅由普通小怪掉落，按白、绿、蓝、紫、金、彩虹六档概率掉落。商店只出售补给，不出售装备。</p><div class="growActions8">'+actionBtn8('shop','打开商店',false,false)+'</div>');
   }else{
     currentGear8=g.id;var fee=improveCost8(g),wear=worn&&worn.id===g.id;
     var gain=g.lv<10?gearValue8(Object.assign({},g,{lv:g.lv+1})):null;
@@ -9102,8 +9114,8 @@ function renderGear8(flash){
     a+=section8('装备详情'+(wear?' <em class="tag8 done">已穿戴</em>':''),
       gearLine8(g)+'<p>'+comp+'</p><p>'+(gain?'强化至 +'+(g.lv+1)+'：'+valueText8(gain[0],gain[1]):'已满级 +10')+'</p>'+
       '<div class="growActions8">'+actionBtn8('wear',wear?'卸下装备':'立即穿戴')+actionBtn8('forge',g.lv===10?'已满级':'强化 '+fee+' 金币',g.lv>=10||coins<fee)+
-        (typeof toggleGearLock8==='function'?actionBtn8('lock',g.locked?'解锁':'锁定',false,true):'')+actionBtn8('break','分解 +'+breakValue8(g),wear||g.locked,true)+'</div>'+
-      '<p class="growNote8">'+(wear?'先卸下，再分解。':'强化即时改变下一局属性，分解不可撤回。')+(good?' 推荐：'+itemLabel8(good)+' +'+good.lv:'')+'</p>',flash);
+        (typeof toggleGearLock8==='function'?actionBtn8('lock',g.locked?'解锁':'锁定',false,true):'')+actionBtn8('break','出售 +'+breakValue8(g),wear||g.locked,true)+'</div>'+
+      '<p class="growNote8">'+(wear?'先卸下，再出售。':'强化改变下一局属性；出售前会再次确认。')+(good?' 推荐：'+itemLabel8(good)+' +'+good.lv:'')+'</p>',flash);
   }
   if(set.length>1)a+=section8('同槽装备','<div class="growRows8">'+set.map(function(i){return '<div class="growItem8">'+ecPic(slot8(i.slot).ico)+'<span><b style="color:'+QUALITY8[i.quality].color+'">'+itemLabel8(i)+' +'+i.lv+'</b><small>'+QUALITY8[i.quality].name+' · '+valueText8(...gearValue8(i))+'</small></span>'+actionBtn8('gear:'+i.id,i.id===currentGear8?'查看中':'对比',i.id===currentGear8,true)+'</div>';}).join('')+'</div>');
   a+=gearSetPanel8();
@@ -9155,7 +9167,7 @@ function initCampusUI8(){
     else if(key==='lock'&&g&&typeof toggleGearLock8==='function'){toggleGearLock8(g);growFlash8();}
     else if(key==='break'&&g){
       if(g.locked||prof8.wear[g.slot]===g.id)return;
-      if(!confirm('分解「'+itemLabel8(g)+'」？获得 '+breakValue8(g)+' 金币，此操作不可撤回。'))return;
+      if(!confirm('出售「'+itemLabel8(g)+'」？获得 '+breakValue8(g)+' 金币，此操作不可撤回。'))return;
       coins+=breakValue8(g);prof8.bag=prof8.bag.filter(function(k){return k!==g;});currentGear8='';saveCoins();saveCampus8();growFlash8();
     }else if(key==='forge'&&g){
       var fee=improveCost8(g);if(g.lv>=10||coins<fee)return;
@@ -9163,9 +9175,7 @@ function initCampusUI8(){
       coins-=fee;g.lv++;saveCoins();saveCampus8();growFlash8();
     }else if(u[0]==='stock14'){buyStoreItem14(Number(u[1]));
     }else if(key==='buy'){
-      var offer=shopSpec8();if(coins<offer.cost||prof8.purchaseDay===todayStr()||prof8.bag.length>=72)return;
-      if(!confirm('使用 '+offer.cost+' 金币兑换「'+itemLabel8(offer)+'」？'))return;
-      var paid14=offer.cost;delete offer.cost;coins-=paid14;offer.id='g'+(++prof8.serial);prof8.bag.push(offer);prof8.purchaseDay=todayStr();saveCoins();saveCampus8();growFlash8();
+      toast('商店已改售高级补给，不再出售装备','chest');
     }else if(u[0]==='slot'&&slot8(u[1])){activeSlot8=u[1];currentGear8='';renderGrow8();}
     else if(u[0]==='gear'&&gear8(u[1])){currentGear8=u[1];renderGrow8();}
     else if(u[0]==='medal'&&claimMedal8(u[1]))growFlash8();
@@ -10543,8 +10553,6 @@ rewardsCampus8=function(win){
   var n=40+d.i*9;
   coins+=n;saveCoins();
   G.campusEarned.bonus+=n;
-  var g=grantLoot8(m.id,d.i>=9?3:2);
-  if(g)G.campusEarned.gear.push(g);
   saveCampus8();
 };
 function laterHUD8(){
@@ -11254,7 +11262,7 @@ startGame=function(){if(pendingDaily||pendingWeekly8||(pendingLesson9!==null&&LE
 var mapUnlockBase9=isMapUnlocked;
 isMapUnlocked=function(m){return (pendingLesson9!==null&&m.id===LESSONS9[pendingLesson9].map)||mapUnlockBase9(m);};
 function beginLesson9(id){pendingLesson9=id;mapId=LESSONS9[id].map;pendingDaily=false;pendingWeekly8=false;startGame();$('lessons9').classList.add('hidden');}
-function serialize9(k,v){if(v instanceof Set)return {__set9:Array.from(v)};if(k==='map'&&v&&v.id)return {id:v.id};if(k==='ev'&&v&&v.id)return {id:v.id};return v;}
+function serialize9(k,v){if(k==='cloudSubmitPromise23'||k==='cloudContinuePromise23')return undefined;if(v instanceof Set)return {__set9:Array.from(v)};if(k==='map'&&v&&v.id)return {id:v.id};if(k==='ev'&&v&&v.id)return {id:v.id};return v;}
 function saveCheckpoint9(){
  flushQuests10();
  if(!G||!['playing','paused','levelup','campus8'].includes(G.state))return false;
@@ -11397,17 +11405,10 @@ function decorateCourse17(){
  });
  var h=$('lessons9').querySelector('header small');if(h)h.textContent='校园闯关';
 }
+/* Equipment shelves were retired: only ordinary mobs grant equipment. */
 var STORE14=[];
-SLOT8.forEach(function(slot,i){for(var quality=0;quality<3;quality++)STORE14.push({slot:slot.id,alt:quality%2,quality:quality,lv:0,family:GEARSETS8[i%GEARSETS8.length].id,cost:[120,280,650][quality]});});
-function renderStoreShelf14(){
- return section8('装备货架 · 18 款明码标价','<p>新存档默认空装备。购买只放进仓库，需要手动穿戴；不消耗现实货币。</p><div class="growRows8">'+STORE14.map(function(o,i){return '<div class="growItem8">'+ecPic(slot8(o.slot).ico)+'<span><b>'+itemLabel8(o)+'</b><small>'+QUALITY8[o.quality].name+' · '+statsText8(Object.fromEntries([gearValue8(o)]))+' · '+gearSet8(o).name+'</small></span>'+actionBtn8('stock14:'+i,o.cost+' 金币',coins<o.cost||prof8.bag.length>=72)+'</div>';}).join('')+'</div>');
-}
-function buyStoreItem14(i){
- var item=STORE14[i];if(!item||coins<item.cost||prof8.bag.length>=72)return;
- if(!confirm('使用 '+item.cost+' 金币购买「'+itemLabel8(item)+'」？购买后存入仓库，不自动装备。'))return;
- if(coins<item.cost||prof8.bag.length>=72)return;
- var gear=Object.assign({},item,{id:'g'+(++prof8.serial),locked:false});delete gear.cost;coins-=item.cost;prof8.bag.push(gear);saveCoins();saveCampus8();growFlash8();
-}
+function renderStoreShelf14(){return '';}
+function buyStoreItem14(){toast('装备仅由普通小怪掉落','bag');}
 /* Pair fusions: keep both ingredients; unlock a real additional attack at Lv3+Lv3. */
 var FUSIONS22=[
  {id:'thunderpen',name:'雷霆笔阵',a:'pen',b:'bolt',kind:'beam',color:'#9edcff',period:6},
@@ -11463,6 +11464,277 @@ function installFusionUI22(){
 }
 var fusionDraftBase22=draftInfo;draftInfo=function(o){var d=fusionDraftBase22(o);if(WEAPONS[o.id]){var f=FUSIONS22.find(function(f){var partner=f.a===o.id?f.b:f.b===o.id?f.a:null;return partner&&G.weapons.some(function(w){return w.id===partner;});});if(f){var partner=f.a===o.id?f.b:f.a;d.note=(d.note?d.note+' · ':'')+'合体：'+WEAPONS[partner].name+'，双方3级 → '+f.name;}}return d;};
 var fusionPauseBase22=renderPause;renderPause=function(){fusionPauseBase22();var box=$('pauseSkills'),active=FUSIONS22.filter(function(f){return G.fusions22&&G.fusions22[f.id];});if(!active.length)return;var h=document.createElement('div');h.className='ps-group';h.textContent='已激活合体技';box.appendChild(h);active.forEach(function(f){var row=document.createElement('div');row.className='ps-chip';row.textContent=f.name+' · '+WEAPONS[f.a].name+' + '+WEAPONS[f.b].name;box.appendChild(row);});};
+/* Configure these only after deploying the API; never put platform secrets here. */
+var PLATFORM_CONFIG23={apiBase:'',reviveAdUnitId:''};
+if(typeof window!=='undefined'&&window.EARLY_CLASS_PLATFORM)Object.assign(PLATFORM_CONFIG23,window.EARLY_CLASS_PLATFORM);
+/* One mutually-exclusive equipment roll per ordinary mob. */
+var GEAR_TABLE23=[{quality:5,chance:1/20000},{quality:4,chance:1/5000},{quality:3,chance:1/1000},{quality:2,chance:1/500},{quality:1,chance:1/200},{quality:0,chance:1/100}];
+var GEAR_DROP23=GEAR_TABLE23.reduce(function(n,row){return n+row.chance;},0);
+var SUPPLIES23=[
+ {id:'war',name:'彩虹 · 决胜火力补给',cost:12800,desc:'伤害 +35% · 攻速 +20% · 开局护盾 +60',mods:{dmg:.35,rate:.20,ward:60}},
+ {id:'guardian',name:'彩虹 · 不败守护补给',cost:16800,desc:'最大生命 +100 · 减伤 +15% · 每秒回血 +1',mods:{hp:100,armor:.15,regen:1}},
+ {id:'scholar',name:'彩虹 · 首席学霸补给',cost:19800,desc:'经验 +50% · 金币收入 +100% · 拾取范围 +60%',mods:{xp:.5,coin:1,magnet:.6}}
+];
+shopSpec8=function(){return SUPPLIES23[hashStr(todayStr())%SUPPLIES23.length];};
+function gearExtra23(g){
+ if(g.quality<2)return null;
+ var key=slot8(g.slot).stats[(g.alt+1)%2],base=ATTRIBUTE8[key][1],value=num8(base*QUALITY8[g.quality].factor*(1+g.lv*.16)*.45*100)/100;
+ return [key,value];
+}
+var gearLineBase23=gearLine8;
+gearLine8=function(g){var extra=gearExtra23(g);return '<div class="'+(g.quality===5?'rainbowGear23':'')+'">'+gearLineBase23(g)+(extra?'<p class="gearExtra23">附加属性 · '+valueText8(extra[0],extra[1])+'</p>':'')+'</div>';};
+var campusBase23=applyCampus8;
+applyCampus8=function(g,id){campusBase23(g,id);var mods={};ownedGear8().forEach(function(item){var a=gearExtra23(item);if(a)mods[a[0]]=(mods[a[0]]||0)+a[1];});applyModifiers8(g,mods);};
+breakValue8=function(g){return [250,600,1600,4200,12000,36000][g.quality]+g.lv*(100+g.quality*50);};
+function sellGear23(id,confirmed){
+ var g=gear8(id);if(!g||g.locked||prof8.wear[g.slot]===g.id)return false;
+ if(!confirmed&&!confirm('出售「'+itemLabel8(g)+'」获得 '+breakValue8(g)+' 金币？装备将从仓库移除。'))return false;
+ coins+=breakValue8(g);prof8.bag=prof8.bag.filter(function(x){return x.id!==id;});if(currentGear8===id)currentGear8='';saveCoins();saveCampus8();return true;
+}
+function rollGear23(e,roll){
+ if(!e||e.boss||e.elite)return null;
+ var value=roll==null?Math.random():roll;if(!Number.isFinite(value)||value<0||value>=GEAR_DROP23)return null;
+ if(prof8.bag.length>=180){G.gearFull23=true;toast('装备掉落，但仓库已满，请先出售多余装备','bag');return null;}
+ var total=0,quality=0;for(var i=0;i<GEAR_TABLE23.length;i++){total+=GEAR_TABLE23[i].chance;if(value<total){quality=GEAR_TABLE23[i].quality;break;}}
+ var gear=grantLoot8(G.map.id,quality,'mob23');if(!gear)return null;
+ (G.gearLoot23||(G.gearLoot23=[])).push(gear);saveCampus8();
+ G.fx.push({kind:'ring',x:e.x,y:e.y,r:8,maxR:70,life:.8,max:.8,w:4,color:QUALITY8[quality].color});
+ if(quality===5)['#ff9cbb','#ffd581','#fbffab','#9cf4cf','#8edbff','#c9a8ff'].forEach(function(color,i){G.fx.push({kind:'ring',x:e.x,y:e.y,r:6,maxR:60+i*8,life:.6+i*.06,max:.6+i*.06,w:2,color:color});});
+ banner('装备掉落 · '+QUALITY8[quality].name+' · '+itemLabel8(gear),QUALITY8[quality].color);toast('已入仓库：'+itemLabel8(gear),'bag');return gear;
+}
+var killBase23=killEnemy;killEnemy=function(e){var alive=e&&!e.dead;killBase23(e);if(alive)rollGear23(e);};
+// Legacy shelf actions remain inert even if an old UI or save references them.
+STORE14=[];buyStoreItem14=function(){toast('装备仅由普通小怪掉落','bag');};
+renderStoreShelf14=function(){return section8('战利品装备 · 仅小怪掉落','<p>36 款装备 · 白 / 绿 / 蓝 / 紫 / 金 / 彩虹六档品质。稀有起附带第二条属性。</p><p>白色 1/100 · 绿色 1/200 · 蓝色 1/500 · 紫色 1/1,000 · 金色 1/5,000 · 彩虹 1/20,000。每只最多出一件，均为独立击杀概率，不是保底；精英、首领、结算与商店不产出装备。仓库 '+prof8.bag.length+'/180 件。</p><div class="growActions8">'+actionBtn8('gear-pane','整理 / 强化 / 出售',false,true)+'<button class="act8 ghost" data-commerce23="sellWhite">出售未穿戴白装</button>'+'</div>');};
+function buySupply23(){
+ var offer=shopSpec8();if(coins<offer.cost||prof8.supplyPurchase23===todayStr()||prof8.supply23)return false;
+ if(!confirm('花费 '+offer.cost+' 金币购买「'+offer.name+'」？仅下一局生效，开局消耗。'))return false;
+ if(coins<offer.cost||prof8.supplyPurchase23===todayStr()||prof8.supply23)return false;
+ coins-=offer.cost;prof8.supply23={id:offer.id};prof8.supplyPurchase23=todayStr();saveCoins();saveCampus8();growFlash8();return true;
+}
+renderShop8=function(flash){
+ var o=shopSpec8(),queued=prof8.supply23&&SUPPLIES23.find(function(s){return s.id===prof8.supply23.id;}),bought=prof8.supplyPurchase23===todayStr();
+ return section8('金币 / 学分充值','<p>选择充值金币或学分，通过抖音官方支付完成。到账状态以订单查询为准。</p><div class="growActions8"><button class="act8" data-commerce23="recharge">进入充值中心</button></div>')+
+ section8('每日轮换 · 彩虹级补给','<div class="supplyCard23"><small>最高品质 · 每日限购 1 份</small><h4>'+o.name+'</h4><strong>'+o.desc+'</strong><p>仅下一局生效，开局自动消耗；不会增加装备掉率。</p><b>'+o.cost.toLocaleString()+' 金币</b></div><p>'+(queued?'待使用：'+queued.name:bought?'今日补给已购买，明日轮换。':'明日零点轮换。可先购买，再自由选择下一局课程。')+'</p><div class="growActions8"><button class="act8" data-commerce23="supply"'+(coins<o.cost||bought||queued?' disabled':'')+'>购买高级补给</button></div>',flash)+renderStoreShelf14()+
+ section8('校园商店','<div class="growActions8">'+actionBtn8('legacy-skill','武器与被动',false,true)+actionBtn8('legacy-skin','外观衣柜',false,true)+actionBtn8('legacy-codex','祝福图鉴',false,true)+'</div>');
+};
+var startSupplyBase23=startGame;startGame=function(){
+ if(G&&G.state==='playing')return;startSupplyBase23();if(!G||!['playing','levelup'].includes(G.state))return;
+ var offer=prof8.supply23&&SUPPLIES23.find(function(s){return s.id===prof8.supply23.id;});
+ if(offer){applyModifiers8(G,offer.mods);G.supply23=offer.id;delete prof8.supply23;saveCampus8();saveCheckpoint9();banner(offer.name+' · 本局生效','#ffda78');}
+};
+var pauseSupplyBase23=renderPause;renderPause=function(){pauseSupplyBase23();if(!G.supply23)return;var s=SUPPLIES23.find(function(s){return s.id===G.supply23;});if(s){var row=document.createElement('div');row.className='ps-chip';row.textContent=s.name+' · '+s.desc;$('pauseSkills').appendChild(row);}};
+var updating23=false;
+function clearReviveScreen23(){
+ if(G.boss&&!G.boss.dead){G.reviveBoss23=Object.assign({},G.boss);G.reviveBossAt23=G.time+5;}
+ G.reviveProtection23=5;G.pendingClear23=true;
+ if(updating23)G.enemies.forEach(function(e){e.dead=true;});else flushClear23();
+ G.fx.push({kind:'ring',x:G.player.x,y:G.player.y,r:8,maxR:Math.max(W,H),life:.7,max:.7,color:'#d3fff1',w:6});
+}
+function flushClear23(){
+ if(!G.pendingClear23)return;delete G.pendingClear23;
+ G.enemies=[];G.boss=null;clearShots();G.zones=[];G.hazards=[];G.bossZones=[];G.spawnT=Math.max(G.spawnT||0,1);G.nextBoss=Math.max(G.nextBoss||0,G.time+6);
+}
+var updateCommerceBase23=update;update=function(dt){
+ if(G.reviveBoss23&&G.time>=G.reviveBossAt23){var b=G.reviveBoss23;delete G.reviveBoss23;b.x=clamp(G.player.x+(G.player.x<WORLD_W/2?1:-1)*W*.65,20,WORLD_W-20);b.y=G.player.y;b.wind=null;b.kx=b.ky=0;G.enemies.push(b);G.boss=b;banner('首领重新入场','#ffd894');}
+ if(G.reviveProtection23>0)G.reviveProtection23=Math.max(0,G.reviveProtection23-dt);
+ updating23=true;try{updateCommerceBase23(dt);}finally{updating23=false;flushClear23();}
+};
+function installCommerce23(){
+ document.querySelector('#growthBody8').addEventListener('click',function(e){var b=e.target.closest('[data-commerce23]');if(!b||b.disabled)return;if(b.dataset.commerce23==='recharge')openRecharge23();if(b.dataset.commerce23==='supply')buySupply23();if(b.dataset.commerce23==='sellWhite')sellWhite23();});
+ // Disable the old direct equipment-buy action in the shared event dispatcher.
+ $('growthBody8').addEventListener('click',function(e){var b=e.target.closest('[data-grow="buy"]');if(b){e.stopImmediatePropagation();}},true);
+ var grid=document.querySelector('#ecMoreSet .ec-dirgrid'),b=document.createElement('button');b.type='button';b.id='rechargeOpen23';b.innerHTML='<i>'+ecPic('coin')+'</i><b>金币 / 学分充值</b><small>抖音官方支付</small>';b.onclick=openRecharge23;grid.prepend(b);
+ installPlatformUI23();
+}
+
+function sellWhite23(){var items=prof8.bag.filter(function(g){return g.quality===0&&!g.locked&&prof8.wear[g.slot]!==g.id;}),total=items.reduce(function(n,g){return n+breakValue8(g);},0);if(!items.length){toast('没有可出售的未穿戴白装','bag');return;}if(!confirm('出售 '+items.length+' 件未穿戴、未锁定白装，获得 '+total+' 金币？'))return;items.forEach(function(g){sellGear23(g.id,true);});growFlash8();}
+
+var commerceHudBase23=updateHUD;updateHUD=function(){commerceHudBase23();var b=$('reviveGuard23');if(b){b.classList.toggle('hidden',!G||G.state!=='playing'||!(G.reviveProtection23>0));if(G&&G.reviveProtection23>0)b.textContent='复活保护 · '+Math.ceil(G.reviveProtection23)+' 秒无敌';}};
+/* Official platform calls, with failure paths and no simulated purchase/reward. */
+var Platform23={token:'',busy:false,
+ sdk:function(){return typeof tt!=='undefined'?tt:null;},
+ configured:function(){return !!PLATFORM_CONFIG23.apiBase;},
+ request:function(path,method,data){
+  if(!this.configured())return Promise.reject(Error('联网服务暂未开放，当前可使用游客模式'));
+  var base=PLATFORM_CONFIG23.apiBase.replace(/\/$/,''),headers={'Content-Type':'application/json'};if(this.token)headers.Authorization='Bearer '+this.token;
+  if(!/^https:\/\//.test(base)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(base))return Promise.reject(Error('联网服务需要 HTTPS'));
+  var sdk=this.sdk();if(sdk&&sdk.request)return new Promise(function(resolve,reject){sdk.request({url:base+path,method:method||'GET',header:headers,data:data,success:function(r){if(r.statusCode>=200&&r.statusCode<300)resolve(r.data);else reject(Error(r.data&&r.data.error||'请求失败'));},fail:function(){reject(Error('网络连接失败'));}});});
+  return fetch(base+path,{method:method||'GET',headers:headers,body:data?JSON.stringify(data):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok)throw Error(j.error||'请求失败');return j;});});
+ },
+ rewarded:function(){
+  var sdk=this.sdk(),unit=PLATFORM_CONFIG23.reviveAdUnitId;
+  if(!sdk||!sdk.createRewardedVideoAd||!unit)return Promise.reject(Error('当前环境暂不支持广告复活，可直接结算'));
+  return new Promise(function(resolve,reject){
+   var ad,done=false,timer=setTimeout(error,90000);function cleanup(){clearTimeout(timer);if(!ad)return;if(ad.offClose)ad.offClose(close);if(ad.offError)ad.offError(error);if(ad.destroy)ad.destroy();}
+   function close(res){if(done)return;done=true;cleanup();resolve(!!res&&(typeof res.count==='number'?res.count>=1:res.isEnded===true));}
+   function error(){if(done)return;done=true;cleanup();reject(Error('广告暂不可用，请重试或直接结算'));}
+   try{ad=sdk.createRewardedVideoAd({adUnitId:unit});ad.onClose(close);ad.onError(error);Promise.resolve(ad.show()).catch(function(){if(done)return;Promise.resolve(ad.load()).then(function(){if(!done)return ad.show();}).catch(error);});}catch(e){error();}
+  });
+ },
+ purchase:async function(sku){
+  if(this.busy)throw Error('已有订单处理中，请稍后查询');var sdk=this.sdk();if(PROFILE8_KEY.indexOf('cheat')>=0)throw Error('畅玩版不开放真实充值，请在正式版使用');
+  if(!sdk)throw Error('请在抖音小游戏内使用官方充值');if(!this.token)throw Error('请先在账号中心登录');this.busy=true;
+  try{
+   var order=await this.request('/v1/orders','POST',{sku:sku});
+   if(!order.orderId||!order.payment||!['requestGamePayment','openAwemeCustomerService'].includes(order.payment.method))throw Error('支付配置不可用');
+   var method=order.payment.method;if(typeof sdk[method]!=='function')throw Error('当前客户端不支持该支付方式');
+   var paymentError=null;try{await new Promise(function(resolve,reject){sdk[method](Object.assign({},order.payment.params,{success:resolve,fail:reject}));});}catch(e){paymentError=e;}
+   // Even a failed client callback may have a successful server order. Query it.
+   for(var i=0;i<20;i++){
+    var status=await this.request('/v1/orders/'+encodeURIComponent(order.orderId));
+    if(status.status==='fulfilled'){if(typeof Cloud23!=='undefined')await Cloud23.pull(true);return true;}
+    if(status.status==='cancelled'||status.status==='failed')throw Error('订单未支付，未发放资源');
+    if(paymentError&&i>=1)throw Error('支付未确认，可稍后在订单记录查询');
+    await new Promise(function(resolve){setTimeout(resolve,3000);});
+   }
+   throw Error('订单处理中，请稍后刷新订单；请勿重复充值');
+  }finally{this.busy=false;}
+ }
+};
+var DEATH23=null;
+var endBase23=endGame;endGame=function(win,title){
+ if(!win&&G.player.hp<=0&&!G.adRevived23&&G.state!=='revive23'&&!['over','ending','win'].includes(G.state)){
+  G.state='revive23';G.player.hp=0;joyEnd();keys.clear();G.hitstop=0;
+  DEATH23={run:G,title:title,busy:false};$('revive23').classList.remove('hidden');$('reviveStatus23').textContent='每局一次 · 看完广告后满血复活、清屏、无敌 5 秒';$('watchRevive23').disabled=false;$('settleDeath23').disabled=false;$('watchRevive23').focus();
+  // Never restore the pre-death checkpoint to bypass this decision.
+  try{localStorage.removeItem(SAVE9);}catch(ignore){}return;
+ }
+ return endBase23(win,title);
+};
+async function watchRevive23(){
+ var ctx=DEATH23;if(!ctx||ctx.busy||G!==ctx.run||G.state!=='revive23')return;
+ ctx.busy=true;$('watchRevive23').disabled=true;$('settleDeath23').disabled=true;$('reviveStatus23').textContent='正在打开广告…';
+ try{
+  var complete=await Platform23.rewarded();if(DEATH23!==ctx||G!==ctx.run||G.state!=='revive23')return;
+  if(!complete){$('reviveStatus23').textContent='广告未完整观看，尚未消耗复活机会';return;}
+  G.adRevived23=true;G.player.hp=G.player.maxHp;G.player.invuln=5;G.player.hurtT=0;G.hurt=0;G.hitstop=0;clearReviveScreen23();
+  var tally=G.report8Tallies||(G.report8Tallies={});tally.revives=(tally.revives||0)+1;
+  $('revive23').classList.add('hidden');DEATH23=null;G.state='playing';saveCheckpoint9();banner('复活成功 · 清屏 · 无敌 5 秒','#b3fff0');
+ }catch(e){if(DEATH23===ctx)$('reviveStatus23').textContent=e.message;}
+ finally{if(DEATH23===ctx){ctx.busy=false;$('watchRevive23').disabled=false;$('settleDeath23').disabled=false;}}
+}
+function openRecharge23(){
+ closePanels();$('recharge23').classList.remove('hidden');$('rechargeStatus23').textContent=PROFILE8_KEY.indexOf('cheat')>=0?'畅玩版资源无限，不开放真实充值。':Platform23.configured()?'正在获取官方商品…':'充值尚未开放，金币和学分也可通过游玩获取。';
+ $('rechargePacks23').innerHTML='<div class="pack23"><b>金币补充</b><p>可选不同金币数量</p><small>暂未上架</small></div><div class="pack23"><b>学分补充</b><p>可用于角色培养、永久天赋</p><small>暂未上架</small></div>';
+ if(!Platform23.configured())return;
+ Platform23.request('/v1/catalog').then(function(d){
+  $('rechargePacks23').replaceChildren();(d.items||[]).forEach(function(item){var b=document.createElement('button');b.className='pack23';b.type='button';var title=document.createElement('b'),price=document.createElement('small');title.textContent=item.amount.toLocaleString()+(item.currency==='coins'?' 金币':' 学分');price.textContent='¥ '+(item.priceFen/100).toFixed(2);b.append(title,price);b.disabled=!d.paymentsEnabled||PROFILE8_KEY.indexOf('cheat')>=0;b.onclick=async function(){if(!confirm('通过抖音官方支付充值 '+title.textContent+'，金额 '+price.textContent+'？'))return;b.disabled=true;try{await Platform23.purchase(item.id);$('rechargeStatus23').textContent='订单已确认，资源已同步';}catch(e){$('rechargeStatus23').textContent=e.message;}finally{b.disabled=false;}};$('rechargePacks23').appendChild(b);});$('rechargeStatus23').textContent=d.paymentsEnabled?'选择商品，付款前会再次确认。':'充值尚未开放，当前仅展示商品。';
+ }).catch(function(e){$('rechargeStatus23').textContent=e.message;});
+}
+function installPlatformUI23(){
+ var host=document.createElement('div');host.innerHTML='<div id="reviveGuard23" class="hidden" aria-live="polite"></div><div id="revive23" class="overlay hidden commerceOverlay23" role="dialog" aria-modal="true" aria-labelledby="reviveTitle23"><article class="commercePaper23"><small>补考机会 · 每局一次</small><h2 id="reviveTitle23">还差一点，继续挑战？</h2><p class="revivePerks23">满血复活 · 全屏净化<br><b>5 秒无敌保护</b></p><p id="reviveStatus23" role="status"></p><button id="watchRevive23" class="btn green">看广告复活</button><button id="settleDeath23" class="btn ghost">不复活，直接结算</button></article></div><div id="recharge23" class="overlay hidden commerceOverlay23" role="dialog" aria-modal="true" aria-labelledby="rechargeTitle23"><article class="commercePaper23"><small>校园资源中心</small><h2 id="rechargeTitle23">金币 / 学分充值</h2><div id="rechargePacks23"></div><p id="rechargeStatus23" role="status"></p><button id="ordersRefresh23" class="btn ghost">查询最近订单</button><button id="rechargeAccount23" class="btn ghost">登录 / 绑定账号</button><button id="rechargeClose23" class="btn">返回</button></article></div>';
+ document.body.appendChild(host);SUB_PANELS.push('recharge23');$('watchRevive23').onclick=watchRevive23;
+ $('settleDeath23').onclick=function(){var d=DEATH23;if(!d||d.busy)return;$('revive23').classList.add('hidden');DEATH23=null;endBase23(false,d.title);};
+ $('rechargeClose23').onclick=closePanels;$('rechargeAccount23').onclick=function(){openAccount23();};
+ $('ordersRefresh23').onclick=async function(){try{if(!Platform23.token)throw Error('请先登录账号');var d=await Platform23.request('/v1/orders');$('rechargeStatus23').textContent=(d.orders||[]).map(function(o){return o.orderId+' · '+o.status;}).join('；')||'暂无充值订单';}catch(e){$('rechargeStatus23').textContent=e.message;}};
+}
+/* First-run guided actions; skip/replay is always available. */
+var TUTORIAL_KEY23=PROFILE8_KEY+'_tutorial23',tutorial23=null;
+function tutorialDone23(){try{return localStorage.getItem(TUTORIAL_KEY23)==='done';}catch(e){return false;}}
+function completeTutorial23(){try{localStorage.setItem(TUTORIAL_KEY23,'done');}catch(e){}tutorial23=null;$('tutorialWelcome23').classList.add('hidden');$('tutorialHint23').classList.add('hidden');}
+function tutorialHint23(){
+ if(!tutorial23)return;var steps=[['移动起来','拖动战斗画面移动，电脑用 WASD / 方向键。'],['靠近小怪','武器自动攻击，保持距离，击败一只小怪。'],['拾取经验','靠近地上的经验颗粒，经验满后升级。'],['完成第一次升级','选择一张卡片：新武器、武器升级或被动。']];
+ var s=steps[tutorial23.step]||steps[3];$('tutorialStep23').textContent=(Math.min(4,tutorial23.step+1))+'/4 · '+s[0];$('tutorialText23').textContent=s[1];$('tutorialHint23').classList.remove('hidden');
+}
+var startTutorialBase23=startGame;startGame=function(){
+ if(G&&G.state==='playing')return;startTutorialBase23();if(!G||!['playing','levelup'].includes(G.state)||tutorialDone23())return;
+ tutorial23={run:G,step:0,x:G.player.x,y:G.player.y,kills:G.kills,xp:G.xp,level:G.level,resume:G.state};G.state='tutorial23';$('tutorialWelcome23').classList.remove('hidden');$('tutorialBegin23').focus();
+};
+var updateTutorialBase23=update;update=function(dt){updateTutorialBase23(dt);var t=tutorial23;if(!t||t.run!==G||G.state!=='playing')return;
+ if(t.step===0&&Math.hypot(G.player.x-t.x,G.player.y-t.y)>=24){t.step=1;tutorialHint23();}
+ if(t.step===1&&G.kills>t.kills){t.step=2;tutorialHint23();}
+ if(t.step===2&&(G.xp>t.xp||G.level>t.level)){t.step=3;tutorialHint23();}
+};
+var draftTutorialBase23=openLevelUp;openLevelUp=function(){draftTutorialBase23();if(tutorial23&&tutorial23.run===G){tutorial23.step=3;tutorialHint23();}};
+var chooseTutorialBase23=choose;choose=function(o){var n=G.pending;chooseTutorialBase23(o);if(tutorial23&&tutorial23.run===G&&G.pending<n){completeTutorial23();toast('入学训练完成，试试收集两把3级武器触发合体！','up');}};
+function installTutorial23(){
+ var host=document.createElement('div');host.innerHTML='<div id="tutorialWelcome23" class="overlay hidden commerceOverlay23" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle23"><article class="commercePaper23"><small>新生入学 · 约一分钟</small><h2 id="tutorialTitle23">先活过第一节课</h2><p>移动躲避 → 自动攻击 → 捡经验 → 五选一升级。</p><p>武器最高5级；两把配方武器各到3级可自动合体。装备由小怪掉落，仓库中可穿戴、强化和出售。</p><button class="btn" id="tutorialBegin23">开始入学训练</button><button class="btn ghost" id="tutorialSkipWelcome23">我会玩，跳过引导</button></article></div><aside id="tutorialHint23" class="hidden" aria-live="polite"><b id="tutorialStep23"></b><p id="tutorialText23"></p><button id="tutorialSkip23">跳过引导</button></aside>';
+ document.body.appendChild(host);
+ function resume(){var t=tutorial23;if(!t)return;$('tutorialWelcome23').classList.add('hidden');G.state=t.resume;if(G.state==='levelup')openLevelUp();else tutorialHint23();}
+ $('tutorialBegin23').onclick=resume;$('tutorialSkipWelcome23').onclick=function(){var state=tutorial23&&tutorial23.resume;completeTutorial23();if(G.state==='tutorial23')G.state=state||'playing';};$('tutorialSkip23').onclick=completeTutorial23;
+ var b=document.createElement('button');b.type='button';b.id='tutorialReplay23';b.innerHTML='<i>'+ecPic('up')+'</i><b>新手引导</b><small>重看移动与升级教学</small>';b.onclick=function(){try{localStorage.removeItem(TUTORIAL_KEY23);}catch(e){}closePanels();toast('下次开局将进入新手引导','up');};document.querySelector('#ecMoreSet .ec-dirgrid').appendChild(b);
+}
+/* Account and cloud UI. Guest progress remains local; cloud uses one internal user ID. */
+var CLOUD_KEYS23=['zaoba_meta_v3','zaoba_stats_v1','zaoba_coins_v1','zaoba_checkin_v1','zaoba_owned_skills_v1','zaoba_skill_ver','zaoba_bless_owned_v1','zaoba_campus_v8','zaoba_quest_v1','zaoba_ach_v1','zaoba_chest_v1','zaoba_daily_v1','zaoba_owned_chars_v1','zaoba_skin_v1','zaoba_owned_skins_v1','zaoba_char','zaoba_term_v8','zaoba_lessons_v9','zaoba_report_titles_v8','zaoba_best','zaoba_campus_v8_tutorial23'];
+var Cloud23={user:null,version:0,syncEnabled:false,saving:false,
+ normal:function(){return PROFILE8_KEY.indexOf('cheat')<0;},
+ collect:function(){var data={};CLOUD_KEYS23.forEach(function(k){var v=localStorage.getItem(k);if(v!=null)data[k]=v;});return data;},
+ accept:async function(d){
+  Platform23.token=d.token;this.user=d.user;this.syncEnabled=false;this.version=0;localStorage.setItem('zaoba_account23_session',JSON.stringify({token:d.token,user:d.user}));
+  var cloud=await Platform23.request('/v1/progress');this.version=cloud.version;
+  if(this.normal()&&!cloud.version){await this.push(true);$('accountStatus23').textContent='已登录，本机进度已建立云端备份';}
+  else $('accountStatus23').textContent=this.normal()?'已登录，云进度版本 '+cloud.version+'。选择下载云进度或上传本机进度。':'已登录。畅玩版只查看全服榜，云养成与充值请使用普通版。';
+  renderAccount23();
+ },
+ login:async function(provider,bind){
+  var sdk=provider==='douyin'?Platform23.sdk():typeof wx!=='undefined'?wx:null;
+  if(!sdk||!sdk.login)throw Error(provider==='douyin'?'请在抖音小游戏中使用抖音登录':'请在微信小游戏中使用微信登录');
+  var result=await new Promise(function(resolve,reject){sdk.login({force:true,success:resolve,fail:reject});});if(!result.code)throw Error('未取得平台登录凭证');
+  var data=await Platform23.request(bind?'/v1/account/link':'/v1/auth/platform','POST',{provider:provider,code:result.code});
+  if(bind){this.user=data.user;localStorage.setItem('zaoba_account23_session',JSON.stringify({token:Platform23.token,user:this.user}));renderAccount23();$('accountStatus23').textContent='已绑定，今后此登录方式使用同一账号进度';}else await this.accept(data);
+ },
+ push:async function(force){
+  if(!this.user||!this.normal()||(!this.syncEnabled&&!force)||this.saving)return;
+  this.saving=true;try{flushQuests10();saveCampus8();saveCoins();saveMeta();var d=await Platform23.request('/v1/progress','PUT',{version:this.version,data:this.collect()});this.version=d.version;this.syncEnabled=true;return d;}finally{this.saving=false;}
+ },
+ pull:async function(confirmed){
+  if(!this.normal())throw Error('畅玩版不覆盖正式云进度');if(!this.user)throw Error('请先登录');
+  var cloud=await Platform23.request('/v1/progress');if(!cloud.version)throw Error('暂时没有云端进度');
+  if(!confirmed&&!confirm('使用云端进度并重新载入游戏？当前本机进度会先备份，不会把两份金币叠加。'))return;
+  var backup=this.collect();localStorage.setItem('zaoba_local_backup23',JSON.stringify(backup));try{CLOUD_KEYS23.forEach(function(k){if(cloud.data[k]!=null)localStorage.setItem(k,cloud.data[k]);else localStorage.removeItem(k);});}catch(e){CLOUD_KEYS23.forEach(function(k){if(backup[k]!=null)localStorage.setItem(k,backup[k]);else localStorage.removeItem(k);});throw Error('本机存储空间不足，未切换云进度');}
+  localStorage.setItem('zaoba_cloud_selected23',this.user.id);location.reload();
+ }
+};
+function renderAccount23(){
+ if(!$('accountWho23'))return;var u=Cloud23.user;$('accountWho23').textContent=u?'校园账号 '+u.id.slice(0,8)+' · '+u.nickname:'游客 · 进度保存在本机';$('accountLinks23').textContent=u?'已绑定：'+(u.providers||[]).map(function(p){return {douyin:'抖音',wechat:'微信',phone:'手机号'}[p]||p;}).join(' / '):'登录后可绑定其他方式，共享同一份进度。';
+ $('accountCloudActions23').hidden=!u;$('accountLoginActions23').querySelectorAll('button[data-auth23]').forEach(function(b){b.textContent=(u?'绑定':'登录')+{douyin:'抖音',wechat:'微信'}[b.dataset.auth23];});
+}
+function openAccount23(){closePanels();$('account23').classList.remove('hidden');renderAccount23();if(!Platform23.configured())$('accountStatus23').textContent='账号服务暂未开放，当前可使用游客模式游玩。';}
+async function openGlobalRank23(){
+ closePanels();$('globalRank23').classList.remove('hidden');$('globalRankRows23').replaceChildren();$('globalRankStatus23').textContent='正在加载全服存活榜…';
+ try{var d=await Platform23.request('/v1/leaderboard');$('globalRankStatus23').textContent=d.rows.length?'前100名 · 按最终存活时长排序 · 每人保留最好成绩':'全服暂时没有成绩，来留下第一条记录。';d.rows.forEach(function(r,i){var row=document.createElement('div');row.className='cloudRow23';var left=document.createElement('div'),name=document.createElement('b'),info=document.createElement('small'),time=document.createElement('strong');name.textContent=(i+1)+' · '+r.nickname;info.textContent='击杀 '+r.kills+' · '+r.date;time.textContent=fmtTime(r.seconds);left.append(name,info);row.append(left,time);$('globalRankRows23').appendChild(row);});}
+ catch(e){$('globalRankStatus23').textContent=e.message+'。可先查看本机历史。';}
+}
+function installCloud23(){
+ var host=document.createElement('div');host.innerHTML='<div id="account23" class="overlay hidden commerceOverlay23" role="dialog" aria-modal="true" aria-labelledby="accountTitle23"><article class="commercePaper23"><small>同一账号 · 多端进度</small><h2 id="accountTitle23">登录与账号绑定</h2><b id="accountWho23"></b><p id="accountLinks23"></p><div id="accountLoginActions23"><button class="btn" data-auth23="douyin">登录抖音</button><button class="btn" data-auth23="wechat">登录微信</button></div><div class="accountFields23"><input id="phone23" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel-national" placeholder="手机号" aria-label="手机号"><button class="btn ghost" id="sendOtp23">发送验证码</button><input id="otp23" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="短信验证码" aria-label="短信验证码"><button class="btn" id="phoneLogin23">手机号登录 / 绑定</button></div><div id="accountCloudActions23" hidden><input id="nickname23" maxlength="16" placeholder="排行榜昵称" aria-label="排行榜昵称"><button class="btn ghost" id="setNickname23">设置排行榜昵称</button><button class="btn" id="cloudPull23">下载云进度</button><button class="btn ghost" id="cloudPush23">上传本机进度</button><button class="btn ghost" id="accountLogout23">退出账号</button></div><p class="accountWarning23">先登录原账号，再绑定新方式。若新方式已有独立账号，不自动合并或叠加资源。</p><p id="accountStatus23" role="status"></p><button class="btn" id="accountBack23">返回</button></article></div><div id="globalRank23" class="overlay hidden commerceOverlay23" role="dialog" aria-modal="true" aria-labelledby="globalRankTitle23"><article class="commercePaper23"><small>全服公开 · 最终存活时间</small><h2 id="globalRankTitle23">校园存活排行榜</h2><p>普通版联网对局可上榜；畅玩与无敌测试记录不上榜。</p><p id="globalRankStatus23" role="status"></p><div id="globalRankRows23"></div><button class="btn ghost" id="globalRefresh23">刷新全服榜</button><button class="btn ghost" id="localRank23">查看本机历史</button><button class="btn" id="globalBack23">返回</button></article></div>';
+ document.body.appendChild(host);SUB_PANELS.push('account23','globalRank23');if(!Cloud23.normal()&&/^https?:$/.test(location.protocol)){var normal=document.createElement('a');normal.className='btn';normal.href='./normal/zaoba-survivors.html';normal.textContent='进入普通版 · 正式进度与排行';document.querySelector('#globalRank23 article').appendChild(normal);}
+ var nav=document.querySelector('#titleView .ec-nav'),rank=document.createElement('button');rank.id='globalRankOpen23';rank.type='button';rank.innerHTML='<span>'+ecPic('trophy')+'</span><b>排行榜</b><small>全服存活榜</small>';rank.onclick=openGlobalRank23;nav.insertBefore(rank,$('ecMore'));
+ var account=document.createElement('button');account.type='button';account.id='accountOpen23';account.innerHTML='<i>'+ecPic('codex')+'</i><b>登录 / 绑定账号</b><small>抖音 · 微信 · 手机号</small>';account.onclick=openAccount23;document.querySelector('#ecMoreSet .ec-dirgrid').prepend(account);
+ $('accountBack23').onclick=closePanels;$('globalBack23').onclick=closePanels;$('globalRefresh23').onclick=openGlobalRank23;$('localRank23').onclick=function(){openPanel('rankPanel');switchRankTab('rank');};
+ function guard(fn){return async function(){this.disabled=true;try{await fn.call(this);}catch(e){$('accountStatus23').textContent=e.message||'请求失败，请重试';}finally{this.disabled=false;}};}
+ document.querySelectorAll('[data-auth23]').forEach(function(b){b.onclick=guard(function(){return Cloud23.login(b.dataset.auth23,!!Cloud23.user);});});
+ $('sendOtp23').onclick=guard(async function(){var phone=$('phone23').value.trim();if(!/^1[3-9]\d{9}$/.test(phone))throw Error('请输入有效的11位手机号');await Platform23.request('/v1/auth/sms','POST',{phone:phone});$('accountStatus23').textContent='验证码已发送，5分钟内有效';});
+ $('phoneLogin23').onclick=guard(async function(){var result=await Platform23.request(Cloud23.user?'/v1/account/link-phone':'/v1/auth/phone','POST',{phone:$('phone23').value.trim(),code:$('otp23').value.trim()});$('otp23').value='';if(Cloud23.user){Cloud23.user=result.user;renderAccount23();$('accountStatus23').textContent='手机号绑定成功，三种登录可共用这个账号';}else await Cloud23.accept(result);});
+ $('cloudPush23').onclick=guard(async function(){if(!Cloud23.normal())throw Error('畅玩版不上传正式云进度');if(!confirm('用当前本机进度更新云端备份？请确认这是你要保留的进度。'))return;await Cloud23.push(true);$('accountStatus23').textContent='云进度已保存，版本 '+Cloud23.version;});
+ $('cloudPull23').onclick=guard(function(){return Cloud23.pull(false);});
+ $('setNickname23').onclick=guard(async function(){var d=await Platform23.request('/v1/account','PATCH',{nickname:$('nickname23').value.trim()});Cloud23.user=d.user;renderAccount23();$('accountStatus23').textContent='昵称已更新';});
+ $('accountLogout23').onclick=guard(async function(){await Platform23.request('/v1/auth/logout','POST',{});Platform23.token='';Cloud23.user=null;Cloud23.syncEnabled=false;localStorage.removeItem('zaoba_account23_session');renderAccount23();$('accountStatus23').textContent='已退出，当前设备进度保留为本机记录';});
+ try{var saved=JSON.parse(localStorage.getItem('zaoba_account23_session')||'null');if(saved&&saved.token){Platform23.token=saved.token;Cloud23.user=saved.user;if(Platform23.configured())Platform23.request('/v1/account').then(async function(d){Cloud23.user=d.user;var state=await Platform23.request('/v1/progress');Cloud23.version=state.version;Cloud23.syncEnabled=Cloud23.normal()&&localStorage.getItem('zaoba_cloud_selected23')===d.user.id;renderAccount23();}).catch(function(){Platform23.token='';Cloud23.user=null;Cloud23.syncEnabled=false;localStorage.removeItem('zaoba_account23_session');});}}catch(ignore){}
+}
+var cloudUpdateBase23=update;update=function(dt){cloudUpdateBase23(dt);if(!Platform23.configured()||!Cloud23.user||!Cloud23.normal()||G.state!=='playing')return;
+ var run=G;if(!run.cloudRequested23){run.cloudRequested23=true;Platform23.request('/v1/runs','POST',{mode:'normal'}).then(function(d){if(G===run){run.cloudTicket23=d.id;run.cloudNext23=G.time+15;}}).catch(function(){run.cloudError23=true;});}
+ if(!run.cloudContinuing23&&run.cloudTicket23&&run.time>=(run.cloudNext23||0)){run.cloudNext23=run.time+15;Platform23.request('/v1/runs/'+run.cloudTicket23+'/heartbeat','POST',{seconds:Math.floor(run.time)}).catch(function(){run.cloudError23=true;});}
+};
+function submitCloudScore23(run,win){
+ var wait=run.cloudContinuePromise23;run.cloudSubmitPromise23=Promise.resolve(wait).then(function(){
+  if(!run.cloudTicket23||run.cloudSubmitted23)return;run.cloudSubmitted23=true;
+  return Platform23.request('/v1/runs/'+run.cloudTicket23+'/finish','POST',{seconds:Math.floor(run.time),kills:run.kills,level:run.level,win:!!win}).then(function(){toast('最终存活时间已提交全服榜','trophy');}).catch(function(e){run.cloudSubmitted23=false;throw e;});
+ }).catch(function(e){toast('全服成绩未提交：'+e.message,'trophy');});
+}
+var cloudFinishBase23=finishGame;finishGame=function(win,title){cloudFinishBase23(win,title);var run=G;
+ if(Platform23.configured()&&Cloud23.user&&Cloud23.normal()){
+  submitCloudScore23(run,win);
+  Cloud23.push(false).catch(function(e){toast('云进度未同步：'+e.message,'save');});
+ }
+};
+var cloudEndlessBase23=continueEndless;continueEndless=function(){
+ var run=G,previous=run.cloudSubmitPromise23;cloudEndlessBase23();
+ if(!run.cloudTicket23||!Cloud23.normal()||!Platform23.token)return;
+ run.cloudContinuing23=true;run.cloudContinuePromise23=Promise.resolve(previous).then(function(){return Platform23.request('/v1/runs/'+run.cloudTicket23+'/continue','POST',{});}).then(function(){run.cloudSubmitted23=false;run.cloudContinuing23=false;run.cloudNext23=run.time+15;if(G===run)saveCheckpoint9();}).catch(function(e){run.cloudTicket23=null;run.cloudContinuing23=false;toast('无尽模式可继续游玩，本次全服续榜失败：'+e.message,'trophy');});
+};
+
+var cloudRestoreBase23=restoreCheckpoint9;restoreCheckpoint9=function(){cloudRestoreBase23();var run=G;if(!run||!run.cloudTicket23||!Platform23.token||!Cloud23.normal())return;run.cloudContinuing23=true;run.cloudContinuePromise23=Platform23.request('/v1/runs/'+run.cloudTicket23).then(function(s){if(s.finished===2&&run.endless)return Platform23.request('/v1/runs/'+run.cloudTicket23+'/continue','POST',{});if(s.finished!==0)throw Error('已结算的联网对局不可重复上传');}).then(function(){run.cloudSubmitted23=false;run.cloudContinuing23=false;}).catch(function(){run.cloudTicket23=null;run.cloudContinuing23=false;});};
 /* Local developer playground. This directory uses separate zaoba_cheat_* keys. */
 var cheatGod14=read9('zaoba_cheat_god14',true),cheatXp14=false;
 coins=Math.max(coins,9999999);meta.credit=Math.max(meta.credit,999999);saveCoins();saveMeta();
@@ -11481,7 +11753,7 @@ function installCheat14(){
  var level=document.createElement('button');level.id='cheatLevel14';level.className='btn';level.textContent='畅玩：升一级';level.onclick=function(){if(!G||G.state!=='paused')return;G.state='playing';$('pauseMenu').classList.add('hidden');gainCheatBase14(Math.max(0,G.xpNext-G.xp));};document.querySelector('.pause-actions').appendChild(level);
 }
 
-ecInit();installCampus9();installUnified14();installFusionUI22();installCheat14();setupActionControls8();newGame();G.state='menu';renderTalents();updateCoinMenu();renderCourseDeck();renderChronicle();
+ecInit();installCampus9();installUnified14();installFusionUI22();installCommerce23();installTutorial23();installCloud23();installCheat14();setupActionControls8();newGame();G.state='menu';renderTalents();updateCoinMenu();renderCourseDeck();renderChronicle();
 drawLogoMark();paintLobbyIcons();renderSoundBtn();renderCharStrip();updateLobbyProgress();animateHeroShow();questResetIfNew();updateQuestSummary();updateAchSummary();updateChestSummary();lobbyBgStart();
 updateDailySummary();updateRankSummary();
 checkAchievements(true);
@@ -11518,6 +11790,7 @@ window.__EC={late:{data:LATE8,outcome:lateOutcome8,plan:laterExamPlan8,goal:late
   heroSprite:heroSprite,monSprite:monSprite,drawHero:drawHero,drawMon:drawMon,iconURL:iconURL,iconCanvas:iconCanvas,ICONS:ICONS,
   state:function(){return G;},spawn:spawnEnemy,gainXp:gainXp,openLevelUp:openLevelUp,hurtPlayer:hurtPlayer,meta:function(){return _mapMeta;}};
 window.__EC.weaponArt12={ids:Object.keys(WEAPON_ART12),sprite:weaponSprite12};
+window.__EC.commerce23={drop:rollGear23,gearTable:GEAR_TABLE23,supplies:SUPPLIES23,buySupply:buySupply23,sell:sellGear23,secondary:gearExtra23,gearValue:gearValue8,gearName:itemLabel8,platform:Platform23,finishDeath:function(){endGame(false,'挂科了…');},tutorial:function(){return tutorial23;}};
 window.__EC.fusion22={recipes:FUSIONS22,tick:tickFusions22};
 window.__EC.analytics10={export:function(){return telemetry10.slice();},setTransport:function(fn){analyticsTransport10=typeof fn==='function'?fn:null;},flush:flushTelemetry10};
 window.__EC.performance10={advance:simulateFrame10,questAdd:questAdd,flush:flushQuests10};

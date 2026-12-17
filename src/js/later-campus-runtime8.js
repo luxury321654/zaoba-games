@@ -209,8 +209,6 @@ rewardsCampus8=function(win){
   var n=40+d.i*9;
   coins+=n;saveCoins();
   G.campusEarned.bonus+=n;
-  var g=grantLoot8(m.id,d.i>=9?3:2);
-  if(g)G.campusEarned.gear.push(g);
   saveCampus8();
 };
 function laterHUD8(){

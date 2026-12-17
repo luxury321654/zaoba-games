@@ -1,0 +1,48 @@
+{
+  "equipment": {
+    "catalog": 36,
+    "qualities": [
+      5,
+      4,
+      3,
+      2,
+      1,
+      0
+    ],
+    "totalDropChance": 0.018250000000000002,
+    "protectedSales": true
+  },
+  "supply": {
+    "priceRange": [
+      12800,
+      19800
+    ],
+    "consumedAtStart": true,
+    "preservedOnResume": true
+  },
+  "webAd": {
+    "noFakeReward": true,
+    "settlementWorks": true
+  },
+  "adRevive": {
+    "cancelNoReward": true,
+    "completeRevives": true,
+    "invulnerabilitySeconds": 5,
+    "clearScreen": true,
+    "bossNotSkipped": true,
+    "oncePerRun": true
+  },
+  "passiveReviveSafe": true,
+  "tutorial": {
+    "firstRun": true,
+    "movementAndKillSteps": true,
+    "upgradeCompletes": true
+  },
+  "screens": [
+    320,
+    390,
+    568,
+    1366
+  ],
+  "globalRankNoFakeEntries": true
+}

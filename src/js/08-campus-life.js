@@ -2,19 +2,20 @@
    not a spendable currency. Codex v7.1 save keys remain untouched. */
 var PROFILE8_KEY='zaoba_cheat_campus_v8';
 var SLOT8=[
- {id:'bag',name:'书包',ico:'bag',stats:['magnet','ward'],items:['晨读双肩包','铁皮书箱']},
- {id:'pen',name:'文具',ico:'pen',stats:['dmg','range'],items:['珐琅水笔','特别加长尺']},
- {id:'shoe',name:'鞋子',ico:'speed',stats:['speed','dodge'],items:['楼梯跑鞋','巡楼板鞋']},
- {id:'uniform',name:'校服',ico:'skin',stats:['hp','armor'],items:['联赛校服','防风外套']},
- {id:'trinket',name:'饰品',ico:'crit',stats:['crit','rate'],items:['考场钥匙扣','风铃手链']},
- {id:'pass',name:'学生证',ico:'codex',stats:['xp','regen'],items:['阅览室证件','全勤学生卡']}
+ {id:'bag',name:'书包',ico:'bag',stats:['magnet','ward'],items:['晨读双肩包','铁皮书箱','星轨书包','深海书匣','天穹行囊','校史档案箱']},
+ {id:'pen',name:'文具',ico:'pen',stats:['dmg','range'],items:['珐琅水笔','特别加长尺','极光签字笔','量子圆规','流星钢笔','真理刻度尺']},
+ {id:'shoe',name:'鞋子',ico:'speed',stats:['speed','dodge'],items:['楼梯跑鞋','巡楼板鞋','逐风球鞋','幻影步靴','追光跑鞋','星际漫游靴']},
+ {id:'uniform',name:'校服',ico:'skin',stats:['hp','armor'],items:['联赛校服','防风外套','黎明战袍','夜巡披风','荣誉毕业袍','天穹制服']},
+ {id:'trinket',name:'饰品',ico:'crit',stats:['crit','rate'],items:['考场钥匙扣','风铃手链','星辰胸针','时序怀表','太阳徽章','永昼手环']},
+ {id:'pass',name:'学生证',ico:'codex',stats:['xp','regen'],items:['阅览室证件','全勤学生卡','天才通行证','永续借阅卡','校长特批证','创始人学籍卡']}
 ];
 var QUALITY8=[
- {name:'普通',color:'#b6c7e2',factor:1},
- {name:'优秀',color:'#86dfbb',factor:1.25},
- {name:'稀有',color:'#8dc8fe',factor:1.6},
- {name:'史诗',color:'#d9afff',factor:2.1},
- {name:'传说',color:'#ffda78',factor:2.72}
+ {name:'白色',color:'#b6c7e2',factor:1},
+ {name:'绿色',color:'#86dfbb',factor:1.6},
+ {name:'蓝色',color:'#8dc8fe',factor:2.4},
+ {name:'紫色',color:'#d9afff',factor:3.5},
+ {name:'金色',color:'#ffda78',factor:5},
+ {name:'彩虹',color:'#ff8fda',factor:7}
 ];
 var ATTRIBUTE8={
   dmg:['伤害',.014],range:['弹道射程',.026],hp:['最大生命',2],speed:['移速',.016],armor:['减伤',.011],
@@ -47,11 +48,11 @@ function readCampus8(){
   });
   if(Array.isArray(old.bag)){
     var already=new Set();
-    d.bag=old.bag.slice(0,72).filter(function(g){
+    d.bag=old.bag.slice(0,180).filter(function(g){
       if(!g||!/^g[0-9]{1,12}$/.test(g.id)||already.has(g.id)||!SLOT8.some(function(s){return s.id===g.slot;}))return false;
       already.add(g.id);return true;
     }).map(function(g){
-      return {id:g.id,slot:g.slot,quality:int8(g.quality,0,4),alt:int8(g.alt,0,1),lv:int8(g.lv,0,10),family:gearSet8(g)?g.family:dropFamily8('',g),locked:g.locked===true};
+      return {id:g.id,slot:g.slot,quality:int8(g.quality,0,5),alt:int8(g.alt,0,5),lv:int8(g.lv,0,10),family:gearSet8(g)?g.family:dropFamily8('',g),locked:g.locked===true};
     });
   }
   SLOT8.forEach(function(slot){
@@ -63,6 +64,8 @@ function readCampus8(){
   ['train','equip','sharpen','graduate','triad','bosses','build','treasure','daily','practice'].forEach(function(k){d.medals[k]=(old.medals||{})[k]===true;});
   d.serial=Math.max(int8(old.serial,0,999999999999),...d.bag.map(function(g){return Number(g.id.slice(1));}),0);
   if(/^\d{4}-\d{2}-\d{2}$/.test(String(old.purchaseDay||'')))d.purchaseDay=old.purchaseDay;
+  if(old.supply23&&['war','guardian','scholar'].includes(old.supply23.id))d.supply23={id:old.supply23.id};
+  if(/^\d{4}-\d{2}-\d{2}$/.test(String(old.supplyPurchase23||'')))d.supplyPurchase23=old.supplyPurchase23;
   return d;
 }
 var prof8=readCampus8();
@@ -73,7 +76,7 @@ function slot8(id){return SLOT8.find(function(s){return s.id===id;});}
 function itemLabel8(g){return slot8(g.slot).items[g.alt];}
 function num8(n){return Math.round(n*100)/100;}
 function gearValue8(g){
-  var att=slot8(g.slot).stats[g.alt],a=ATTRIBUTE8[att],q=QUALITY8[g.quality];
+  var att=slot8(g.slot).stats[g.alt%2],a=ATTRIBUTE8[att],q=QUALITY8[g.quality];
   return [att,num8(a[1]*q.factor*(1+g.lv*.16)*100)/100];
 }
 function valueText8(att,n){
@@ -117,15 +120,16 @@ function applyCampus8(g,id){
   applyGearSets8(g,d);
   applyModifiers8(g,d);
 }
-function grantLoot8(hint,quality){
-  if(prof8.bag.length>=72)return null;
-  var slot=SLOT8[prof8.serial%6],g={id:'g'+(++prof8.serial),slot:slot.id,quality:quality,alt:Math.random()<.5?0:1,lv:0};
+function grantLoot8(hint,quality,source){
+  if(source!=='mob23'||prof8.bag.length>=180)return null;
+  var slot=SLOT8[prof8.serial%6],g={id:'g'+(++prof8.serial),slot:slot.id,quality:quality,alt:Math.floor(Math.random()*6),lv:0};
   if(!Number.isInteger(g.quality))g.quality=0;
   g.family=dropFamily8(hint,g);g.locked=false;
   prof8.bag.push(g);return g;
 }
 function rewardsCampus8(win){
-  if(G.campusPaid||G.time<18)return;
+  if(G.campusPaid)return;
+  if(G.time<18){G.campusPaid=true;G.campusEarned={study:0,gear:G.gearLoot23||[],bonus:0,full:!!G.gearFull23};saveCampus8();return;}
   G.campusPaid=true;
   var id=G.campus?G.campus.id:charId,ps=student8(id),m=prof8.maps[G.map.id]||prof8.maps.teach;
   var study=Math.floor(G.time*.3+Math.min(G.kills,250)*.19+G.level*2+(win?35:0));
@@ -133,18 +137,9 @@ function rewardsCampus8(win){
   m.best=Math.max(m.best,Math.floor(G.time));
   if(win)m.clears++;
   m.bosses+=G.campusBosses||0;
-  var lst=[],quality=null,r=Math.random();
-  if(win)quality=r>.995?4:r>.90?3:r>.52?2:1;
-  else if(G.time>=85)quality=r>.98?3:r>.84?2:r>.43?1:0;
-  else if(G.time>=35&&r>.47)quality=0;
-  if(quality!==null){
-    var item=grantLoot8(G.map.id,quality);if(item)lst.push(item);
-  }
-  if(G.campusBosses>0){
-    var reward=grantLoot8(G.map.id,r>.87?4:r>.53?3:2);if(reward)lst.push(reward);
-    coins+=85*(G.campusBosses||0);saveCoins();
-  }
-  saveCampus8();G.campusEarned={study:study,gear:lst,bonus:(G.campusBosses||0)*85,full:quality!==null&&!lst.length};
+  var lst=G.gearLoot23||[],bonus=85*(G.campusBosses||0);
+  if(bonus){coins+=bonus;saveCoins();}
+  saveCampus8();G.campusEarned={study:study,gear:lst,bonus:bonus,full:!!G.gearFull23};
 }
 function specialCampus8(dt){
   var q=G.campus;if(!q||q.lv<20)return;
@@ -185,7 +180,7 @@ var MEDALS8=[
  ['triad','走遍校园','三个章节各通关一次',320,25,function(){return ['teach','lib','canteen'].every(function(k){return prof8.maps[k].clears>0;});}],
  ['bosses','校规重新编写','击败三种章节首领',480,30,function(){return ['teach','lib','canteen'].every(function(k){return prof8.maps[k].bosses>0;});}],
  ['build','开卷研究','累计完成 5 次超武进化',200,14,function(){return stats.evos>=5;}],
- ['treasure','校园收藏家','拥有传说装备',350,22,function(){return prof8.bag.some(function(x){return x.quality===4;});}],
+ ['treasure','校园收藏家','拥有金色及以上装备',350,22,function(){return prof8.bag.some(function(x){return x.quality>=4;});}],
  ['daily','今日优等生','完成今日挑战',140,10,function(){return dailyData.date===todayStr()&&dailyData.claimed;}],
  ['practice','多学科挑战','使用 3 名不同角色完成计分对局',220,18,function(){return Object.values(prof8.p).filter(function(p){return p.runs>0;}).length>=3;}]
 ];

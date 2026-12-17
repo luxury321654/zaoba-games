@@ -54,8 +54,8 @@ function skillPreview(item,g){
   var id=item.id;
   if(skillTab!=='weapon')return item.desc+'<br>'+passiveDelta(item,g);
 
-  var lv=previewLevel,one=weaponStats({id:id,lv:lv},g),two=weaponStats({id:id,lv:lv+1},g),q=FORMS8[id];
-  var out=(weaponHints[id]||'')+'<br>Lv.'+lv+' → '+(lv+1)+'<br>'+evoNumbers8(one,two,id,g.dmgMul);
+  var lv=Math.min(WEAPON_MAX,previewLevel),nextLv=Math.min(WEAPON_MAX,lv+1),one=weaponStats({id:id,lv:lv},g),two=weaponStats({id:id,lv:nextLv},g),q=FORMS8[id];
+  var out=(weaponHints[id]||'')+'<br>Lv.'+lv+(lv===WEAPON_MAX?' 满级':' → '+nextLv)+'<br>'+evoNumbers8(one,two,id,g.dmgMul);
   if(!q)return out;
   return out+'<br><b>进化 · '+q.names[0]+'</b> — '+q.descs[0]+'<br>'+evoCondition8({id:id},1)+
     '<br><b>觉醒 · '+q.names[1]+'</b> — '+q.descs[1]+'<br>'+evoCondition8({id:id},2);

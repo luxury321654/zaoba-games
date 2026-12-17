@@ -333,7 +333,7 @@ function hurtPlayer(raw){
   if(p.hp<=0){
     if(G.revive>0){
       var tally8=G.report8Tallies||(G.report8Tallies={});tally8.revives=(tally8.revives||0)+1;
-      G.revive--;p.hp=Math.round(p.maxHp*.5);p.invuln=2.2;
+      G.revive--;p.hp=Math.round(p.maxHp*.5);p.invuln=5;clearReviveScreen23();
       banner('补考通过！复活 +'+Math.round(p.maxHp*.5)+' HP','#ffd84d');
       burst(p.x,p.y,'#ffd84d',26,120);G.shake=10;beep(660,.3,'triangle',.06);
       addText(p.x,p.y-24,'复活','#ffd84d',14);

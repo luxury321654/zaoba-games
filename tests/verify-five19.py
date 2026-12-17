@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parents[1];r=root;report=[]
 with sync_playwright() as p:
  b=p.chromium.launch()
  for w,h in [(320,568),(390,844),(568,320),(1366,768)]:
-  q=b.new_page(viewport={'width':w,'height':h});err=[];q.on('pageerror',lambda e:err.append(str(e)));q.on('console',lambda m:err.append(m.text) if m.type=='error' else None);q.goto((r/'zaoba-survivors.html').as_uri());q.click('#quickStart')
+  q=b.new_page(viewport={'width':w,'height':h});err=[];q.on('pageerror',lambda e:err.append(str(e)));q.on('console',lambda m:err.append(m.text) if m.type=='error' else None);q.add_init_script("localStorage.setItem('zaoba_campus_v8_tutorial23','done');localStorage.setItem('zaoba_cheat_campus_v8_tutorial23','done');");q.goto((r/'zaoba-survivors.html').as_uri());q.click('#quickStart')
   q.evaluate("()=>{let g=__EC.state();g.player.invuln=1000;g.weapons=['pen','orbit','bolt'].map(id=>({id,lv:2,cd:0,angle:0}));__EC.gainXp(g.xpNext-g.xp);}")
   assert q.locator('#cards button').count()==5
   choices=q.evaluate('__EC.state().draftChoices9');assert sum(c['kind']=='new' for c in choices)==1 and sum(c['kind']=='wup' for c in choices)==2 and sum(c['kind']=='pas' for c in choices)==2,choices
